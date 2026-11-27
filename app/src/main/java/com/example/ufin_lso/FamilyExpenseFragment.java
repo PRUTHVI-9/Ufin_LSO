@@ -194,7 +194,6 @@ public class FamilyExpenseFragment extends Fragment {
         mainActivity.MemberFamilyDetails.MedicalExpenses = (int) m[I_MED];
         mainActivity.MemberFamilyDetails.MonthlyBhishi = (int) m[I_BHISHI];
         mainActivity.MemberFamilyDetails.MonthlyInstallments = inst;
-        setIntField(mainActivity.FamilyImpactInfo, "OtherLoanInstallMent", inst);   // new column
     }
 
     /** Monthly value of every expense row (frequency applied), in the I_* order. */
@@ -620,10 +619,6 @@ public class FamilyExpenseFragment extends Fragment {
             // PIF screen: use MainActivity's in-memory data as it is (may contain unsaved edits and
             // a new member that is not in the database yet). Do not reload from the database.
             dataLoaded = true;
-            try {
-                for (int i = 0; i < mainActivity.OtherMFIData.size(); i++)
-                    otherMfiSum += mainActivity.OtherMFIData.get(i).MonthlyInstallment;
-            } catch (Exception ignored) { }
             return;
         }
         try {
@@ -637,9 +632,6 @@ public class FamilyExpenseFragment extends Fragment {
                 mainActivity.SQLite_getFamilyImpactInfo(mainActivity.MemberFamilyDetails.MemberFamilyDetailsID);
                 dataLoaded = true;
             }
-            mainActivity.SQLite_getMemberOtherMFIData(id);
-            for (int i = 0; i < mainActivity.OtherMFIData.size(); i++)
-                otherMfiSum += mainActivity.OtherMFIData.get(i).MonthlyInstallment;
         } catch (Exception ignored) { }
     }
 
@@ -649,7 +641,7 @@ public class FamilyExpenseFragment extends Fragment {
 
     /*
      * Criteria table = promotion list only (TD_PromotionLists CSV -> RevisitMemberList item), shown as it comes:
-     * "NA" -> NA, null -> null, number -> number; no value / field / member missing -> "--".
+     * "NA" -> NA, null -> null, number -> number; no value / field / member missing -> 0.
      * Field names are the CSV column names (the match ignores upper / lower case). Each row = {score, amount}.
      */
     private static final String[][] PROMO_FIELDS = {
@@ -675,13 +667,13 @@ public class FamilyExpenseFragment extends Fragment {
         return null;   // field not present in clsRevisitMember
     }
 
-    /** First field (of the given names) that has a value; "--" when none has. */
+    /** First field (of the given names) that has a value; "0" when none has. */
     private String firstOf(Object o, String... names) {
         for (String n : names) {
             String v = fieldText(o, n);
             if (v != null && !v.trim().isEmpty()) return v;
         }
-        return "--";
+        return "0";
     }
 
     /**
@@ -711,21 +703,59 @@ public class FamilyExpenseFragment extends Fragment {
         return true;
     }
 
-    /** Criteria table + score chart values from the promotion list data (RevisitMemberList = PunarbhetSchedule / CSV). */
+    private java.util.HashMap<String, String> promoRow = null;   // TD_PromotionLists row of the member (lower-case column -> text)
+    private clsRevisitMember promoPm = null;                       // same member from RevisitMemberList (fallback)
+
+    /** Reads the member's row of the local TD_PromotionLists table (all columns; NULL -> "null"). */
+    private java.util.HashMap<String, String> readPromoRow(long mid) {
+        SQLiteDatabase db = null;
+        Cursor c = null;
+        try {
+            ufinDbHelper helper = new ufinDbHelper(mainActivity.getBaseContext());
+            db = helper.getReadableDatabase();
+            c = db.query(ufinDbContract.PunarbhetSchedule.TABLE_NAME, null,
+                    ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=?",
+                    new String[]{String.valueOf(mid)}, null, null, null);
+            if (c != null && c.moveToFirst()) {
+                java.util.HashMap<String, String> m = new java.util.HashMap<>();
+                for (int i = 0; i < c.getColumnCount(); i++)
+                    m.put(c.getColumnName(i).toLowerCase(), c.isNull(i) ? "null" : c.getString(i));
+                return m;
+            }
+        } catch (Exception ignored) {
+        } finally {
+            try { if (c != null) c.close(); } catch (Exception ignored) { }
+            try { if (db != null) db.close(); } catch (Exception ignored) { }
+        }
+        return null;
+    }
+
+    /** First of the given column / field names that has a value (database row first, then the in-memory member); "0" when none. */
+    private String promo(String... names) {
+        for (String n : names) {
+            String v = null;
+            if (promoRow != null) v = promoRow.get(n.toLowerCase());
+            if (v == null && promoPm != null) v = fieldText(promoPm, n);
+            if (v != null && !v.trim().isEmpty()) return v;
+        }
+        return "0";
+    }
+
+    /** Criteria table + score chart values from the promotion list (local TD_PromotionLists table; RevisitMemberList as fallback). */
     private void showPromotionData() {
         long mid = currentMemberId;
         if (mid <= 0 && mainActivity.Member != null && mainActivity.Member.size() > 0)
             mid = mainActivity.Member.get(0).MemberID;
-        clsRevisitMember pm = null;
+        promoPm = null;
         try {
             for (int i = 0; i < mainActivity.RevisitMemberList.size(); i++) {
                 if (mainActivity.RevisitMemberList.get(i).MemberID == mid) {
-                    pm = mainActivity.RevisitMemberList.get(i);
+                    promoPm = mainActivity.RevisitMemberList.get(i);
                     break;
                 }
             }
         } catch (Exception ignored) { }
-        // no data -> "--"
+        promoRow = readPromoRow(mid);
         // row 1 depends on the grade of the group: A -> A-type group fields, B -> B-type group fields
         boolean aGrade = isAGradeGroup();
         if (tvCriteria1 != null)
@@ -733,14 +763,14 @@ public class FamilyExpenseFragment extends Fragment {
         for (int i = 0; i < PROMO_FIELDS.length && i < scoreEdits.size(); i++) {
             String[] f = PROMO_FIELDS[i];
             if (i == 0 && !aGrade) f = new String[]{"ScoreBTypeGroup", "IncentiveBTypeGroup"};
-            scoreEdits.get(i).setText(pm == null ? "--" : firstOf(pm, f[0]));
-            increaseEdits.get(i).setText(pm == null ? "--" : firstOf(pm, f[1]));
+            scoreEdits.get(i).setText(promo(f[0]));
+            increaseEdits.get(i).setText(promo(f[1]));
         }
         // क्रेडिट ब्युरो स्कोअर / एकूण स्कोअर (the "कर्जवाढ" cells of the chart are not filled)
-        etChartScore2.setText(pm == null ? "--" : firstOf(pm, "CreditBureau"));
-        promoTotalScore = pm == null ? "--" : firstOf(pm, "TotalScore");
+        etChartScore2.setText(promo("CreditBureau", "CBScore"));
+        promoTotalScore = promo("TotalScore");
         // सभासदाची फिटलेली कर्ज रक्कम = NewLoanAmt of the promotion list
-        etFitted.setText(pm == null ? "--" : firstOf(pm, "NewLoanAmt", "NewLoanAmount"));
+        etFitted.setText(promo("NewLoanAmt", "NewLoanAmount"));
     }
 
     /** Value exactly as received: null -> "null", "NA" -> "NA", 5.0 -> "5". */
@@ -757,8 +787,6 @@ public class FamilyExpenseFragment extends Fragment {
         // 11 and 12 are filled automatically (collection list) but can still be edited
         if (savingsAmt > 0) amtEdits.get(I_SAV).setText(String.valueOf(savingsAmt));
         if (!dataLoaded) {
-            // No record: only the other-MFI installment (if any)
-            if (otherMfiSum > 0) etMfiAmt.setText(String.valueOf(otherMfiSum));
             return;
         }
         try {
@@ -778,17 +806,8 @@ public class FamilyExpenseFragment extends Fragment {
             if (mainActivity.MemberFamilyDetails != null) {
                 set(I_MED, mainActivity.MemberFamilyDetails.MedicalExpenses);
                 set(I_BHISHI, mainActivity.MemberFamilyDetails.MonthlyBhishi);
-                // B) other loans installment: FamilyImpactInfo.OtherLoanInstallMent (new column);
-                // while that field does not exist yet the old sources are used
-                String olim = mainActivity.FamilyImpactInfo == null ? null
-                        : fieldText(mainActivity.FamilyImpactInfo, "OtherLoanInstallMent");
-                int inst;
-                if (olim != null) {
-                    inst = (int) Math.round(parseNum(olim));
-                } else {
-                    inst = mainActivity.MemberFamilyDetails.MonthlyInstallments;
-                    if (inst <= 0) inst = otherMfiSum;
-                }
+                // B) other MFI / bank installment: only M_MEMBER_FAMILY_DETAILS.MonthlyInstallments
+                int inst = mainActivity.MemberFamilyDetails.MonthlyInstallments;
                 if (inst > 0) etMfiAmt.setText(String.valueOf(inst));
             }
         } catch (Exception ignored) { }

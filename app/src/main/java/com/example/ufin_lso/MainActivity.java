@@ -7856,6 +7856,20 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark + " TEXT",
                         ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate + " TEXT",
                         ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveATypeGroup + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRequiredJLGAvailable + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveComMeetingAttendance + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_IncentiveBTypeGroup + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance + " TEXT",
                 };
                 dbInt.beginTransaction();
                 for (String column : newColumns){
@@ -7870,6 +7884,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
                 String[] strSplit = strHeader.split("\\|");
                 int NumberOfColumns = strSplit.length;
+                final String[] promoHdr = strSplit;   // CSV column names (new promotion columns are read by name)
                 int insertCount = 0;
                 int updateCount = 0;
                 int skipCount = 0;
@@ -8110,6 +8125,20 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance, Integer.valueOf(strSplit[k++]));
                         } catch (Exception e) {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance, 0);
+                        }
+                        // new promotion list columns: read by CSV column name, stored as received (number / NA / null)
+                        {
+                            String[] promoCols = {"CreditBureau", "incentiveATypeGroup", "incentiveRequiredJLGAvailable", "incentiveComMeetingAttendance", "TotalScore", "IncentiveBTypeGroup", "ScoreATypeGroup", "ScoreBTypeGroup", "ScoreRegularLoanRepay", "ScoreRequiredJLGAvailable", "ScoreRegularRDpay", "ScoreRegularADHPpay", "ScoreComMeetingAttendance", "ScoreAGMAttendance"};
+                            for (String pc : promoCols) {
+                                String pv = "";
+                                for (int h = 0; h < promoHdr.length && h < strSplit.length; h++) {
+                                    if (promoHdr[h].replace("\uFEFF", "").trim().equalsIgnoreCase(pc)) {
+                                        pv = strSplit[h].trim();
+                                        break;
+                                    }
+                                }
+                                values1.put(pc, pv);
+                            }
                         }
 //bmp 02-Sep-25
                         if(iPrevMaxLoanAmount > 0) {

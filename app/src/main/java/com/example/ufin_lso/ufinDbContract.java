@@ -71,9 +71,9 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_Password = "Password";
         public static final String COLUMN_NAME_NodeLevel = "NodeLevel";
         public static final String COLUMN_NAME_ServerIP = "ServerIP";
-//bmp 19-Jun-23
+        //bmp 19-Jun-23
         public static final String COLUMN_NAME_ServerIP2 = "ServerIP2";
-//bmp 19-Jun-23
+        //bmp 19-Jun-23
         public static final String COLUMN_NAME_ServerPort = "ServerPort";
         public static final String COLUMN_NAME_DefaultTimestamp = "DefaultTimestamp";
         public static final String COLUMN_NAME_OrgID = "OrgID";
@@ -374,7 +374,7 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_LoanReasonID = "LoanReasonID";
         public static final String COLUMN_NAME_MarathiDescription = "MarathiDescription";
         public static final String COLUMN_NAME_SequenceID = "SequenceID";
-//        public static final String COLUMN_NAME_ForSoftwareUse = "ForSoftwareUse";
+        //        public static final String COLUMN_NAME_ForSoftwareUse = "ForSoftwareUse";
         public static final String COLUMN_NAME_IsActive = "IsActive";
 
         public static final String SQL_CREATE_LOAN_UTILIZATION_MASTER =
@@ -395,7 +395,7 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_Description = "Description";
         public static final String COLUMN_NAME_MarathiDescription = "MarathiDescription";
         public static final String COLUMN_NAME_SequenceID = "SequenceID";
-//        public static final String COLUMN_NAME_ForSoftwareUse = "ForSoftwareUse";
+        //        public static final String COLUMN_NAME_ForSoftwareUse = "ForSoftwareUse";
         public static final String COLUMN_NAME_IsActive = "IsActive";
 
         public static final String SQL_CREATE_OTHER_BORROWING_SOURCES_MASTER =
@@ -427,9 +427,9 @@ public class ufinDbContract {
         public static final String TABLE_NAME = "M_LOAN_PRODUCT";
 
         public static final String COLUMN_NAME_LoanProductID = "LoanProductID";
-//bmp 31-Jul-23
+        //bmp 31-Jul-23
         public static final String COLUMN_NAME_ProductName = "ProductName";
-//bmp 31-Jul-23
+        //bmp 31-Jul-23
         public static final String COLUMN_NAME_ProductStartDate = "ProductStartDate";
         public static final String COLUMN_NAME_ProductEndDate = "ProductEndDate";
         public static final String COLUMN_NAME_JointAccountHolderRequired = "JointAccountHolderRequired";
@@ -468,7 +468,7 @@ public class ufinDbContract {
                         ")";
     }
 
-//All Transaction Tables (TD_XXX):Inserted/Edited by app and Uploaded to Server.
+    //All Transaction Tables (TD_XXX):Inserted/Edited by app and Uploaded to Server.
     public static abstract class OrgStructure implements BaseColumns {
         public static final String TABLE_NAME = "TD_ORG_STRUCTURE";
 
@@ -953,12 +953,12 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_NomineeBusinessID            = "NomineeBusinessID";
 
         public static final String COLUMN_NAME_LoanProductDetailsID         = "LoanProductDetailsID";
-//bmp 23-Oct-23
+        //bmp 23-Oct-23
         public static final String COLUMN_NAME_LoanProductDetailsID1        = "LoanProductDetailsID1";
         public static final String COLUMN_NAME_LoanProductDetailsID2        = "LoanProductDetailsID2";
         public static final String COLUMN_NAME_LoanProductDetailsID3        = "LoanProductDetailsID3";
         public static final String COLUMN_NAME_LoanProductDetailsID4        = "LoanProductDetailsID4";
-//bmp 23-Oct-23
+        //bmp 23-Oct-23
         public static final String COLUMN_NAME_LoanReasonID                 = "LoanReasonID";
 
         public static final String COLUMN_NAME_GuarantorType                = "GuarantorType";
@@ -1064,7 +1064,7 @@ public class ufinDbContract {
                         COLUMN_NAME_Monthly_Surplus + INTEGER_TYPE +
                         ")";
     }
-//    public static abstract class LoanGuarantorForTab implements BaseColumns {
+    //    public static abstract class LoanGuarantorForTab implements BaseColumns {
 //        public static final String TABLE_NAME = "TD_LoanGuarantor_ForTab";
 //
 //        public static final String COLUMN_NAME_LoanID = "LoanID";
@@ -1176,7 +1176,7 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_ListType = "ListType";
         public static final String COLUMN_NAME_LastLoanAmount = "LastLoanAmount";
         public static final String COLUMN_NAME_NewLoanAmount = "NewLoanAmount";
-//        public static final String COLUMN_NAME_PrevMaxLoanAmount = "PrevMaxLoanAmount";
+        //        public static final String COLUMN_NAME_PrevMaxLoanAmount = "PrevMaxLoanAmount";
         public static final String COLUMN_NAME_HomeLoanAmount = "HomeLoanAmount";
         public static final String COLUMN_NAME_LoanCycle = "LoanCycle";
         public static final String COLUMN_NAME_MaritalStatusID = "MaritalStatusID";
@@ -1217,14 +1217,29 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_flagNewMember = "flagNewMember";
         public static final String COLUMN_NAME_UpFrontJLGBalance = "UpFrontJLGBalance";
         public static final String COLUMN_NAME_CurrentJLGBalance = "CurrentJLGBalance";
-//bmp 25-Mar-26
+        //bmp 25-Mar-26
         public static final String COLUMN_NAME_CBTotalLoanBalance = "CBTotalLoanBalance";
         public static final String COLUMN_NAME_CBNoOfActiveLoans = "CBNoOfActiveLoans";
         public static final String COLUMN_NAME_CBScore = "CBScore";
         public static final String COLUMN_NAME_CBRemark = "CBRemark";
         public static final String COLUMN_NAME_EnquiryDate = "EnquiryDate";
         public static final String COLUMN_NAME_LastLoanStatus = "LastLoanStatus";
-//bmp 25-Mar-26
+        //new promotion list columns (stored as received: number / NA / null)
+        public static final String COLUMN_NAME_CreditBureau = "CreditBureau";
+        public static final String COLUMN_NAME_incentiveATypeGroup = "incentiveATypeGroup";
+        public static final String COLUMN_NAME_incentiveRequiredJLGAvailable = "incentiveRequiredJLGAvailable";
+        public static final String COLUMN_NAME_incentiveComMeetingAttendance = "incentiveComMeetingAttendance";
+        public static final String COLUMN_NAME_TotalScore = "TotalScore";
+        public static final String COLUMN_NAME_IncentiveBTypeGroup = "IncentiveBTypeGroup";
+        public static final String COLUMN_NAME_ScoreATypeGroup = "ScoreATypeGroup";
+        public static final String COLUMN_NAME_ScoreBTypeGroup = "ScoreBTypeGroup";
+        public static final String COLUMN_NAME_ScoreRegularLoanRepay = "ScoreRegularLoanRepay";
+        public static final String COLUMN_NAME_ScoreRequiredJLGAvailable = "ScoreRequiredJLGAvailable";
+        public static final String COLUMN_NAME_ScoreRegularRDpay = "ScoreRegularRDpay";
+        public static final String COLUMN_NAME_ScoreRegularADHPpay = "ScoreRegularADHPpay";
+        public static final String COLUMN_NAME_ScoreComMeetingAttendance = "ScoreComMeetingAttendance";
+        public static final String COLUMN_NAME_ScoreAGMAttendance = "ScoreAGMAttendance";
+        //bmp 25-Mar-26
         public static final String SQL_CREATE_PUNARBHET_SCHEDULE =
                 "CREATE TABLE " + TABLE_NAME + " (" +
                         COLUMN_NAME_ClusterID + INTEGER_TYPE + COMMA_SEP +
@@ -1391,7 +1406,7 @@ public class ufinDbContract {
     public static abstract class MemberRecovery implements BaseColumns {
         public static final String TABLE_NAME = "TD_MEMBER_RECOVERY";
 //monthly/partial update columns
-///////////////////////////////////////////////////////////////////////////////
+        ///////////////////////////////////////////////////////////////////////////////
         public static final String COLUMN_NAME_BranchName = "BranchName";
         public static final String COLUMN_NAME_ClusterID = "ClusterID";
         public static final String COLUMN_NAME_ClusterName = "ClusterName";
@@ -1407,17 +1422,17 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_SavingAccNo = "SavingAccNo";
         public static final String COLUMN_NAME_PhoneNo = "PhoneNo";
         public static final String COLUMN_NAME_LoanNo = "LoanNo";
-//        public static final String COLUMN_NAME_LoanPastDueAmountTillToday = "LoanPastDueAmountTillToday";
+        //        public static final String COLUMN_NAME_LoanPastDueAmountTillToday = "LoanPastDueAmountTillToday";
 //        public static final String COLUMN_NAME_LoanCurrentDueAmount = "LoanCurrentDueAmount";
 //        public static final String COLUMN_NAME_LoanPastDuePlusCurrentDueAmt = "LoanPastDuePlusCurrentDueAmt";
         public static final String COLUMN_NAME_ADHPDetailsID = "ADHPDetailsID";
-//        public static final String COLUMN_NAME_ADHPContributionAmount = "ADHPContributionAmount";
+        //        public static final String COLUMN_NAME_ADHPContributionAmount = "ADHPContributionAmount";
 //        public static final String COLUMN_NAME_ADHPTotalExpectedAndPastDueAmt = "ADHPTotalExpectedAndPastDueAmt";
 //        public static final String COLUMN_NAME_TotalDueAmountsToPay = "TotalDueAmountsToPay";
 //        public static final String COLUMN_NAME_TotalOutstandingAmount = "TotalOutstandingAmount";
         public static final String COLUMN_NAME_Col_MemberName = "Col_MemberName";
         public static final String COLUMN_NAME_EMIReceiptNumber = "EMIReceiptNumber";
-//        public static final String COLUMN_NAME_PastDue_Interest = "PastDue_Interest";
+        //        public static final String COLUMN_NAME_PastDue_Interest = "PastDue_Interest";
 //        public static final String COLUMN_NAME_PastDue_LatePaymentCharges = "PastDue_LatePaymentCharges";
 //        public static final String COLUMN_NAME_PastDue_Penalty = "PastDue_Penalty";
 //        public static final String COLUMN_NAME_PastDue_Principal = "PastDue_Principal";
@@ -1432,10 +1447,10 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_ADHPReceiptNumber = "ADHPReceiptNumber";
         public static final String COLUMN_NAME_ADHPMembershipNumber = "ADHPMembershipNumber";
         public static final String COLUMN_NAME_ContributionNo = "ContributionNo";
-//        public static final String COLUMN_NAME_PendingPrincipal = "PendingPrincipal";
+        //        public static final String COLUMN_NAME_PendingPrincipal = "PendingPrincipal";
         public static final String COLUMN_NAME_YearlyInterest = "YearlyInterest";
         public static final String COLUMN_NAME_InterestTypeID = "InterestTypeID";
-//        public static final String COLUMN_NAME_WaveOffInterestAmount = "WaveOffInterestAmount";
+        //        public static final String COLUMN_NAME_WaveOffInterestAmount = "WaveOffInterestAmount";
 //        public static final String COLUMN_NAME_ActualAmtToBePaidToCloseRescheduleLoan = "ActualAmtToBePaidToCloseRescheduleLoan";
         public static final String COLUMN_NAME_LoanInstallmentNo = "LoanInstallmentNo";
         public static final String COLUMN_NAME_Monthly_Principal = "Monthly_Principal";
@@ -1446,7 +1461,7 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_MaturityDate = "MaturityDate";
         public static final String COLUMN_NAME_Internal_Transfer_Reason = "Internal_Transfer_Reason";
         public static final String COLUMN_NAME_StandardEMI = "StandardEMI";
-///////////////////////////////////////////////////////////////////////////////
+        ///////////////////////////////////////////////////////////////////////////////
         public static final String COLUMN_NAME_MemberStatus = "MemberStatus";
         public static final String COLUMN_NAME_Monthly_ADHP = "Monthly_ADHP";
         public static final String COLUMN_NAME_Monthly_PolicyRenewalAmt = "Monthly_PolicyRenewalAmt";
@@ -1564,7 +1579,7 @@ public class ufinDbContract {
 //bmp 08-Jun-26
                         ")";
     }
-//bmp 08-Jun-26
+    //bmp 08-Jun-26
     public static abstract class MemberTransaction implements BaseColumns {
         public static final String TABLE_NAME = "TD_MEMBER_TRANSACTION";
 
@@ -1578,16 +1593,16 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_OnlinePaymentUPIID = "OnlinePaymentUPIID";
         public static final String COLUMN_NAME_OnlineTransactionDate = "OnlineTransactionDate";
         public static final String COLUMN_NAME_ScreenShotDate = "ScreenShotDate";
-//Following column values vary with transactions. Starting values copied from monthly/partial update
+        //Following column values vary with transactions. Starting values copied from monthly/partial update
 //then onwards new record with updated values appended every transaction
         public static final String COLUMN_NAME_LoanPastDueAmountTillToday = "LoanPastDueAmountTillToday";
         public static final String COLUMN_NAME_LoanCurrentDueAmount = "LoanCurrentDueAmount";
         public static final String COLUMN_NAME_LoanPastDuePlusCurrentDueAmt = "LoanPastDuePlusCurrentDueAmt";
         public static final String COLUMN_NAME_ADHPContributionAmount = "ADHPContributionAmount";
         public static final String COLUMN_NAME_ADHPTotalExpectedAndPastDueAmt = "ADHPTotalExpectedAndPastDueAmt";
-//bmp 16-Jul-26
+        //bmp 16-Jul-26
         public static final String COLUMN_NAME_ExtraADHPAmountCollected = "ExtraADHPAmountCollected";
-//bmp 16-Jul-26
+        //bmp 16-Jul-26
         public static final String COLUMN_NAME_TotalDueAmountsToPay = "TotalDueAmountsToPay";
         public static final String COLUMN_NAME_TotalOutstandingAmount = "TotalOutstandingAmount";
         public static final String COLUMN_NAME_PastDue_Interest = "PastDue_Interest";
@@ -1603,7 +1618,7 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_Expected_SD = "Expected_SD";
         public static final String COLUMN_NAME_Expected_PolicyRenewalAmt = "Expected_PolicyRenewalAmt";
         public static final String COLUMN_NAME_PendingPrincipal = "PendingPrincipal";
-//Additional columns required for calculations => moved from MemberRecovery table
+        //Additional columns required for calculations => moved from MemberRecovery table
 //new record with updated values appended every transaction
         public static final String COLUMN_NAME_PreClosureReasonID = "PreClosureReasonID";
         public static final String COLUMN_NAME_LastEMIReceiptNumber = "LastEMIReceiptNumber";
@@ -1685,16 +1700,16 @@ public class ufinDbContract {
                         COLUMN_NAME_PrePaymentApprovedAmount + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_PrePaymentORPreClosure + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_PreClosureRejectReasonID + INTEGER_TYPE +
-                ")";
+                        ")";
     }
 
-//bmp 08-Jun-26
+    //bmp 08-Jun-26
 //CenterID|OperatingMemberID|OperatedBY|FirstAcHolder|RDReceiptID|ReceiptNumber|RDDetailsID|InstallmentNo|PastDue|
 //ExpectedInstallmentAmt|FirstAccHolderID
     public static abstract class RDReceipts implements BaseColumns {
         public static final String TABLE_NAME = "TD_RD_Receipts";
 
-    //Following column values remain constant for month
+        //Following column values remain constant for month
         public static final String COLUMN_NAME_CenterID = "CenterID";
         public static final String COLUMN_NAME_OperatingMemberID = "OperatingMemberID";
         public static final String COLUMN_NAME_OperatedBY = "OperatedBY";
@@ -1704,9 +1719,9 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_ReceiptNumber = "ReceiptNumber";
         public static final String COLUMN_NAME_RDDetailsID = "RDDetailsID";
         public static final String COLUMN_NAME_InstallmentNo = "InstallmentNo";
-//Following column values remain constant for month - Copy of ExpectedInstallmentAmt
+        //Following column values remain constant for month - Copy of ExpectedInstallmentAmt
         public static final String COLUMN_NAME_MonthlyInstallmentAmt = "MonthlyInstallmentAmt";
-//Following column values vary with transactions. Monthly/Partial update values stored here.
+        //Following column values vary with transactions. Monthly/Partial update values stored here.
 //Values updated per transaction are appended to RDTransaction table.
 //        public static final String COLUMN_NAME_PastDue = "PastDue";
 //        public static final String COLUMN_NAME_ExpectedInstallmentAmt = "ExpectedInstallmentAmt";
@@ -1745,7 +1760,7 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_OnlinePaymentUPIID = "OnlinePaymentUPIID";
         public static final String COLUMN_NAME_OnlineTransactionDate = "OnlineTransactionDate";
         public static final String COLUMN_NAME_ScreenShotDate = "ScreenShotDate";
-//Following column values vary with transactions. Starting values copied from monthly/partial update
+        //Following column values vary with transactions. Starting values copied from monthly/partial update
 //then onwards new record with updated values appended every transaction
         public static final String COLUMN_NAME_PastDue = "PastDue";
         public static final String COLUMN_NAME_ExpectedInstallmentAmt = "ExpectedInstallmentAmt";
@@ -1991,7 +2006,7 @@ public class ufinDbContract {
                         COLUMN_NAME_TotalOnlineReprintChargesExtraReceiptsValue + INTEGER_TYPE +
                         ")";
     }
-//bmp 12-May-26
+    //bmp 12-May-26
     public static abstract class OnlineCollection implements BaseColumns {
         public static final String TABLE_NAME = "TD_OnlineCollection";
 
@@ -2092,13 +2107,13 @@ public class ufinDbContract {
 //                        COLUMN_NAME_WO_LastReceiptNumber + TEXT_TYPE + COMMA_SEP +
 //                        COLUMN_NAME_CollectionStatus + INTEGER_TYPE + COMMA_SEP +
 //                        COLUMN_NAME_ReferenceRecoveryDate + TEXT_TYPE +
-////                        COLUMN_NAME_InterestTypeID + INTEGER_TYPE + COMMA_SEP +
-////                        COLUMN_NAME_TotalCollectionAmount + INTEGER_TYPE + COMMA_SEP +
-////                        COLUMN_NAME_TotalEMICollectionAmount + INTEGER_TYPE + COMMA_SEP +
-////                        COLUMN_NAME_TotalDueAmountsToPay + INTEGER_TYPE + COMMA_SEP +
-////                        COLUMN_NAME_PendingPrincipal + INTEGER_TYPE + COMMA_SEP +
-////                        COLUMN_NAME_TotalOutstandingAmount + INTEGER_TYPE + COMMA_SEP +
-////                        COLUMN_NAME_LoanPastDueAmountTillToday + INTEGER_TYPE +
+    ////                        COLUMN_NAME_InterestTypeID + INTEGER_TYPE + COMMA_SEP +
+    ////                        COLUMN_NAME_TotalCollectionAmount + INTEGER_TYPE + COMMA_SEP +
+    ////                        COLUMN_NAME_TotalEMICollectionAmount + INTEGER_TYPE + COMMA_SEP +
+    ////                        COLUMN_NAME_TotalDueAmountsToPay + INTEGER_TYPE + COMMA_SEP +
+    ////                        COLUMN_NAME_PendingPrincipal + INTEGER_TYPE + COMMA_SEP +
+    ////                        COLUMN_NAME_TotalOutstandingAmount + INTEGER_TYPE + COMMA_SEP +
+    ////                        COLUMN_NAME_LoanPastDueAmountTillToday + INTEGER_TYPE +
 //                        ")";
 //    }
 
