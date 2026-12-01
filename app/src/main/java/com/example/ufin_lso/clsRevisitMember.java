@@ -40,10 +40,10 @@ public class clsRevisitMember {
     String MemberName;
     String SavingAccNo;
     String ContactNumber;
-//bmp 07-Jul-25
+    //bmp 07-Jul-25
     String strRevisitProof;
     String strRegroupProof;
-//bmp 07-Jul-25
+    //bmp 07-Jul-25
     String ListType;
     int LastLoanAmount;
     int PrevMaxLoanAmount;
@@ -78,17 +78,16 @@ public class clsRevisitMember {
     int OverdueAmount;
     long LastCenterID;
     long LastGroupID;
-//bmp 14-Nov-22
+    //bmp 14-Nov-22
     String TargetComMeetingDate;
     String TargetLoanDisbursementDate;
-//bmp 14-Nov-22
+    //bmp 14-Nov-22
     int incentiveGenuineBTypeGroup;
     int incentiveRegularLoanRepay;
     int incentiveNotWithdrawingSavingsShares;
     int incentiveRegularRDpay;
     int incentiveRegularADHPpay;
     int incentiveAGMAttendance;
-//bmp 11-Jan-24
     int incentiveCommunityMeetingNoAttendance;
     int incentiveCommunityMeetingPartAttendance;
     int incentiveCommunityMeetingFullAttendance;
@@ -96,11 +95,22 @@ public class clsRevisitMember {
     int flagNewMember;
     int incentiveGenuineGradeGroup;
     int incentiveLowPrevMaxLoanAmount;
-//bmp 11-Jan-24
-//bmp 28-Aug-25
     int UpFrontJLGBalance;
     int CurrentJLGBalance;
-//bmp 28-Aug-25
+    //bmp 24-Nov-26
+    int incentiveRequiredJLGAvailable;
+    int incentiveCommunityMeetingAttendance;
+    int TotalScore;
+    int ScoreATypeGroup;
+    int ScoreBTypeGroup;
+    int ScoreRegularLoanRepay;
+    int ScoreRequiredJLGAvailable;
+    int ScoreRegularRDpay;
+    int ScoreRegularADHPpay;
+    int ScoreComMeetingAttendance;
+    int ScoreAGMAttendance;
+//bmp 24-Nov-26
+
     public void InitRevisitMember() {
         ClusterID = 0;
         Cluster = "";
@@ -113,9 +123,7 @@ public class clsRevisitMember {
         MemberName = "";
         SavingAccNo = "";
         ContactNumber = "";
-//bmp 07-Jul-25
         strRevisitProof = "";
-//bmp 07-Jul-25
         strRegroupProof = "";
         ListType = "";
         LastLoanAmount = 0;
@@ -124,16 +132,12 @@ public class clsRevisitMember {
         LoanCycle = 0;
         MaritalStatusID = 0;
         OwnHouse = 0;
-//bmp 18-Mar-26
-//        CreditCheck = 0;
         CreditCheck = -1;
-//bmp 18-Mar-26
         VisitDate = "";
         LastVisitDetailsID = 0;
         OccupationID = 0;
         GuarantorName = "";
         GuarantorRelationID = 0;
-
         ActualVisitDate = "";
         VisitDetailsID = 0;
         RevisitMemberStatus = REVISIT_MEMBER_STATUS_INIT;
@@ -146,7 +150,6 @@ public class clsRevisitMember {
         Single = false;
         LoanReasonID = 0;
         filenamePhoto = "";
-
         Edited = false;
         LastCycleGroupContinued = 0;
         MaturityDate = "2010-01-01";
@@ -155,17 +158,14 @@ public class clsRevisitMember {
         OverdueAmount = 0;
         LastCenterID = 0;
         LastGroupID = 0;
-//bmp 14-Nov-22
         TargetComMeetingDate = "";
         TargetLoanDisbursementDate = "";
-//bmp 14-Nov-22
         incentiveGenuineBTypeGroup = 0;
         incentiveRegularLoanRepay = 0;
         incentiveNotWithdrawingSavingsShares = 0;
         incentiveRegularRDpay = 0;
         incentiveRegularADHPpay = 0;
         incentiveAGMAttendance = 0;
-//bmp 11-Jan-24
         incentiveCommunityMeetingNoAttendance = 0;
         incentiveCommunityMeetingPartAttendance = 0;
         incentiveCommunityMeetingFullAttendance = 0;
@@ -173,11 +173,21 @@ public class clsRevisitMember {
         flagNewMember = 0;
         incentiveGenuineGradeGroup = 0;
         incentiveLowPrevMaxLoanAmount = 0;
-//bmp 11-Jan-24
-//bmp 28-Aug-25
         UpFrontJLGBalance = 0;
         CurrentJLGBalance = 0;
-//bmp 28-Aug-25
+//bmp 24-Nov-26
+        incentiveRequiredJLGAvailable = 0;
+        incentiveCommunityMeetingAttendance = 0;
+        TotalScore = 0;
+        ScoreATypeGroup = 0;
+        ScoreBTypeGroup = 0;
+        ScoreRegularLoanRepay = 0;
+        ScoreRequiredJLGAvailable = 0;
+        ScoreRegularRDpay = 0;
+        ScoreRegularADHPpay = 0;
+        ScoreComMeetingAttendance = 0;
+        ScoreAGMAttendance = 0;
+//bmp 24-Nov-26
     }
     public void Copy_RevisitMember(clsRevisitMember Obj) {
         Obj.ClusterID = ClusterID;
@@ -191,9 +201,7 @@ public class clsRevisitMember {
         Obj.MemberName = MemberName;
         Obj.SavingAccNo = SavingAccNo;
         Obj.ContactNumber = ContactNumber;
-//bmp 07-Jul-25
         Obj.strRevisitProof = strRevisitProof;
-//bmp 07-Jul-25
         Obj.strRegroupProof = strRegroupProof;
         Obj.ListType = ListType;
         Obj.LastLoanAmount = LastLoanAmount;
@@ -208,7 +216,6 @@ public class clsRevisitMember {
         Obj.OccupationID = OccupationID;
         Obj.GuarantorName = GuarantorName;
         Obj.GuarantorRelationID = GuarantorRelationID;
-
         Obj.ActualVisitDate = ActualVisitDate;
         Obj.VisitDetailsID = VisitDetailsID;
         Obj.RevisitMemberStatus = RevisitMemberStatus;
@@ -221,7 +228,6 @@ public class clsRevisitMember {
         Obj.Single = Single;
         Obj.LoanReasonID = LoanReasonID;
         Obj.filenamePhoto = filenamePhoto;
-
         Obj.Edited = Edited;
         Obj.LastCycleGroupContinued = LastCycleGroupContinued;
         Obj.MaturityDate = MaturityDate;
@@ -230,17 +236,14 @@ public class clsRevisitMember {
         Obj.OverdueAmount = OverdueAmount;
         Obj.LastCenterID = LastCenterID;
         Obj.LastGroupID = LastGroupID;
-//bmp 14-Nov-22
         Obj.TargetComMeetingDate = TargetComMeetingDate;
         Obj.TargetLoanDisbursementDate = TargetLoanDisbursementDate;
-//bmp 14-Nov-22
         Obj.incentiveGenuineBTypeGroup = incentiveGenuineBTypeGroup;
         Obj.incentiveRegularLoanRepay = incentiveRegularLoanRepay;
         Obj.incentiveNotWithdrawingSavingsShares = incentiveNotWithdrawingSavingsShares;
         Obj.incentiveRegularRDpay = incentiveRegularRDpay;
         Obj.incentiveRegularADHPpay = incentiveRegularADHPpay;
         Obj.incentiveAGMAttendance = incentiveAGMAttendance;
-//bmp 11-Jan-24
         Obj.incentiveCommunityMeetingNoAttendance = incentiveCommunityMeetingNoAttendance;
         Obj.incentiveCommunityMeetingPartAttendance = incentiveCommunityMeetingPartAttendance;
         Obj.incentiveCommunityMeetingFullAttendance = incentiveCommunityMeetingFullAttendance;
@@ -248,10 +251,20 @@ public class clsRevisitMember {
         Obj.flagNewMember = flagNewMember;
         Obj.incentiveGenuineGradeGroup = incentiveGenuineGradeGroup;
         Obj.incentiveLowPrevMaxLoanAmount = incentiveLowPrevMaxLoanAmount;
-//bmp 11-Jan-24
-//bmp 28-Aug-25
         Obj.UpFrontJLGBalance = UpFrontJLGBalance;
         Obj.CurrentJLGBalance = CurrentJLGBalance;
-//bmp 28-Aug-25
+//bmp 24-Nov-26
+        Obj.incentiveRequiredJLGAvailable = incentiveRequiredJLGAvailable;
+        Obj.incentiveCommunityMeetingAttendance = incentiveCommunityMeetingAttendance;
+        Obj.TotalScore = TotalScore;
+        Obj.ScoreATypeGroup = ScoreATypeGroup;
+        Obj.ScoreBTypeGroup = ScoreBTypeGroup;
+        Obj.ScoreRegularLoanRepay = ScoreRegularLoanRepay;
+        Obj.ScoreRequiredJLGAvailable = ScoreRequiredJLGAvailable;
+        Obj.ScoreRegularRDpay = ScoreRegularRDpay;
+        Obj.ScoreRegularADHPpay = ScoreRegularADHPpay;
+        Obj.ScoreComMeetingAttendance = ScoreComMeetingAttendance;
+        Obj.ScoreAGMAttendance = ScoreAGMAttendance;
+//bmp 24-Nov-26
     }
 }

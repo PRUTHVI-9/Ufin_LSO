@@ -179,6 +179,13 @@ public class FamilyExpenseFragment extends Fragment {
         }
     }
 
+    /**
+     * Writes all monthly values into MainActivity's objects (FamilyImpactInfo / MemberFamilyDetails).
+     * Used by pushToModel() (PIF screen) and by startSave() (Revisit screen).
+     * Call it with values computed on the UI thread (monthlyValues()).
+     * Item 8 -> OtherExpenses, item 10 -> MonthlyBhishi (one amount each, as before).
+     * The sub-columns (SanSamarambh/Pahuncher/Puja, Fund/BachatGat) are not touched.
+     */
     private void applyToModel(long[] m, int inst) {
         mainActivity.FamilyImpactInfo.PropertyTax = (int) m[I_TAX];
         mainActivity.FamilyImpactInfo.HouseRentExpense = (int) m[I_RENT];
@@ -203,6 +210,11 @@ public class FamilyExpenseFragment extends Fragment {
         return m;
     }
 
+    /**
+     * PIF screen: write the values into MainActivity's objects,
+     * so MainActivity's SAVE button saves them. Starts only after the user changed something,
+     * so just opening the screen does not modify the data.
+     */
     private void pushToModel() {
         if (!embedded || !ready || baseline == null) return;
         if (!pushed && signature().equals(baseline)) return;
@@ -768,7 +780,6 @@ public class FamilyExpenseFragment extends Fragment {
         }
         // क्रेडिट ब्युरो स्कोअर / एकूण स्कोअर (the "कर्जवाढ" cells of the chart are not filled)
         etChartScore2.setText(promo("CreditBureau", "CBScore"));
-        promoTotalScore = promo("TotalScore");
         // सभासदाची फिटलेली कर्ज रक्कम = NewLoanAmt of the promotion list
         etFitted.setText(promo("NewLoanAmt", "NewLoanAmount"));
     }
@@ -841,6 +852,15 @@ public class FamilyExpenseFragment extends Fragment {
         } catch (Exception ex) { return 0; }
     }
 
+    /** Like val() but keeps a minus sign (credit bureau score can be -1). */
+    private long signedVal(EditText e) {
+        try {
+            String t = e.getText().toString().trim();
+            if (t.matches("-?\\d+(\\.\\d+)?")) return Math.round(Double.parseDouble(t));
+        } catch (Exception ex) { }
+        return val(e);
+    }
+
     /** Monthly amount of expense item i (frequency applied). */
     private long mon(int i) {
         return monthlyOf(freqSpinners.get(i), amtEdits.get(i));
@@ -883,7 +903,9 @@ public class FamilyExpenseFragment extends Fragment {
         etIncreaseTotal.setText(String.valueOf(inc));
         etScoreTotal.setText(String.valueOf(score));
         // "एकूण मिळू शकणारी पुढील कर्ज रक्कम": largest loan whose installment fits the installment balance
-        int li = maxEligibleLoanIndex(instBal);
+        // Next loan = at most (fitted loan + total increase), and its installment must fit the installment balance
+        long target = val(etFitted) + inc;
+        int li = maxEligibleLoanIndex(instBal, target);
         if (li < 0) {
             etNextLoan.setText("हप्त्यासाठी रकमेत बसणारे कर्ज नाही.");
         } else {
@@ -894,8 +916,8 @@ public class FamilyExpenseFragment extends Fragment {
         }
         // Score chart: row 1 score = total of the internal scores above
         etChartScore1.setText(String.valueOf(score));
-        etChartScoreTotal.setText(promoTotalScore != null ? promoTotalScore
-                : String.valueOf(score + val(etChartScore2)));
+        // एकूण स्कोअर = internal score (above) + credit bureau score (can be negative, e.g. -1)
+        etChartScoreTotal.setText(String.valueOf(score + signedVal(etChartScore2)));
         etChartLoanTotal.setText(String.valueOf(val(etChartLoan1) + val(etChartLoan2)));
         // Used by other screens (RepayFragment: Monthly_Surplus); same formula as the old Expense screen
         try {
@@ -924,7 +946,7 @@ public class FamilyExpenseFragment extends Fragment {
                 if (mainActivity.AdditionalDetails.strLoanReason != null)
                     reason = mainActivity.AdditionalDetails.strLoanReason;
             } catch (Exception ignored) { }
-            boolean home = reason.equalsIgnoreCase("Home");
+            boolean home = false;   // the next loan is always a normal loan (Home loan products are not offered here)
 
             // Member birth date + 65 years: a loan that ends after this date is not allowed
             Calendar ageLimit = null;
@@ -1046,7 +1068,7 @@ public class FamilyExpenseFragment extends Fragment {
      * (50% of the income, or income - expense when the expense is more than 50%, minus the other MFI installments).
      * Returns the index in the all* lists, or -1 when no loan fits.
      */
-    private int maxEligibleLoanIndex(long instBalance) {
+    private int maxEligibleLoanIndex(long instBalance, long maxPrincipal) {
         int best = -1;
         long bestPrincipal = 0, bestInst = 0;
         for (int i = 0; i < allDetailsIds.size(); i++) {
@@ -1054,6 +1076,7 @@ public class FamilyExpenseFragment extends Fragment {
                 long inst = Long.parseLong(allInstallments.get(i));
                 long principal = Long.parseLong(allPrincipals.get(i));
                 if (inst > instBalance) continue;
+                if (maxPrincipal > 0 && principal > maxPrincipal) continue;   // not more than fitted + increase
                 // largest loan; for the same loan amount the smaller installment (longer period)
                 if (principal > bestPrincipal || (principal == bestPrincipal && best >= 0 && inst < bestInst)) {
                     best = i;

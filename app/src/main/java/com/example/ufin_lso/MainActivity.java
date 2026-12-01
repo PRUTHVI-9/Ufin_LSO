@@ -36,7 +36,6 @@ import android.location.LocationManager;
 import android.net.Uri;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
@@ -102,8 +101,6 @@ import java.io.StringReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -111,13 +108,13 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import BpPrinter.mylibrary.BluetoothConnectivity;
 import BpPrinter.mylibrary.BpPrinter;
@@ -138,10 +135,6 @@ import static android.Manifest.permission.MANAGE_EXTERNAL_STORAGE;
 import static android.Manifest.permission.READ_EXTERNAL_STORAGE;
 import static android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
 import static android.Manifest.permission.WRITE_SETTINGS;
-import static android.content.ContentValues.TAG;
-
-import androidx.core.content.ContextCompat;
-import com.example.ufin_lso.networkmonitor.NetworkMonitorService;
 
 public class MainActivity extends AppCompatActivity implements Scrybe {
     public static final int MAX_PHOTO_FILESIZE             = (4 * 1024 * 1024);
@@ -276,7 +269,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
     boolean SyncDB = false;
     String SyncDBType = "";
     ArrayList<String> csvdbFilenames = new ArrayList<String>();
-    private final HashMap<String, TextView> creditCheckTextViews = new HashMap<>();    //RK
 
     public static final String URL_InsertMemberData                 = "/api/TabData/InsertTabMemberData";
     public static final String URL_InsertMemberFamilyDetails        = "/api/TabData/InsertTabMemberFamilyDetails";
@@ -320,7 +312,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
     public static final String URL_GetCBStatusAuto                   = "/api/TabData/GetCBStatusAuto";   ///RK
     public static final String URL_GetCBRejectQue                    = "/api/TabData/GetCBRejectQuestions";   ///RK
     public static final String URL_InsertCBRejectAnswers                    = "/api/TabData/InsertCBRejectAnswers";   ///RK
-    public static final String URL_InsertCBDocument                   = "/api/DocumentUpload/InsertCBDocument";
+    public static final String URL_InsertCBDocument                 = "/api/DocumentUpload/InsertCBDocument";
     public static final String URL_GetPrePayment_PreClosureAmount           = "/api/TabData/GetPrePayment_PreClosureAmount";
     public static final String URL_GetPrePayment_PreClosureApprovalStatus   = "/api/TabData/GetPrePayment_PreClosureApprovalStatus";
     public static final String URL_GetPartialCollectionUpdateForToday = "/api/TabData/GetPartialCollectionUpdateForToday";
@@ -605,7 +597,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
     ArrayList<String> arrlistCSVTableNames = new ArrayList<String>();
     ArrayList<Integer> arrlistCSVTableRecords = new ArrayList<Integer>();
-    private final Map<String, String> creditCheckRemarks = new HashMap<>();  // RK
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -1798,525 +1789,10 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 } else if(arrlistCSVTableNames.get(i).equalsIgnoreCase(ufinDbContract.PunarbhetVisitDetailsMatser.TABLE_NAME)) {
                     CopyFromCSVDatabase_PunarbhetVisitDetailsMaster();
                 }
-
-             /*   //RK
-                else if(arrlistCSVTableNames.get(i).equalsIgnoreCase(ufinDbContract.CreditRejectReasonMaster.TABLE_NAME)) {
-                    CopyFromCSVDatabase_CreditRejectReason();
-
-                } else if(arrlistCSVTableNames.get(i).equalsIgnoreCase(ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME)) {
-                    CopyFromCSVDatabase_CreditRejectQuestion();
-                }*/
             }
 //bmp 26-Jun-26
         }
     }
-
-    //RK
-    /*public boolean CopyFromCSVDatabase_CreditRejectReason() {
-        boolean Status = false;
-
-        ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
-        SQLiteDatabase dbInt = mDbHelper.getWritableDatabase();
-
-        try {
-            String StrFileName = baseDir + "/csvdb/" + ufinDbContract.CreditRejectReasonMaster.TABLE_NAME + ".csv";
-
-            File csvFile = new File(StrFileName);
-
-            if (!csvFile.exists()) {Message msg;Bundle messageData;
-                msg = Message.obtain(SyncByIndexHandler);
-                messageData = new Bundle();
-                msg.what = 0;
-
-                messageData.putString("Status", ufinDbContract.CreditRejectReasonMaster.TABLE_NAME + ": File Not Found.");
-
-                msg.setData(messageData);
-                SyncByIndexHandler.sendMessage(msg);
-
-                dbInt.close();
-                return Status;
-            }
-
-            BufferedReader br = new BufferedReader(new FileReader(csvFile));
-
-            String strHeader = br.readLine();
-
-            if (strHeader != null && !strHeader.isEmpty()) {
-
-                try {
-                    dbInt.delete(
-                            ufinDbContract.CreditRejectReasonMaster.TABLE_NAME,
-                            null,
-                            null
-                    );
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-
-                try {
-                    dbInt.execSQL(
-                            ufinDbContract.CreditRejectReasonMaster
-                                    .SQL_CREATE_CREDIT_REJECT_REASON_MASTER
-                    );
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-
-                String[] strSplit = strHeader.split("\\|");
-                int NumberOfColumns = strSplit.length;
-
-                int insertCount = 0;
-                int updateCount = 0;
-
-                String strRecord = "";
-
-                while ((strRecord = br.readLine()) != null) {
-
-                    if (strRecord.isEmpty())
-                        continue;
-
-                    try {
-                        strSplit = strRecord.split("\\|");
-
-                        for (int j = strSplit.length;
-                             j < NumberOfColumns;
-                             j++) {
-
-                            strRecord = strRecord + " |";
-                        }
-
-                        strSplit = strRecord.split("\\|");
-
-                        ContentValues values1 = new ContentValues();
-
-                        int k = 0;
-
-                        // ReasonID
-                        try {
-                            values1.put(
-                                    ufinDbContract.CreditRejectReasonMaster
-                                            .COLUMN_NAME_ReasonID,
-                                    Long.valueOf(strSplit[k++])
-                            );
-                        } catch (Exception e) {
-                            values1.put(
-                                    ufinDbContract.CreditRejectReasonMaster
-                                            .COLUMN_NAME_ReasonID,
-                                    0
-                            );
-                        }
-
-                        // ReasonCode
-                        values1.put(ufinDbContract.CreditRejectReasonMaster.COLUMN_NAME_ReasonCode, strSplit[k++]);
-
-                        // ReasonName
-                        values1.put(ufinDbContract.CreditRejectReasonMaster.COLUMN_NAME_ReasonName, strSplit[k++]);
-
-                        // IsActive
-                        try {
-                            values1.put(ufinDbContract.CreditRejectReasonMaster.COLUMN_NAME_IsActive, Integer.valueOf(strSplit[k++]));
-                        } catch (Exception e) {
-                            values1.put(ufinDbContract.CreditRejectReasonMaster.COLUMN_NAME_IsActive, 0);
-                        }
-
-                        long lTemp1 = dbInt.insert(
-                                ufinDbContract.CreditRejectReasonMaster.TABLE_NAME,
-                                null,
-                                values1
-                        );
-
-                        if (lTemp1 > 0) {
-                            insertCount++;
-                        }
-
-                        Message msg;
-                        Bundle messageData;
-
-                        msg = Message.obtain(SyncByIndexHandler);
-                        messageData = new Bundle();
-                        msg.what = -1;
-
-                        messageData.putString(
-                                "Status",
-                                ufinDbContract.CreditRejectReasonMaster.TABLE_NAME +
-                                        ": Records: " +
-                                        String.valueOf(updateCount + insertCount)
-                        );
-
-                        msg.setData(messageData);
-                        SyncByIndexHandler.sendMessage(msg);
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
-
-                        System.out.println(
-                                ufinDbContract.CreditRejectReasonMaster.TABLE_NAME +
-                                        ": " + e.getMessage()
-                        );
-
-                        break;
-                    }
-                }
-
-                Message msg;
-                Bundle messageData;
-
-                msg = Message.obtain(SyncByIndexHandler);
-                messageData = new Bundle();
-                msg.what = 0;
-
-                int iExpectedRecords = 0;
-
-                for (int i = 0;
-                     i < arrlistCSVTableNames.size();
-                     i++) {
-
-                    if (arrlistCSVTableNames.get(i).equalsIgnoreCase(
-                            ufinDbContract.CreditRejectReasonMaster.TABLE_NAME)) {
-
-                        iExpectedRecords =
-                                arrlistCSVTableRecords.get(i);
-
-                        break;
-                    }
-                }
-
-                int iDifference = iExpectedRecords - updateCount - insertCount;
-
-                String strStatus =
-                        ufinDbContract.CreditRejectReasonMaster.TABLE_NAME +
-                                ": Records Expected: " +
-                                String.valueOf(iExpectedRecords) +
-                                ": Actual: " +
-                                String.valueOf(updateCount + insertCount) +
-                                ": Difference: " +
-                                String.valueOf(iDifference);
-
-                messageData.putString("Status", strStatus);
-                msg.setData(messageData);
-                SyncByIndexHandler.sendMessage(msg);
-
-                Status = true;
-
-                System.out.println(
-                        "Updated From External DB: " +
-                                ufinDbContract.CreditRejectReasonMaster.TABLE_NAME +
-                                ": " + String.valueOf(updateCount)
-                );
-
-                System.out.println(
-                        "Inserted From External DB: " +
-                                ufinDbContract.CreditRejectReasonMaster.TABLE_NAME +
-                                ": " + String.valueOf(insertCount)
-                );
-            }
-
-            br.close();
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-
-            System.out.println(
-                    ufinDbContract.CreditRejectReasonMaster.TABLE_NAME +
-                            ": " + e.getMessage()
-            );
-
-            Message msg;
-            Bundle messageData;
-
-            msg = Message.obtain(SyncByIndexHandler);
-            messageData = new Bundle();
-            msg.what = 0;
-
-            messageData.putString(
-                    "Status",
-                    ufinDbContract.CreditRejectReasonMaster.TABLE_NAME +
-                            ": " + e.getMessage()
-            );
-
-            msg.setData(messageData);
-            SyncByIndexHandler.sendMessage(msg);
-        }
-
-        dbInt.close();
-
-        return Status;
-    }*/
-
-    //RK
-    /*public boolean CopyFromCSVDatabase_CreditRejectQuestion() {
-        boolean Status = false;
-
-        ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
-        SQLiteDatabase dbInt = mDbHelper.getWritableDatabase();
-
-        try {
-            String StrFileName = baseDir + "/csvdb/" +
-                    ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME + ".csv";
-
-            File csvFile = new File(StrFileName);
-
-            if (!csvFile.exists()) {
-                Message msg;
-                Bundle messageData;
-
-                msg = Message.obtain(SyncByIndexHandler);
-                messageData = new Bundle();
-                msg.what = 0;
-
-                messageData.putString(
-                        "Status",
-                        ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME +
-                                ": File Not Found."
-                );
-
-                msg.setData(messageData);
-                SyncByIndexHandler.sendMessage(msg);
-
-                dbInt.close();
-                return Status;
-            }
-
-            BufferedReader br = new BufferedReader(new FileReader(csvFile));
-
-            String strHeader = br.readLine();
-
-            if (strHeader != null && !strHeader.isEmpty()) {
-
-                try {
-                    dbInt.delete(
-                            ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME,
-                            null,
-                            null
-                    );
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-
-                try {
-                    dbInt.execSQL(
-                            ufinDbContract.CreditRejectQuestionMaster
-                                    .SQL_CREATE_CREDIT_REJECT_QUESTION_MASTER
-                    );
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-
-                String[] strSplit = strHeader.split("\\|");
-                int NumberOfColumns = strSplit.length;
-
-                int insertCount = 0;
-                int updateCount = 0;
-
-                String strRecord = "";
-
-                while ((strRecord = br.readLine()) != null) {
-
-                    if (strRecord.isEmpty())
-                        continue;
-
-                    try {
-                        strSplit = strRecord.split("\\|");
-
-                        for (int j = strSplit.length;
-                             j < NumberOfColumns;
-                             j++) {
-
-                            strRecord = strRecord + " |";
-                        }
-
-                        strSplit = strRecord.split("\\|");
-
-                        ContentValues values1 = new ContentValues();
-
-                        int k = 0;
-
-                        // QuestionID
-                        try {
-                            values1.put(
-                                    ufinDbContract.CreditRejectQuestionMaster
-                                            .COLUMN_NAME_QuestionID,
-                                    Long.valueOf(strSplit[k++])
-                            );
-                        } catch (Exception e) {
-                            values1.put(
-                                    ufinDbContract.CreditRejectQuestionMaster
-                                            .COLUMN_NAME_QuestionID,
-                                    0
-                            );
-                        }
-
-                        // ReasonCode
-                        values1.put(
-                                ufinDbContract.CreditRejectQuestionMaster
-                                        .COLUMN_NAME_ReasonCode,
-                                strSplit[k++]
-                        );
-
-                        // QuestionNo
-                        try {
-                            values1.put(
-                                    ufinDbContract.CreditRejectQuestionMaster
-                                            .COLUMN_NAME_QuestionNo,
-                                    Integer.valueOf(strSplit[k++])
-                            );
-                        } catch (Exception e) {
-                            values1.put(
-                                    ufinDbContract.CreditRejectQuestionMaster
-                                            .COLUMN_NAME_QuestionNo,
-                                    0
-                            );
-                        }
-
-                        // Question
-                        values1.put(
-                                ufinDbContract.CreditRejectQuestionMaster
-                                        .COLUMN_NAME_Question,
-                                strSplit[k++]
-                        );
-
-                        // AnswerType
-                        values1.put(
-                                ufinDbContract.CreditRejectQuestionMaster
-                                        .COLUMN_NAME_AnswerType,
-                                strSplit[k++]
-                        );
-
-                        // IsActive
-                        try {
-                            values1.put(
-                                    ufinDbContract.CreditRejectQuestionMaster
-                                            .COLUMN_NAME_IsActive,
-                                    Integer.valueOf(strSplit[k++])
-                            );
-                        } catch (Exception e) {
-                            values1.put(
-                                    ufinDbContract.CreditRejectQuestionMaster
-                                            .COLUMN_NAME_IsActive,
-                                    0
-                            );
-                        }
-
-                        long lTemp1 = dbInt.insert(
-                                ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME,
-                                null,
-                                values1
-                        );
-
-                        if (lTemp1 > 0) {
-                            insertCount++;
-                        }
-
-                        Message msg;
-                        Bundle messageData;
-
-                        msg = Message.obtain(SyncByIndexHandler);
-                        messageData = new Bundle();
-                        msg.what = -1;
-
-                        messageData.putString(
-                                "Status",
-                                ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME +
-                                        ": Records: " +
-                                        String.valueOf(updateCount + insertCount)
-                        );
-
-                        msg.setData(messageData);
-                        SyncByIndexHandler.sendMessage(msg);
-
-                    } catch (Exception e) {
-
-                        e.printStackTrace();
-
-                        System.out.println(
-                                ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME +
-                                        ": " + e.getMessage()
-                        );
-
-                        break;
-                    }
-                }
-
-                Message msg;
-                Bundle messageData;
-
-                msg = Message.obtain(SyncByIndexHandler);
-                messageData = new Bundle();
-                msg.what = 0;
-
-                int iExpectedRecords = 0;
-
-                for (int i = 0;
-                     i < arrlistCSVTableNames.size();
-                     i++) {
-
-                    if (arrlistCSVTableNames.get(i).equalsIgnoreCase(
-                            ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME)) {
-
-                        iExpectedRecords = arrlistCSVTableRecords.get(i);
-
-                        break;
-                    }
-                }
-
-                int iDifference = iExpectedRecords - updateCount - insertCount;
-
-                String strStatus = ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME +
-                                ": Records Expected: " + String.valueOf(iExpectedRecords) +
-                                ": Actual: " + String.valueOf(updateCount + insertCount) +
-                                ": Difference: " + String.valueOf(iDifference);
-
-                messageData.putString("Status", strStatus);
-                msg.setData(messageData);
-                SyncByIndexHandler.sendMessage(msg);
-
-                Status = true;
-
-                System.out.println(
-                        "Updated From External DB: " +
-                                ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME +
-                                ": " + String.valueOf(updateCount)
-                );
-
-                System.out.println(
-                        "Inserted From External DB: " +
-                                ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME +
-                                ": " + String.valueOf(insertCount)
-                );
-            }
-
-            br.close();
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-
-            System.out.println(
-                    ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME +
-                            ": " + e.getMessage()
-            );
-
-            Message msg;
-            Bundle messageData;
-
-            msg = Message.obtain(SyncByIndexHandler);
-            messageData = new Bundle();
-            msg.what = 0;
-
-            messageData.putString(
-                    "Status",
-                    ufinDbContract.CreditRejectQuestionMaster.TABLE_NAME +
-                            ": " + e.getMessage()
-            );
-
-            msg.setData(messageData);
-        }
-
-        dbInt.close();
-
-        return Status;
-    }*/
     public boolean CopyFromCSVDatabase_UserMaster() {
         boolean Status = false;
 
@@ -3401,7 +2877,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
         return Status;
     }
-
     public boolean CopyFromCSVDatabase_RelationMaster() {
         boolean Status = false;
 
@@ -5888,7 +5363,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         return Status;
     }
     public boolean CopyFromCSVDatabase_MemberFamilyDetails() {
-        ensureFamilyExpenseColumns();
         boolean Status = false;
 
         ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
@@ -5932,7 +5406,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 //bmp 07-Apr-25
                 String[] strSplit = strHeader.split("\\|");
                 int NumberOfColumns = strSplit.length;
-                final String[] csvHeaderCols = strSplit;   // column names of the CSV file
                 int insertCount = 0;
                 int updateCount = 0;
                 int skipCount = 0;
@@ -6008,10 +5481,12 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         } catch (Exception e) {
                             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_LoanNotAllowedReasonId, 0);
                         }
+                        try {
+                            values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_HouseRentIncome, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_HouseRentIncome, 0);
+                        }
 
-                        values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_FundExpense, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.MemberFamilyDetails.COLUMN_NAME_FundExpense));
-                        values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_BachatGatExpense, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.MemberFamilyDetails.COLUMN_NAME_BachatGatExpense));
-                        values1.put("HouseRentIncome", csvGetIntByHeader(csvHeaderCols, strSplit, "HouseRentIncome"));
                         long lMemberID = values1.getAsLong(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MemberID);
 //bmp 22-Apr-25
 //                        if(CheckMemberInWIP(lMemberID)) {
@@ -6304,7 +5779,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         return Status;
     }
     public boolean CopyFromCSVDatabase_MemberFamilyImpactInfo() {
-        ensureFamilyExpenseColumns();
         boolean Status = false;
 
         ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
@@ -6348,7 +5822,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 //bmp 07-Apr-25
                 String[] strSplit = strHeader.split("\\|");
                 int NumberOfColumns = strSplit.length;
-                final String[] csvHeaderCols = strSplit;   // column names of the CSV file
                 int insertCount = 0;
                 int updateCount = 0;
                 int skipCount = 0;
@@ -6423,18 +5896,47 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         } catch (Exception e) {
                             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_IsActive, 0);
                         }
+                        try {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension, 0);
+                        }
+                        try {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax, 0);
+                        }
+                        try {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill, 0);
+                        }
+                        try {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti, 0);
+                        }
+                        try {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense, 0);
+                        }
+                        try {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense, 0);
+                        }
+                        try {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP, 0);
+                        }
+                        try {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherLoanInstallMent, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherLoanInstallMent, 0);
+                        }
 
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_SanSamarambhExpense, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_SanSamarambhExpense));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PahuncharExpense, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PahuncharExpense));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PujaExpense, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PujaExpense));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense));
-                        values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP, csvGetIntByHeader(csvHeaderCols, strSplit, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP));
-                        values1.put("OtherLoanInstallMent", csvGetIntByHeader(csvHeaderCols, strSplit, "OtherLoanInstallMent"));
                         long lMemberFamilyDetailsID = values1.getAsLong(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_MemberFamilyDetailsID);
 //bmp 22-Apr-25
 //                        if (CheckMemberFamilyDetailsInWIP(lMemberFamilyDetailsID)) {
@@ -7742,75 +7244,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 }
 /////////////////////////////////////
                 if(SyncDBType.equalsIgnoreCase("Full")) {
-//bmp 04-Apr-25
-//                    ArrayList<Long> arrlistNotInWIPMemberID = new ArrayList<Long>();
-//                    arrlistNotInWIPMemberID.clear();
-//
-//                    // Gets the data repository in write mode
-//                    SQLiteDatabase db = mDbHelper.getReadableDatabase();
-//
-//                    // Define a projection that specifies which columns from the database
-//                    // you will actually use after this query.
-//                    String[] projection1 = {
-//                            ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID,
-//                    };
-//
-//                    Cursor c1 = db.query(
-//                            ufinDbContract.PunarbhetSchedule.TABLE_NAME,  // The table to query
-//                            projection1,                               // The columns to return
-//                            null,                                // The columns for the WHERE clause
-//                            null,
-//                            null,                                     // don't group the rows
-//                            null,                                     // don't filter by row groups
-//                            null                                 // The sort order
-//                    );
-//
-//                    try {
-//                        if (c1 != null && c1.moveToFirst()) {
-//                            if (c1.getCount() > 0) {
-//                                int Count = c1.getCount();
-//                                try {
-//                                    for (int i = 0; i < Count; i++) {
-//                                        long lMemberID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID)));
-//                                        boolean Flag = false;
-//                                        for (int j = 0; j < arrlistWIP.size(); j++) {
-//                                            if (lMemberID == arrlistWIP.get(j).MemberID) {
-//                                                Flag = true;
-//                                                break;
-//                                            }
-//                                        }
-//                                        if(!Flag) {
-//                                            arrlistNotInWIPMemberID.add(lMemberID);
-//                                        }
-//
-//                                        c1.moveToNext();
-//                                    }
-//                                } catch (Exception e) {
-//                                    e.printStackTrace();
-//                                }
-//                            }
-//                        }
-//                    } finally {
-//                        if(c1 != null) { c1.close(); }
-//                        db.close();
-//                    }
-//
-//                    dbInt = mDbHelper.getWritableDatabase();
-//
-//                    int deleteCount = 0;
-//                    for (int i = 0; i < arrlistNotInWIPMemberID.size(); i++) {
-//                        String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(arrlistNotInWIPMemberID.get(i)) + "'";
-//                        try {
-//                            long lTemp1 = 0;
-//                            lTemp1 = dbInt.delete(ufinDbContract.PunarbhetSchedule.TABLE_NAME, whereClause, null);
-//                            if (lTemp1 > 0) {
-//                                System.out.println(ufinDbContract.PunarbhetSchedule.TABLE_NAME + ": Deleted Not In WIP MemberID " + String.valueOf(arrlistNotInWIPMemberID.get(i)));
-//                                deleteCount++;
-//                            }
-//                        } catch (Exception e) {
-//                            e.printStackTrace();
-//                        }
-//                    }
                     dbInt = mDbHelper.getWritableDatabase();
                     int deleteCount = 0;
                     try {
@@ -7818,7 +7251,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-//bmp 04-Apr-25
                     System.out.println(ufinDbContract.PunarbhetSchedule.TABLE_NAME + ": deleteCount = " + String.valueOf(deleteCount));
 
                     try {
@@ -7833,43 +7265,80 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         ufinDbContract.PunarbhetSchedule.TABLE_NAME +
                         " ADD COLUMN ";
                 String[] newColumns = {
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularRDpay + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularADHPpay + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveAGMAttendance + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LongMaturityDate + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore + " INTEGER",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark + " TEXT",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate + " TEXT",
+//                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus + " TEXT",
+
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ClusterID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Cluster + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CommunityID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Community + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CenterID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupName + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberName + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_SavingAccNo + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ListType + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmt + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmt + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_HomeLoanAmount + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanCycle + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OwnHouse + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PromotionDate + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastVisitDetailsID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BusinessID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorName + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCenterID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastGroupID + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaturityDate + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LongMaturityDate + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Arrears + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ThakitAMount + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ComMeetingDate + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanDisbursementDate + " TEXT",
                         ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares + " INTEGER",
                         ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularRDpay + " INTEGER",
                         ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularADHPpay + " INTEGER",
                         ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveAGMAttendance + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount + " INTEGER",
-                        //|
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance + " INTEGER",
                         ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LongMaturityDate + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore + " INTEGER",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveATypeGroup + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRequiredJLGAvailable + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveComMeetingAttendance + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_IncentiveBTypeGroup + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance + " TEXT",
-                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance + " TEXT",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveATypeGroup + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRequiredJLGAvailable + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveComMeetingAttendance + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_IncentiveBTypeGroup + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance + " INTEGER",
+                        ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance + " INTEGER",
                 };
                 dbInt.beginTransaction();
                 for (String column : newColumns){
@@ -7884,7 +7353,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
                 String[] strSplit = strHeader.split("\\|");
                 int NumberOfColumns = strSplit.length;
-                final String[] promoHdr = strSplit;   // CSV column names (new promotion columns are read by name)
                 int insertCount = 0;
                 int updateCount = 0;
                 int skipCount = 0;
@@ -7904,14 +7372,22 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         ContentValues values1 = new ContentValues();
                         int k = 0;
 
+//ClusterID|Cluster|CommunityID|Community|CenterID|GroupID|GroupName|MemberID|MemberName|
+// SavingAccNo|ContactNo|ListType|LastLoanAmt|NewLoanAmt|HomeLoanAmount|LoanCycle|
+// MaritalStatus|OwnHouse|CreditBureau|PromotionDate|LastVisitDetailsID|BusinessID|
+// LoanGuarantorName|LoanGuarantorRelation|LastCenterID|LastGroupID|MaturityDate|Arrears|
+// ThakitAMount|ComMeetingDate|LoanDisbursementDate|incentiveRegularLoanRepay|
+// incentiveRegularRDpay|incentiveRegularADHPpay|incentiveAGMAttendance|CurrentJLGBalance|
+// UpFrontJLGBalance|incentiveATypeGroup|incentiveRequiredJLGAvailable|
+// incentiveComMeetingAttendance|TotalScore|IncentiveBTypeGroup|ScoreATypeGroup|
+// ScoreBTypeGroup|ScoreRegularLoanRepay|ScoreRequiredJLGAvailable|ScoreRegularRDpay|
+// ScoreRegularADHPpay|ScoreComMeetingAttendance|ScoreAGMAttendance
                         //ClusterID
                         try {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ClusterID, Long.valueOf(strSplit[k++]));
                         } catch (Exception e) {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ClusterID, 0);
-//bmp 20-Jul-26
                             continue;
-//bmp 20-Jul-26
                         }
                         //Cluster
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Cluster, strSplit[k++]);
@@ -7935,6 +7411,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         } catch (Exception e) {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupID, 0);
                         }
+                        long lGroupID = values1.getAsLong(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupID);
                         //GroupName
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupName, strSplit[k++]);
                         //MemberID
@@ -7943,32 +7420,36 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         } catch (Exception e) {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID, 0);
                         }
+                        long lMemberID = values1.getAsLong(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID);
                         //MemberName
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberName, strSplit[k++]);
                         //SavingAccNo
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_SavingAccNo, strSplit[k++]);
                         //ContactNo
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, strSplit[k++]);
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, strSplit[k++]);
                         //ListType
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ListType, strSplit[k++]);
                         //LastLoanAmount
+                        int iLastLoanAmount = 0;
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmount, Integer.valueOf(strSplit[k++]));
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iLastLoanAmount = (int) flTemp;
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmount, 0);
                         }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmt, iLastLoanAmount);
                         //NewLoanAmount
                         int iPrevMaxLoanAmount = 0;
                         try {
-                            iPrevMaxLoanAmount = Integer.valueOf(strSplit[k++]);
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iPrevMaxLoanAmount = (int) flTemp;
                         } catch (Exception e) {
                         }
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmount, iPrevMaxLoanAmount);
-//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PrevMaxLoanAmount, iPrevMaxLoanAmount);
-
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmt, iPrevMaxLoanAmount);
+                        //HomeLoanAmount
                         int iHomeLoanAmount = 0;
                         try {
-                            iHomeLoanAmount = Integer.valueOf(strSplit[k++]);
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iHomeLoanAmount = (int) flTemp;
                         } catch (Exception e) {
                         }
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_HomeLoanAmount, iHomeLoanAmount);
@@ -7980,9 +7461,9 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         }
                         //MaritalStatusID
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID, Long.valueOf(strSplit[k++]));
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus, Long.valueOf(strSplit[k++]));
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID, 0);
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus, 0);
                         }
                         //OwnHouse
                         try {
@@ -7991,31 +7472,17 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OwnHouse, 0);
                         }
                         //CreditBureauCheck
-//bmp 20-Mar-26
-//                        try {
-//                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, Integer.valueOf(strSplit[k++]));
-//                        } catch (Exception e) {
-//                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, 0);
-//                        }
                         String strTemp = strSplit[k++];
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, -1);
-//bmp 20-Mar-26
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, -1);
                         //VisitDate
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDate, strSplit[k++]);
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PromotionDate, strSplit[k++]);
                         //LastVisitDetailsID
-//bmp 27-Jul-23
-//                        try {
-//                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastVisitDetailsID, Long.valueOf(strSplit[k++]));
-//                        } catch (Exception e) {
-//                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastVisitDetailsID, 0);
-//                        }
                         long lLastVisitDetailsID = 0;
                         try {
                             lLastVisitDetailsID = Long.valueOf(strSplit[k++]);
                         } catch (Exception e) {
                         }
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastVisitDetailsID, lLastVisitDetailsID);
-//bmp 27-Jul-23
                         //BusinessID
                         try {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BusinessID, Long.valueOf(strSplit[k++]));
@@ -8026,9 +7493,9 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorName, strSplit[k++]);
                         //LoanGuarantorRelationID
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID, Long.valueOf(strSplit[k++]));
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation, Long.valueOf(strSplit[k++]));
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID, 0);
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation, 0);
                         }
                         try {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCenterID, Long.valueOf(strSplit[k++]));
@@ -8041,9 +7508,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         } catch (Exception e) {
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastGroupID, 0);
                         }
-//bmp 05-Jun-25
                         //MaturityDate
-//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaturityDate, strSplit[k++]);
                         String strMaturityDate = strSplit[k++];
                         strMaturityDate = strMaturityDate.trim();
                         if(strMaturityDate.length() < 10) {
@@ -8063,84 +7528,144 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         } catch (Exception e) {
                         }
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LongMaturityDate, longMaturityDate);
-//bmp 05-Jun-25
                         //BalanceAmount
+                        int iValue = 0;
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BalanceAmount, Integer.valueOf(strSplit[k++]));
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BalanceAmount, 0);
                         }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Arrears, iValue);
                         //OverdueAmount
+                        iValue = 0;
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OverdueAmount, Integer.valueOf(strSplit[k++]));
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OverdueAmount, 0);
                         }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ThakitAMount, iValue);
+
                         //ComMeetingDate
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ComMeetingDate, strSplit[k++]);
                         //LoanDisbursementDate
                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanDisbursementDate, strSplit[k++]);
 
-                        ////////////////////////////////
-//bmp 20-Jul-23
-//bmp 30-Oct-23
+                        iValue = 0;
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup, Integer.valueOf(strSplit[k++]));
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup, 0);
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay, iValue);
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularRDpay, iValue);
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularADHPpay, iValue);
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveAGMAttendance, iValue);
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance, iValue);
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance, iValue);
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveATypeGroup, iValue);
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRequiredJLGAvailable, iValue);
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveComMeetingAttendance, iValue);
+                        try {
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore, 0);
+                        }
+                        iValue = 0;
+                        try {
+                            float flTemp = Float.valueOf(strSplit[k++]);
+                            iValue = (int) flTemp;
+                        } catch (Exception e) {
+                        }
+                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_IncentiveBTypeGroup, iValue);
+                        try {
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup, 0);
                         }
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay, Integer.valueOf(strSplit[k++]));
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup, Integer.valueOf(strSplit[k++]));
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay, 0);
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup, 0);
                         }
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares, Integer.valueOf(strSplit[k++]));
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay, Integer.valueOf(strSplit[k++]));
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares, 0);
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay, 0);
                         }
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularRDpay, Integer.valueOf(strSplit[k++]));
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable, Integer.valueOf(strSplit[k++]));
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularRDpay, 0);
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable, 0);
                         }
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularADHPpay, Integer.valueOf(strSplit[k++]));
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay, Integer.valueOf(strSplit[k++]));
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularADHPpay, 0);
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay, 0);
                         }
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveAGMAttendance, Integer.valueOf(strSplit[k++]));
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay, Integer.valueOf(strSplit[k++]));
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveAGMAttendance, 0);
-                        }
-//bmp 30-Oct-23
-//bmp 02-Sep-25
-                        try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance, Integer.valueOf(strSplit[k++]));
-                        } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance, 0);
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay, 0);
                         }
                         try {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance, Integer.valueOf(strSplit[k++]));
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance, Integer.valueOf(strSplit[k++]));
                         } catch (Exception e) {
-                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance, 0);
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance, 0);
                         }
-                        // new promotion list columns: read by CSV column name, stored as received (number / NA / null)
-                        {
-                            String[] promoCols = {"CreditBureau", "incentiveATypeGroup", "incentiveRequiredJLGAvailable", "incentiveComMeetingAttendance", "TotalScore", "IncentiveBTypeGroup", "ScoreATypeGroup", "ScoreBTypeGroup", "ScoreRegularLoanRepay", "ScoreRequiredJLGAvailable", "ScoreRegularRDpay", "ScoreRegularADHPpay", "ScoreComMeetingAttendance", "ScoreAGMAttendance"};
-                            for (String pc : promoCols) {
-                                String pv = "";
-                                for (int h = 0; h < promoHdr.length && h < strSplit.length; h++) {
-                                    if (promoHdr[h].replace("\uFEFF", "").trim().equalsIgnoreCase(pc)) {
-                                        pv = strSplit[h].trim();
-                                        break;
-                                    }
-                                }
-                                values1.put(pc, pv);
-                            }
+                        try {
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance, Integer.valueOf(strSplit[k++]));
+                        } catch (Exception e) {
+                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance, 0);
                         }
-//bmp 02-Sep-25
+
                         if(iPrevMaxLoanAmount > 0) {
                             //ActualVisitDate
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, "?");
@@ -8155,53 +7680,32 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                             String strDate = sdf1.format(calNow.getTime());// all done
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, strDate);
                             //VisitDetailsID
-//bmp 27-Jul-23
-//                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, clsRevisitMember.REVISIT_REMARK_ID_LOAN_NOT_REQUIRED);
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, lLastVisitDetailsID);
-//bmp 27-Jul-23
                             //RevisitStatus
                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus, clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED);
                         }
-//bmp 20-Jul-23
-//bmp 12-Jan-24
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance, 0);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance, 0);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance, 0);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount, 0);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup, 0);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount, 0);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember, 0);
-//bmp 12-Jan-24
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance, 0);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance, 0);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance, 0);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount, 0);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup, 0);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount, 0);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember, 0);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance, -1);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans, -1);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore, -1);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark, "");
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, "");
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, "");
 
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance, -1);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans, -1);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore, -1);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark, "");
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, "");
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, "");
-                        ////////////////////////////////
-//bmp 21-Apr-25
-                        long lGroupID = values1.getAsLong(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupID);
-                        long lMemberID = values1.getAsLong(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID);
-//bmp 22-Apr-25
-//                        if(CheckGroupInWIP(lGroupID)) {
                         if(!SyncDBType.equalsIgnoreCase("Full") && CheckGroupInWIP(lGroupID)) {
-//bmp 22-Apr-25
                             System.out.println(ufinDbContract.PunarbhetSchedule.TABLE_NAME + ": Skip WIP: " + String.valueOf(lGroupID));
                             skipCount++;
-//bmp 22-Apr-25
-//                        } else if(CheckMemberInWIP(lMemberID)) {
                         } else if(!SyncDBType.equalsIgnoreCase("Full") && CheckMemberInWIP(lMemberID)) {
-//bmp 22-Apr-25
                             System.out.println(ufinDbContract.PunarbhetSchedule.TABLE_NAME + ": Skip WIP: " + String.valueOf(lMemberID));
                             skipCount++;
                         } else {
                             long lTemp1 = 0;
-//                            String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(lMemberID) + "'";
-//                            lTemp1 = dbInt.update(ufinDbContract.PunarbhetSchedule.TABLE_NAME, values1, whereClause, null);
-//                            if (lTemp1 > 0) {
-//                                updateCount++;
-//                            } else {
                             try {
                                 String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(lMemberID) + "'";
                                 int deleteCount = dbInt.delete(ufinDbContract.PunarbhetSchedule.TABLE_NAME, whereClause, null);
@@ -8211,23 +7715,24 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                             lTemp1 = dbInt.insert(ufinDbContract.PunarbhetSchedule.TABLE_NAME, null, values1);
                             if (lTemp1 > 0) {
                                 updateCount++;
-//bmp 21-Apr-25
                                 String strListType = "";
                                 strListType = values1.getAsString(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ListType);
+//                                if(     !strListType.isEmpty() &&
+//                                        !strListType.equalsIgnoreCase("Cream") &&
+//                                        !strListType.equalsIgnoreCase("White-I") &&
+//                                        !strListType.equalsIgnoreCase("White-II") &&
+//                                        !strListType.equalsIgnoreCase("Blue") &&
+//                                        !strListType.equalsIgnoreCase("NewMember") &&
+//                                        !strListType.equalsIgnoreCase("DeActive") &&
+//                                        !strListType.equalsIgnoreCase("Other")
+//                                ) {
                                 if(     !strListType.isEmpty() &&
-                                        !strListType.equalsIgnoreCase("Cream") &&
-//bmp 26-Mar-26
-//                                        !strListType.equalsIgnoreCase("White") &&
-                                        !strListType.equalsIgnoreCase("White-I") &&
-                                        !strListType.equalsIgnoreCase("White-II") &&
-//bmp 26-Mar-26
-                                        !strListType.equalsIgnoreCase("Blue") &&
                                         !strListType.equalsIgnoreCase("NewMember") &&
                                         !strListType.equalsIgnoreCase("DeActive") &&
                                         !strListType.equalsIgnoreCase("Other")
                                 ) {
                                     ContentValues values2 = new ContentValues();
-                                    String strVisitDate = values1.getAsString(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDate);
+                                    String strVisitDate = values1.getAsString(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PromotionDate);
                                     strVisitDate = strVisitDate.trim();
                                     if (strVisitDate.length() > 10)
                                         strVisitDate = strVisitDate.substring(0, 10);
@@ -8262,9 +7767,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                             insertCount2++;
                                         }
                                     }
-//bmp 01-Jul-25
                                 }
-//bmp 01-Jul-25
                             }
                             Message msg;
                             Bundle messageData;
@@ -8275,7 +7778,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                             msg.setData(messageData);
                             SyncByIndexHandler.sendMessage(msg);
                         }
-//bmp 21-Apr-25
                     } catch (Exception e) {
                         e.printStackTrace();
                         System.out.println(ufinDbContract.PunarbhetSchedule.TABLE_NAME + ": " + e.getMessage());
@@ -8288,7 +7790,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 msg = Message.obtain(SyncByIndexHandler);
                 messageData = new Bundle();
                 msg.what = 0;
-//                messageData.putString("Status", ufinDbContract.PunarbhetSchedule.TABLE_NAME + ": Records: " + String.valueOf(updateCount + insertCount));
                 int iExpectedRecords = 0;
                 for(int i=0; i<arrlistCSVTableNames.size(); i++) {
                     if(arrlistCSVTableNames.get(i).equalsIgnoreCase(ufinDbContract.PunarbhetSchedule.TABLE_NAME)) {
@@ -9543,22 +9044,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         String StrNewFolderName = baseDir + "/csvdb";
         File folderNewCSVdb = new File(StrNewFolderName);
         if(folderNewCSVdb.exists()) {
-//            CopyFromCSVDatabase_CollectionSchedule();
-//            CopyFromCSVDatabase_RDReceipts();
-////bmp 16-Apr-24
-//            UpdateRecoveryScheduleEndtimes();
-////bmp 16-Apr-24
-//            CopyFromCSVDatabase_PunarbhetSchedule();
-//            CopyFromCSVDatabase_MemberData();
-//            CopyFromCSVDatabase_MemberFamilyDetails();
-//            CopyFromCSVDatabase_MemberPersonalImpactInfo();
-//            CopyFromCSVDatabase_MemberFamilyImpactInfo();
-//            CopyFromCSVDatabase_MemberAddress();
-//            CopyFromCSVDatabase_MemberNomineeDetails();
-//            CopyFromCSVDatabase_OtherNomineeDetails();
-//            CopyFromCSVDatabase_MemberDocRcvd();
-//            CopyFromCSVDatabase_OrgStructure();
-//bmp 26-Jun-26
             for(int i=0; i<arrlistCSVTableNames.size(); i++) {
                 if(arrlistCSVTableNames.get(i).equalsIgnoreCase(ufinDbContract.MemberRecovery.TABLE_NAME)) {
                     CopyFromCSVDatabase_CollectionSchedule();
@@ -9588,9 +9073,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     CopyFromCSVDatabase_OrgStructure();
                 }
             }
-//bmp 26-Jun-26
-//bmp 19-Jun-25
-//            CopyFromCSVDatabase_MemberImpactAnswer();
             if(SyncDBType.equalsIgnoreCase("Full")) {
                 //At the time of "Full" Update, delete all the records from tables not updated by server.
                 ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
@@ -11606,9 +11088,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         SQLite_getRevisitMemberList();
 
         int PendingRevisitMemberCount = 0;
-//bmp 03-Jul-25
-//        int ArchiveMemberCount = 0;
-//bmp 03-Jul-25
         int PendingPIFMemberCount = 0;
         int PendingNoLoanGroupMemberCount = 0;
         int PendingQueryMemberCount = 0;
@@ -11617,19 +11096,19 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 RevisitMemberList.get(i).RevisitMemberStatus = clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED;
                 RevisitMemberList.get(i).VisitDetailsID = clsRevisitMember.REVISIT_REMARK_ID_LOAN_NOT_REQUIRED;
             }
-            if(     RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-I") ||
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-II") ||
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pink-I") ||
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pink-II") ||
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pink-III") ||
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pista-I") ||
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pista-II") ||
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Cream") ||
-//bmp 26-Mar-26
-//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("White")
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("White-I") ||
-                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("White-II")
-//bmp 26-Mar-26
+            if(
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-I") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-II") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pink-I") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pink-II") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pink-III") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pista-I") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pista-II") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Cream") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("White-I") ||
+//                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("White-II")
+                    RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow") ||
+                            RevisitMemberList.get(i).ListType.equalsIgnoreCase("Pink")
             ) {
                 String strVisitDate = RevisitMemberList.get(i).VisitDate;
                 Calendar visitdate = Calendar.getInstance();
@@ -11643,10 +11122,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     if(RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_SCHEDULED)
                         PendingRevisitMemberCount++;
                 }
-//bmp 03-Jul-25
-//            } else {
-//                ArchiveMemberCount++;
-//bmp 03-Jul-25
             }
             if(     (RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_GROUPFORM_SUBMITTED) &&
                     (       (RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_LOAN_REQUIRED) ||
@@ -11685,12 +11160,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         }
 
         TextView tv = (TextView) findViewById(R.id.textViewRevisit);
-//bmp 03-Jul-25
-//        tv.setText(String.valueOf(PendingRevisitMemberCount) + "/" + String.valueOf(RevisitMemberList.size()));
         tv.setText(String.valueOf(PendingRevisitMemberCount));
-//        tv = (TextView) findViewById(R.id.textViewArchivedList);
-//        tv.setText(String.valueOf(ArchiveMemberCount) + "/" + String.valueOf(RevisitMemberList.size()));
-//bmp 03-Jul-25
         tv = (TextView) findViewById(R.id.textViewPIF);
         tv.setText(String.valueOf(PendingPIFMemberCount));
         tv = (TextView) findViewById(R.id.textViewNewgroup);
@@ -11701,13 +11171,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         else
             bt.setEnabled(false);
         bt = (Button) findViewById(R.id.buttonNewgroup);
-//bmp 14-May-25
-//        if(PendingNoLoanGroupMemberCount > 0)
-//            bt.setEnabled(true);
-//        else
-//            bt.setEnabled(false);
         bt.setEnabled(true);
-//bmp 14-May-25
 
         getRevisitGroupList();
 
@@ -11718,7 +11182,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 continue;
             if(RevisitGroupList.get(i).RevisitGroupStatus == clsRevisitGroup.REVISIT_GROUP_STATUS_SCHEDULED) {
                 PendingRevisitGroupCount++;
-//            } else if(RevisitGroupList.get(i).RevisitGroupStatus == clsRevisitGroup.REVISIT_GROUP_STATUS_READYGROUP) {
             } else if(  (RevisitGroupList.get(i).RevisitGroupStatus == clsRevisitGroup.REVISIT_GROUP_STATUS_READYGROUP) &&
                     (RevisitGroupList.get(i).MemberCount >= 3) ) {
                 PendingGroupFormCount++;
@@ -11741,69 +11204,41 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             bt.setEnabled(false);
         bt = (Button) findViewById(R.id.buttonWIP);
         bt.setEnabled(true);
-//bmp 26-May-26
-//        tv = (TextView) findViewById(R.id.textViewQuery);
-//        tv.setText(String.valueOf(PendingQueryMemberCount));
-//        bt = (Button) findViewById(R.id.buttonQuery);
-//        if(PendingQueryMemberCount > 0)
-//            bt.setEnabled(true);
-//        else
-//            bt.setEnabled(false);
-//bmp 26-May-26
 
         SQLite_getCollectionMemberList();
         SQLite_getRDReceiptList();
         getCollectionCenterList();
-//bmp 06-Jul-26
+
         int PendingCollectionQueryCount = 0;
-//bmp 06-Jul-26
-//bmp 26-May-26
         for(int j=0; j<DocumentQuery.size(); j++) {
             if(DocumentQuery.get(j).DocumentTypeID == clsDocumentIDs.MEMBER_DOC_ID_ONLINE_COLLECTION) {
                 for(int i=0; i<CollectionMemberList.size(); i++) {
                     if(     (CollectionMemberList.get(i).MemberID == DocumentQuery.get(j).MainMemberID) ||
                             (CollectionMemberList.get(i).MemberID == DocumentQuery.get(j).FamilyMemberID) ) {
-//bmp 01-Jul-26
-//                        if(CollectionMemberList.get(i).MemberStatus > clsCollectionMember.COLLECTION_MEMBER_STATUS_QUERY_OFFSET) {
-//                            PendingQueryMemberCount++;
-//                        }
-//bmp 06-Jul-26
-//                        PendingQueryMemberCount++;
                         PendingCollectionQueryCount++;
-//bmp 06-Jul-26
-//bmp 01-Jul-26
                         break;
                     }
                 }
             }
         }
         tv = (TextView) findViewById(R.id.textViewQuery);
-//bmp 06-Jul-26
-//        tv.setText(String.valueOf(PendingQueryMemberCount));
         String strPendingQueryCount = "कलेक्शन:" + String.valueOf(PendingCollectionQueryCount) + "\n" +
                 "कर्ज फाईल:" + String.valueOf(PendingQueryMemberCount);
         tv.setText(strPendingQueryCount);
-//bmp 06-Jul-26
         bt = (Button) findViewById(R.id.buttonQuery);
-//bmp 06-Jul-26
-//        if(PendingQueryMemberCount > 0)
         if((PendingQueryMemberCount+PendingCollectionQueryCount) > 0)
-//bmp 06-Jul-26
             bt.setEnabled(true);
         else
             bt.setEnabled(false);
-//bmp 26-May-26
 
         Calendar cal = Calendar.getInstance();
         int iMDLimitYear = cal.get(Calendar.YEAR);
         int iThisMonth = cal.get(Calendar.MONTH) + 1;
-//        int iMDLimitMonth = iThisMonth + 3;
         int iMDLimitMonth = iThisMonth + 2;
         if(iMDLimitMonth > 12) {
             iMDLimitYear = iMDLimitYear + 1;
             iMDLimitMonth = iMDLimitMonth - 12;
         }
-//bmp 09-Dec-25
         Date date = cal.getTime();
         SimpleDateFormat sdf = new SimpleDateFormat("dd-MMM-yyyy", Locale.ENGLISH);
         String strToday = sdf.format(date);// all done
@@ -11813,13 +11248,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     continue;
                 if (CollectionMemberList.get(i).EMIReceiptNumber.isEmpty())
                     continue;
-//bmp 23-Jan-26
-//            if (CollectionMemberList.get(i).PendingPrincipal <= 0)
-//                continue;
-//bmp 23-Jan-26
-//bmp 12-Jan-26
-//            if(CollectionMemberList.get(i).PreClosureRequestStatus > 0)
-//                continue;
                 if (CollectionMemberList.get(i).PreClosureRequestStatus > 0) {
                     int iTemp = CollectionMemberList.get(i).PreClosureAmount +
                             CollectionMemberList.get(i).Expected_SD +
@@ -11834,7 +11262,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         continue;
                     }
                 }
-//bmp 12-Jan-26
                 boolean flagRequestPending = false;
                 for (int j = 0; j < SyncPrePayment_PreClosureRequest.size(); j++) {
                     if (SyncPrePayment_PreClosureRequest.get(j).recordID == CollectionMemberList.get(i).MemberID) {
@@ -11842,25 +11269,21 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         break;
                     }
                 }
-//bmp 21-Jan-26
                 for (int j = 0; j < SyncPrePayment_PreClosureApprovalStatus.size(); j++) {
                     if (SyncPrePayment_PreClosureApprovalStatus.get(j).recordID == CollectionMemberList.get(i).MemberID) {
                         flagRequestPending = true;
                         break;
                     }
                 }
-//bmp 21-Jan-26
                 if (flagRequestPending)
                     continue;
                 String strMaturityDate = CollectionMemberList.get(i).MaturityDate;
                 strMaturityDate = strMaturityDate.substring(0, 10);
                 String[] strSplit = strMaturityDate.split("-");
                 int iMaturityYear = Integer.parseInt(strSplit[0]);
-//bmp 12-Jan-26
                 if (OrgID == 1) {
                     iMaturityYear = Integer.parseInt(strSplit[2]);
                 }
-//bmp 12-Jan-26
                 int iMaturityMonth = Integer.parseInt(strSplit[1]);
                 boolean flagMDWithinLimit = false;
                 if (iMaturityYear < iMDLimitYear)
@@ -11869,7 +11292,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         (iMaturityMonth <= iMDLimitMonth))
                     flagMDWithinLimit = true;
                 if (flagMDWithinLimit) {
-//                GetPrePayment_PreClosureAmount(CollectionMemberList.get(i).MemberID, "", 0, 0);
                     GetPrePayment_PreClosureAmount(
                             CollectionMemberList.get(i).MemberID,
                             0,
@@ -11880,7 +11302,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             }
             flagAddAutoPreClosureRequest = false;
         }
-//bmp 09-Dec-25
         int PendingCollectionCenterCount = 0;
         for(int i=0; i<CollectionCenterList.size(); i++) {
             if(     (CollectionCenterList.get(i).CollectionStatus == clsCollectionCenter.COLLECTION_CENTER_STATUS_SCHEDULED) ||
@@ -11901,10 +11322,8 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         int iTempCollection = SyncUpdateCollectionDetails.size() +
                 SyncUpdateRDReceipt.size() +
                 SyncUpdateCollectionNarration.size() +
-//bmp 09-Dec-25
                 SyncPrePayment_PreClosureRequest.size() +
                 SyncPrePayment_PreClosureApprovalStatus.size() +
-//bmp 09-Dec-25
                 SyncCollectionSMS.size();
         strUploadStatus = strUploadStatus + "Collection:" + String.valueOf(iTempCollection);
         tv = (TextView) findViewById(R.id.textViewUploadStatus);
@@ -11916,14 +11335,14 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         }
 
         if(selectedCollectionCenterID > 0) {
-//            Calendar cal = Calendar.getInstance();
             long lToday = cal.getTimeInMillis();
             boolean flagRevisitDue = false;
             for(int i=0; i<RevisitMemberList.size(); i++) {
                 if(RevisitMemberList.get(i).CenterID != selectedCollectionCenterID)
                     continue;
-                if(     (!RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-I")) &&
-                        (!RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-II")) )
+//                if(     (!RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-I")) &&
+//                        (!RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-II")) )
+                if(!RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow"))
                     continue;
                 String strMaturityDate = RevisitMemberList.get(i).MaturityDate;
                 strMaturityDate = strMaturityDate.substring(0, 10);
@@ -14028,8 +13447,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     TextView textView = (TextView) dialog.findViewById(android.R.id.message);
                     textView.setTextSize(30);
                 } else {
-                    AsyncCallWS_RegisterUser taskRegisterUser = new AsyncCallWS_RegisterUser();
-                    taskRegisterUser.execute();
+                    taskRegisterUser();
                 }
                 break;
             case R.id.buttonExitRegister:
@@ -14331,12 +13749,10 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
     public void OnClickSync(View v) {
         switch(v.getId()) {
             case R.id.buttonSyncClose:
-                AsyncCallWS_SyncClose taskSyncClose = new AsyncCallWS_SyncClose();
-                taskSyncClose.execute();
+                taskSyncClose();
                 break;
             case R.id.buttonLogout:
-                AsyncCallWS_Logout taskLogout = new AsyncCallWS_Logout();
-                taskLogout.execute();
+                taskLogout();
                 break;
         }
     }
@@ -14402,12 +13818,10 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 //                        .commit();
                 break;
             case R.id.buttonGroupForm:
-                AsyncCallWS_NewEditGF taskNewEditGF = new AsyncCallWS_NewEditGF();
-                taskNewEditGF.execute();
+                taskNewEditGF();
                 break;
             case R.id.buttonPIF:
-                AsyncCallWS_NewEditPIF taskNewEditPIF = new AsyncCallWS_NewEditPIF();
-                taskNewEditPIF.execute();
+                taskNewEditPIF();
                 break;
             case R.id.buttonQuery:
                 setContentView(R.layout.activity_docquery);
@@ -14456,8 +13870,8 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 //                        .setReorderingAllowed(true)
 //                        .add(R.id.fragment_container, CollectionFragment.class, bundle8)
 //                        .commit();
-                AsyncCallWS_NewCollection taskNewCollection = new AsyncCallWS_NewCollection();
-                taskNewCollection.execute();
+
+                taskNewCollection();
                 break;
             case R.id.buttonSchedule:
                 setContentView(R.layout.activity_schedule);
@@ -14545,913 +13959,917 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     }
                 }
 
-                AsyncCallWS_SaveMemberPIF taskSaveMemberPIF = new AsyncCallWS_SaveMemberPIF();
-                taskSaveMemberPIF.execute();
-
+                taskSaveMemberPIF();
                 break;
         }
     }
 
-    private class AsyncCallWS_RegisterUser extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarRegister);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.VISIBLE);
-            }
-            Button bt = (Button) findViewById(R.id.buttonRegister);
-            bt.setEnabled(false);
-            RegisterStatus = false;
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-//bmp 19-Jun-23
-//            RegisterStatus = GetM_USER_ForTab(strServerIP);
-            RegisterStatus = GetM_USER_ForTab(strServerIP1);
-            if(!RegisterStatus)
-                RegisterStatus = GetM_USER_ForTab(strServerIP2);
-//bmp 19-Jun-23
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarRegister);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.INVISIBLE);
-            }
-            if(RegisterStatus) {
-                CreateAlertDialog(true, true);
-                dlgState = ufin_DIALOG_STATE_REGISTER_SUCCESS;
-                dlgAlert.setMessage(MSG_ufin_REGISTER_SUCCESS);
-                AlertDialog dialog = dlgAlert.create();
-                dialog.show();
-                TextView textView = (TextView) dialog.findViewById(android.R.id.message);
-                textView.setTextSize(30);
-            } else {
-                CreateAlertDialog(true, true);
-                dlgState = ufin_DIALOG_STATE_REGISTER;
-                dlgAlert.setMessage(MSG_ufin_REGISTER_FAILED);
-                AlertDialog dialog = dlgAlert.create();
-                dialog.show();
-                TextView textView = (TextView) dialog.findViewById(android.R.id.message);
-                textView.setTextSize(30);
-            }
-        }
-    }
-    private class AsyncCallWS_Logout extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarSync);
-            if (pbSync != null) {
-                pbSync.setIndeterminate(true);
-                pbSync.setVisibility(View.VISIBLE);
-            }
-            Button bt1 = (Button) findViewById(R.id.buttonSyncClose);
-            bt1.setEnabled(false);
-            Button bt = (Button) findViewById(R.id.buttonLogout);
-            bt.setEnabled(false);
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-            //Wait till background Server-Sync thread is busy
-            while (SQLiteBusy) {
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-            //Server-Sync background thread will Wait
-            SQLiteBusy = true;
-
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarSync);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.INVISIBLE);
-            }
-            InitLogin();
-            strCurrentScreen = getString(R.string.app_name) +
-                    ": V" + getString(R.string.app_version) +
-                    ", Database: V" + String.valueOf(ufinDbHelper.DATABASE_VERSION);
-            setAppActionbar();
-        }
-    }
-    private class AsyncCallWS_SyncClose extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarSync);
-            if (pbSync != null) {
-                pbSync.setIndeterminate(true);
-                pbSync.setVisibility(View.VISIBLE);
-            }
-            Button bt1 = (Button) findViewById(R.id.buttonSyncClose);
-            bt1.setEnabled(false);
-            Button bt = (Button) findViewById(R.id.buttonLogout);
-            bt.setEnabled(false);
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-            //Wait till background Server-Sync thread is busy
-            while (SQLiteBusy) {
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-            //Server-Sync background thread will Wait
-            SQLiteBusy = true;
-
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarSync);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.INVISIBLE);
-            }
-            InitDesktop();
-        }
-    }
-    private class AsyncCallWS_NewEditPIF extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.VISIBLE);
-            }
-            Button bt = (Button) findViewById(R.id.buttonGroupForm);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonRevisit);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonNewgroup);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonRegroup);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonPIF);
-            bt.setEnabled(false);
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-//            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
-//            if (pbSync != null) {
-//                pbSync.setVisibility(View.INVISIBLE);
-//            }
-
-            setContentView(R.layout.newpersonal_info);
-            CurrentContentView = R.layout.newpersonal_info;
-
-            final ArrayList<String> PIFMemberInfoList = new ArrayList<String>();
-            PIFMemberInfoList.clear();
-            final ArrayList<clsRevisitMember> PIFMemberList = new ArrayList<clsRevisitMember>();
-            PIFMemberList.clear();
-            for(int i=0; i<RevisitMemberList.size(); i++) {
-                if(     (RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_GROUPFORM_SUBMITTED) &&
-//                        (RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_LOAN_REQUIRED) ) {
-                        (       (RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_LOAN_REQUIRED) ||
-                                (RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_HOMELOAN_REQUIRED) ||
-                                (RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_TURNLOAN_REQUIRED) ) ) {
-                    clsRevisitMember member = new clsRevisitMember();
-                    member.InitRevisitMember();
-                    RevisitMemberList.get(i).Copy_RevisitMember(member);
-                    PIFMemberList.add(member);
-                    String strTemp =    "C-" + String.valueOf(member.CenterID) + ":" +
-                            "G-" + String.valueOf(member.GroupID) + ":" +
-                            member.MemberName;
-                    if(String.valueOf(member.CenterID).length() >= 17) {
-                        strTemp =    "C-" + String.valueOf(member.CenterID).substring(0, (String.valueOf(member.CenterID).length() - 8)) + ":" +
-                                "G-" + String.valueOf(member.GroupID).substring(0, (String.valueOf(member.GroupID).length() - 8)) + ":" +
-                                member.MemberName;
-                    }
-                    PIFMemberInfoList.add(strTemp);
-                }
-            }
-
-            ArrayAdapter<String> adapterPIFMemberInfo = new ArrayAdapter<String>(getBaseContext(),
-                    R.layout.simple_spinner_item, PIFMemberInfoList);
-            adapterPIFMemberInfo.setDropDownViewResource(R.layout.simple_spinner_dropdown_item);
-            Spinner sp = (Spinner) findViewById(R.id.spinnerPIFMember);
-            sp.setAdapter(adapterPIFMemberInfo);
-            sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                    clsRevisitMember originalPIFmember = new clsRevisitMember();
-                    originalPIFmember.InitRevisitMember();
-                    PIFMemberList.get(position).Copy_RevisitMember(originalPIFmember);
-                    clsRevisitMember selectedPIFmember = new clsRevisitMember();
-                    selectedPIFmember.InitRevisitMember();
-                    PIFMemberList.get(position).Copy_RevisitMember(selectedPIFmember);
-                    selectedMemberID = selectedPIFmember.MemberID;
-                    selectedGroupID = selectedPIFmember.GroupID;
-                    if(selectedMemberID > 0) {
-                        Member.clear();
-                        PersonalImpactInfo.clear();
-                        currentMemberIndex = -1;
-                        MemberAddress = new clsMemberAddress();
-                        MemberAddress.InitNewMemberAddress();
-                        FamilyImpactInfo = new clsFamilyImpactInfo();
-                        FamilyImpactInfo.Init_FamilyImpactInfo();
-                        MemberFamilyDetails = new clsMemberFamilyDetails();
-                        MemberFamilyDetails.Init_MemberFamilyDetails();
-                        MemberImpactAnswer.clear();
-                        MemberDocRcvd.clear();
-                        DocumentPhotos.clear();
-                        AdditionalDetails = new clsAdditionalDetails();
-                        AdditionalDetails.Init_AdditionalDetails();
-                        LMFnominee = new clsLMFnominee();
-                        LMFnominee.Init_LMFnominee();
-                        Othernominee = new clsOtherNominee();
-                        Othernominee.Init_OtherNominee();
-                        OthernomineeAddress = new clsMemberAddress();
-                        OthernomineeAddress.InitNewMemberAddress();
-
-                        OtherMFIData.clear();
-
-                        MemberClusterName = selectedPIFmember.Cluster;
-                        MemberCommunityName = selectedPIFmember.Community;
-
-                        newGroup.pathDocuments = baseDir + "/data";
-                        newGroup.InitNewGroup();
-                        newGroup.BranchNo = LSO_BranchNo;
-                        newGroup.BranchName = LSO_Branch;
-                        selectedGroupStatusPosition = GROUP_TYPE_LOAN_INPROCESS;
-                        SQLite_getGroupMembersInfo();
-                        selectedMemberPosition = -1;
-                        for(int i=0; i<newGroup.arrGroupMember.size(); i++) {
-                            if(selectedMemberID == newGroup.arrGroupMember.get(i).MemberID) {
-                                selectedMemberPosition = i;
-                                break;
-                            }
+    void taskRegisterUser() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarRegister);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.VISIBLE);
                         }
-                        if(selectedMemberPosition < 0) {
-//bmp 03-Sep-25
-//                            Toast toast = Toast.makeText(getBaseContext(), selectedPIFmember.MemberName + ": Member Details Not Available in Database.", Toast.LENGTH_SHORT);
-//                            ViewGroup group = (ViewGroup) toast.getView();
-//                            TextView messageTextView = (TextView) group.getChildAt(0);
-//                            messageTextView.setTextSize(28);
-//                            toast.show();
-//                            return;
-                            CreateAlertDialog(true, false);
-                            dlgState = ufin_DIALOG_STATE_MEMBER_PIF_NOT_AVAILABLE;
-                            String strMessage = selectedPIFmember.MemberName + "\n:Member PIF Details Not Available.";
-                            dlgAlert.setMessage(strMessage);
+                        Button bt = (Button) findViewById(R.id.buttonRegister);
+                        bt.setEnabled(false);
+                        RegisterStatus = false;
+                    }
+                });
+
+                //doInBackground
+                RegisterStatus = GetM_USER_ForTab(strServerIP1);
+                if(!RegisterStatus)
+                    RegisterStatus = GetM_USER_ForTab(strServerIP2);
+
+                //onPostExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarRegister);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.INVISIBLE);
+                        }
+                        if(RegisterStatus) {
+                            CreateAlertDialog(true, true);
+                            dlgState = ufin_DIALOG_STATE_REGISTER_SUCCESS;
+                            dlgAlert.setMessage(MSG_ufin_REGISTER_SUCCESS);
                             AlertDialog dialog = dlgAlert.create();
                             dialog.show();
                             TextView textView = (TextView) dialog.findViewById(android.R.id.message);
                             textView.setTextSize(30);
-                            return;
-//bmp 03-Sep-25
-                        }
-//bmp 30-Mar-26
-//                        GetMemberInfo();
-                        GetMemberInfo(selectedPIFmember.ListType);
-//bmp 30-Mar-26
-//bmp 20-Jun-25
-                        Member.get(0).ContactNo = selectedPIFmember.ContactNumber;
-//bmp 20-Jun-25
-                        AdditionalDetails.NewLoanAmount = newGroup.arrGroupMember.get(selectedMemberPosition).LoanAmount;
-                        AdditionalDetails.HomeLoanAmount = selectedPIFmember.HomeLoanAmount;
-                        AdditionalDetails.ListType = selectedPIFmember.ListType;
-                        AdditionalDetails.incentiveCommunityMeetingPartAttendance = selectedPIFmember.incentiveCommunityMeetingPartAttendance;
-                        AdditionalDetails.incentiveCommunityMeetingFullAttendance = selectedPIFmember.incentiveCommunityMeetingFullAttendance;
-                        AdditionalDetails.NextLoanOfferAmount = selectedPIFmember.NextLoanOfferAmount;
-                        AdditionalDetails.LastVisitDetailsID = selectedPIFmember.LastVisitDetailsID;
-//bmp 13-Aug-26
-                        AdditionalDetails.LoanCycle = selectedPIFmember.LoanCycle;
-//bmp 13-Aug-26
-                        strCurrentScreen = getString(R.string.Tab_Member) + ": " +
-                                Member.get(0).Fname + " " +
-                                Member.get(0).Mname + " " +
-                                Member.get(0).Lname;
-                        setAppActionbar();
-                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
-                        if(viewPager != null) {
-                            //To ensure correct screen content is loaded into cache
-                            iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_INCOME;
-                            viewPager.setCurrentItem(iCurrentScreen);
-                            iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_FAMILY;
-                            viewPager.setCurrentItem(iCurrentScreen);
-                            iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER;
-                            viewPager.setCurrentItem(iCurrentScreen);
-                            viewPager.requestFocus();
+                        } else {
+                            CreateAlertDialog(true, true);
+                            dlgState = ufin_DIALOG_STATE_REGISTER;
+                            dlgAlert.setMessage(MSG_ufin_REGISTER_FAILED);
+                            AlertDialog dialog = dlgAlert.create();
+                            dialog.show();
+                            TextView textView = (TextView) dialog.findViewById(android.R.id.message);
+                            textView.setTextSize(30);
                         }
                     }
-                }
-                @Override
-                public void onNothingSelected(AdapterView<?> parent) {
-                }
-            });
-            sp.setSelection(0);
-            sp.setFocusable(true);
-            sp.setFocusableInTouchMode(true);
+                });
+            }
+        });
+    }
 
-            // get the reference of ViewPager and TabLayout
-            TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutPIF);
-            TabLayout.Tab Tab0 = tabLayout.newTab();
-            tabLayout.addTab(Tab0); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab1 = tabLayout.newTab();
-            tabLayout.addTab(Tab1); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab2 = tabLayout.newTab();
-            tabLayout.addTab(Tab2); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab3 = tabLayout.newTab();
-            tabLayout.addTab(Tab3); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab4 = tabLayout.newTab();
-            tabLayout.addTab(Tab4); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab5 = tabLayout.newTab();
-            tabLayout.addTab(Tab5); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab6 = tabLayout.newTab();
-            tabLayout.addTab(Tab6); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab7 = tabLayout.newTab();
-            tabLayout.addTab(Tab7); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab8 = tabLayout.newTab();
-            tabLayout.addTab(Tab8); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab9 = tabLayout.newTab();
-            tabLayout.addTab(Tab9); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab10 = tabLayout.newTab();
-            tabLayout.addTab(Tab10); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab11 = tabLayout.newTab();
-            tabLayout.addTab(Tab11); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab12 = tabLayout.newTab();
-            tabLayout.addTab(Tab12); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab13 = tabLayout.newTab();
-            tabLayout.addTab(Tab13); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab14 = tabLayout.newTab();
-            tabLayout.addTab(Tab14); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab15 = tabLayout.newTab();
-            tabLayout.addTab(Tab15); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab16 = tabLayout.newTab();
-            tabLayout.addTab(Tab16); // add  the tab at in the TabLayout
+    void taskLogout() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarSync);
+                        if (pbSync != null) {
+                            pbSync.setIndeterminate(true);
+                            pbSync.setVisibility(View.VISIBLE);
+                        }
+                        Button bt1 = (Button) findViewById(R.id.buttonSyncClose);
+                        bt1.setEnabled(false);
+                        Button bt = (Button) findViewById(R.id.buttonLogout);
+                        bt.setEnabled(false);
+                    }
+                });
 
-            CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
-            viewPager.setPagingEnabled(false);
-            PagerAdapter adapter = new PagerAdapter(getSupportFragmentManager(), tabLayout.getTabCount());
-            viewPager.setAdapter(adapter);
-            // addOnPageChangeListener event change the tab on slide
-            viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-                @Override
-                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-                    System.out.println("onPageScrolled: " + String.valueOf(position));
-                    if(progressBarWait)
-                        return;
-                    if(Member.size() <= 0) {
-                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
-                        iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER;
-                        viewPager.setCurrentItem(iCurrentScreen);
-                        strCurrentScreen = getString(R.string.Tab_Member);
+                //doInBackground
+                //Wait till background Server-Sync thread is busy
+                while (SQLiteBusy) {
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+                //Server-Sync background thread will Wait
+                SQLiteBusy = true;
+
+                //onPostExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarSync);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.INVISIBLE);
+                        }
+                        InitLogin();
+                        strCurrentScreen = getString(R.string.app_name) +
+                                ": V" + getString(R.string.app_version) +
+                                ", Database: V" + String.valueOf(ufinDbHelper.DATABASE_VERSION);
                         setAppActionbar();
+                    }
+                });
+            }
+        });
+    }
+
+    void taskSyncClose() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarSync);
+                        if (pbSync != null) {
+                            pbSync.setIndeterminate(true);
+                            pbSync.setVisibility(View.VISIBLE);
+                        }
+                        Button bt1 = (Button) findViewById(R.id.buttonSyncClose);
+                        bt1.setEnabled(false);
+                        Button bt = (Button) findViewById(R.id.buttonLogout);
+                        bt.setEnabled(false);
+                    }
+                });
+
+                //doInBackground
+                //Wait till background Server-Sync thread is busy
+                while (SQLiteBusy) {
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+                //Server-Sync background thread will Wait
+                SQLiteBusy = true;
+
+                //onPostExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarSync);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.INVISIBLE);
+                        }
+                        InitDesktop();
+                    }
+                });
+            }
+        });
+    }
+    void taskNewEditPIF() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.VISIBLE);
+                        }
+                        Button bt = (Button) findViewById(R.id.buttonGroupForm);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonRevisit);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonNewgroup);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonRegroup);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonPIF);
+                        bt.setEnabled(false);
+                    }
+                });
+
+                //doInBackground
+
+                //onPostExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        setContentView(R.layout.newpersonal_info);
+                        CurrentContentView = R.layout.newpersonal_info;
+
+                        final ArrayList<String> PIFMemberInfoList = new ArrayList<String>();
+                        PIFMemberInfoList.clear();
+                        final ArrayList<clsRevisitMember> PIFMemberList = new ArrayList<clsRevisitMember>();
+                        PIFMemberList.clear();
+                        for(int i=0; i<RevisitMemberList.size(); i++) {
+                            if(     (RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_GROUPFORM_SUBMITTED) &&
+                                    (       (RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_LOAN_REQUIRED) ||
+                                            (RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_HOMELOAN_REQUIRED) ||
+                                            (RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_TURNLOAN_REQUIRED) ) ) {
+                                clsRevisitMember member = new clsRevisitMember();
+                                member.InitRevisitMember();
+                                RevisitMemberList.get(i).Copy_RevisitMember(member);
+                                PIFMemberList.add(member);
+                                String strTemp =    "C-" + String.valueOf(member.CenterID) + ":" +
+                                        "G-" + String.valueOf(member.GroupID) + ":" +
+                                        member.MemberName;
+                                if(String.valueOf(member.CenterID).length() >= 17) {
+                                    strTemp =    "C-" + String.valueOf(member.CenterID).substring(0, (String.valueOf(member.CenterID).length() - 8)) + ":" +
+                                            "G-" + String.valueOf(member.GroupID).substring(0, (String.valueOf(member.GroupID).length() - 8)) + ":" +
+                                            member.MemberName;
+                                }
+                                PIFMemberInfoList.add(strTemp);
+                            }
+                        }
+
+                        ArrayAdapter<String> adapterPIFMemberInfo = new ArrayAdapter<String>(getBaseContext(),
+                                R.layout.simple_spinner_item, PIFMemberInfoList);
+                        adapterPIFMemberInfo.setDropDownViewResource(R.layout.simple_spinner_dropdown_item);
+                        Spinner sp = (Spinner) findViewById(R.id.spinnerPIFMember);
+                        sp.setAdapter(adapterPIFMemberInfo);
+                        sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                            @Override
+                            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                                clsRevisitMember originalPIFmember = new clsRevisitMember();
+                                originalPIFmember.InitRevisitMember();
+                                PIFMemberList.get(position).Copy_RevisitMember(originalPIFmember);
+                                clsRevisitMember selectedPIFmember = new clsRevisitMember();
+                                selectedPIFmember.InitRevisitMember();
+                                PIFMemberList.get(position).Copy_RevisitMember(selectedPIFmember);
+                                selectedMemberID = selectedPIFmember.MemberID;
+                                selectedGroupID = selectedPIFmember.GroupID;
+                                if(selectedMemberID > 0) {
+                                    Member.clear();
+                                    PersonalImpactInfo.clear();
+                                    currentMemberIndex = -1;
+                                    MemberAddress = new clsMemberAddress();
+                                    MemberAddress.InitNewMemberAddress();
+                                    FamilyImpactInfo = new clsFamilyImpactInfo();
+                                    FamilyImpactInfo.Init_FamilyImpactInfo();
+                                    MemberFamilyDetails = new clsMemberFamilyDetails();
+                                    MemberFamilyDetails.Init_MemberFamilyDetails();
+                                    MemberImpactAnswer.clear();
+                                    MemberDocRcvd.clear();
+                                    DocumentPhotos.clear();
+                                    AdditionalDetails = new clsAdditionalDetails();
+                                    AdditionalDetails.Init_AdditionalDetails();
+                                    LMFnominee = new clsLMFnominee();
+                                    LMFnominee.Init_LMFnominee();
+                                    Othernominee = new clsOtherNominee();
+                                    Othernominee.Init_OtherNominee();
+                                    OthernomineeAddress = new clsMemberAddress();
+                                    OthernomineeAddress.InitNewMemberAddress();
+
+                                    OtherMFIData.clear();
+
+                                    MemberClusterName = selectedPIFmember.Cluster;
+                                    MemberCommunityName = selectedPIFmember.Community;
+
+                                    newGroup.pathDocuments = baseDir + "/data";
+                                    newGroup.InitNewGroup();
+                                    newGroup.BranchNo = LSO_BranchNo;
+                                    newGroup.BranchName = LSO_Branch;
+                                    selectedGroupStatusPosition = GROUP_TYPE_LOAN_INPROCESS;
+                                    SQLite_getGroupMembersInfo();
+                                    selectedMemberPosition = -1;
+                                    for(int i=0; i<newGroup.arrGroupMember.size(); i++) {
+                                        if(selectedMemberID == newGroup.arrGroupMember.get(i).MemberID) {
+                                            selectedMemberPosition = i;
+                                            break;
+                                        }
+                                    }
+                                    if(selectedMemberPosition < 0) {
+                                        CreateAlertDialog(true, false);
+                                        dlgState = ufin_DIALOG_STATE_MEMBER_PIF_NOT_AVAILABLE;
+                                        String strMessage = selectedPIFmember.MemberName + "\n:Member PIF Details Not Available.";
+                                        dlgAlert.setMessage(strMessage);
+                                        AlertDialog dialog = dlgAlert.create();
+                                        dialog.show();
+                                        TextView textView = (TextView) dialog.findViewById(android.R.id.message);
+                                        textView.setTextSize(30);
+                                        return;
+                                    }
+                                    GetMemberInfo(selectedPIFmember.ListType);
+                                    Member.get(0).ContactNo = selectedPIFmember.ContactNumber;
+                                    AdditionalDetails.NewLoanAmount = newGroup.arrGroupMember.get(selectedMemberPosition).LoanAmount;
+                                    AdditionalDetails.HomeLoanAmount = selectedPIFmember.HomeLoanAmount;
+                                    AdditionalDetails.ListType = selectedPIFmember.ListType;
+                                    AdditionalDetails.incentiveCommunityMeetingPartAttendance = selectedPIFmember.incentiveCommunityMeetingPartAttendance;
+                                    AdditionalDetails.incentiveCommunityMeetingFullAttendance = selectedPIFmember.incentiveCommunityMeetingFullAttendance;
+                                    AdditionalDetails.NextLoanOfferAmount = selectedPIFmember.NextLoanOfferAmount;
+                                    AdditionalDetails.LastVisitDetailsID = selectedPIFmember.LastVisitDetailsID;
+                                    AdditionalDetails.LoanCycle = selectedPIFmember.LoanCycle;
+                                    strCurrentScreen = getString(R.string.Tab_Member) + ": " +
+                                            Member.get(0).Fname + " " +
+                                            Member.get(0).Mname + " " +
+                                            Member.get(0).Lname;
+                                    setAppActionbar();
+                                    CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
+                                    if(viewPager != null) {
+                                        //To ensure correct screen content is loaded into cache
+                                        iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_INCOME;
+                                        viewPager.setCurrentItem(iCurrentScreen);
+                                        iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_FAMILY;
+                                        viewPager.setCurrentItem(iCurrentScreen);
+                                        iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER;
+                                        viewPager.setCurrentItem(iCurrentScreen);
+                                        viewPager.requestFocus();
+                                    }
+                                }
+                            }
+                            @Override
+                            public void onNothingSelected(AdapterView<?> parent) {
+                            }
+                        });
+                        sp.setSelection(0);
+                        sp.setFocusable(true);
+                        sp.setFocusableInTouchMode(true);
+
+                        // get the reference of ViewPager and TabLayout
+                        TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutPIF);
+                        TabLayout.Tab Tab0 = tabLayout.newTab();
+                        tabLayout.addTab(Tab0); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab1 = tabLayout.newTab();
+                        tabLayout.addTab(Tab1); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab2 = tabLayout.newTab();
+                        tabLayout.addTab(Tab2); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab3 = tabLayout.newTab();
+                        tabLayout.addTab(Tab3); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab4 = tabLayout.newTab();
+                        tabLayout.addTab(Tab4); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab5 = tabLayout.newTab();
+                        tabLayout.addTab(Tab5); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab6 = tabLayout.newTab();
+                        tabLayout.addTab(Tab6); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab7 = tabLayout.newTab();
+                        tabLayout.addTab(Tab7); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab8 = tabLayout.newTab();
+                        tabLayout.addTab(Tab8); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab9 = tabLayout.newTab();
+                        tabLayout.addTab(Tab9); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab10 = tabLayout.newTab();
+                        tabLayout.addTab(Tab10); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab11 = tabLayout.newTab();
+                        tabLayout.addTab(Tab11); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab12 = tabLayout.newTab();
+                        tabLayout.addTab(Tab12); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab13 = tabLayout.newTab();
+                        tabLayout.addTab(Tab13); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab14 = tabLayout.newTab();
+                        tabLayout.addTab(Tab14); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab15 = tabLayout.newTab();
+                        tabLayout.addTab(Tab15); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab16 = tabLayout.newTab();
+                        tabLayout.addTab(Tab16); // add  the tab at in the TabLayout
+
+                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
+                        viewPager.setPagingEnabled(false);
+                        PagerAdapter adapter = new PagerAdapter(getSupportFragmentManager(), tabLayout.getTabCount());
+                        viewPager.setAdapter(adapter);
+                        // addOnPageChangeListener event change the tab on slide
+                        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+                            @Override
+                            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                                System.out.println("onPageScrolled: " + String.valueOf(position));
+                                if(progressBarWait)
+                                    return;
+                                if(Member.size() <= 0) {
+                                    CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
+                                    iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER;
+                                    viewPager.setCurrentItem(iCurrentScreen);
+                                    strCurrentScreen = getString(R.string.Tab_Member);
+                                    setAppActionbar();
+                                } else {
+                                    boolean flagVerify = true;
+                                    for(int i=0; i<Member.size(); i++) {
+                                        if( (Member.get(i).Fname.isEmpty()) ||
+                                                (Member.get(i).Mname.isEmpty() && Member.get(i).Lname.isEmpty()) ||
+                                                (Member.get(i).MemberID == 0) ) {
+                                            flagVerify = false;
+                                            break;
+                                        }
+                                    }
+                                    if(!flagVerify) {
+                                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
+                                        iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER;
+                                        viewPager.setCurrentItem(iCurrentScreen);
+                                        strCurrentScreen = getString(R.string.Tab_Member);
+                                        setAppActionbar();
+                                    } else {
+                                        String Str1 = "";
+                                        iCurrentScreen = position;
+                                        String[] strPIFscreens = getResources().getStringArray(R.array.PIF_Screen_array);
+                                        Str1 = strPIFscreens[position] + ": ";
+                                        if(position == PIF_FRAGMENT_SEQUENCE_NUMBER_ROLL_OVER) {
+                                            CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
+                                            iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER;
+                                            viewPager.setCurrentItem(iCurrentScreen);
+                                            Str1 = strPIFscreens[0] + ": ";
+                                        }
+
+                                        Str1 = Str1 + Member.get(0).Fname + " " +
+                                                Member.get(0).Mname + " " +
+                                                Member.get(0).Lname;
+                                        strCurrentScreen = Str1;
+                                        setAppActionbar();
+                                    }
+                                }
+                                TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutPIF);
+                                tabLayout.invalidate();
+                            }
+
+                            @Override
+                            public void onPageSelected(int position) {
+                            }
+
+                            @Override
+                            public void onPageScrollStateChanged(int state) {
+                            }
+                        });
+
+                        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener()
+                        {
+                            @Override
+                            public void onTabSelected(TabLayout.Tab tabSelected)
+                            {
+                                if(progressBarWait)
+                                    return;
+                                if(Member.size() > 0) {
+                                    if(tabSelected.getPosition() != PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER) {
+                                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
+                                        iCurrentScreen = tabSelected.getPosition();
+                                        viewPager.setCurrentItem(iCurrentScreen);
+                                        viewPager.invalidate();
+                                    }
+                                } else {
+                                }
+                            }
+                            @Override
+                            public void onTabUnselected(TabLayout.Tab tabSelected){}
+                            @Override
+                            public void onTabReselected(TabLayout.Tab tabSelected){
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+    void taskNewCollection() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.VISIBLE);
+                        }
+                        Button bt = (Button) findViewById(R.id.buttonGroupForm);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonRevisit);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonNewgroup);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonRegroup);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonPIF);
+                        bt.setEnabled(false);
+                    }
+                });
+
+                //doInBackground
+
+                //onPostExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        setContentView(R.layout.newcollection);
+                        CurrentContentView = R.layout.newcollection;
+
+                        // get the reference of ViewPager and TabLayout
+                        TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutCollection);
+                        TabLayout.Tab Tab0 = tabLayout.newTab();
+                        tabLayout.addTab(Tab0); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab1 = tabLayout.newTab();
+                        tabLayout.addTab(Tab1); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab2 = tabLayout.newTab();
+                        tabLayout.addTab(Tab2); // add  the tab at in the TabLayout
+
+                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerCollection);
+                        viewPager.setPagingEnabled(false);
+                        CollectionPagerAdapter adapter = new CollectionPagerAdapter(getSupportFragmentManager(), tabLayout.getTabCount());
+                        viewPager.setAdapter(adapter);
+                        // addOnPageChangeListener event change the tab on slide
+                        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+                            @Override
+                            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                                System.out.println("onPageScrolled: " + String.valueOf(position));
+                                if(progressBarWait)
+                                    return;
+
+                                CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerCollection);
+                                viewPager.setCurrentItem(iCurrentScreen);
+
+                                TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutCollection);
+                                tabLayout.invalidate();
+                            }
+
+                            @Override
+                            public void onPageSelected(int position) {
+                            }
+
+                            @Override
+                            public void onPageScrollStateChanged(int state) {
+                            }
+                        });
+
+                        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener()
+                        {
+                            @Override
+                            public void onTabSelected(TabLayout.Tab tabSelected)
+                            {
+                                if(progressBarWait)
+                                    return;
+                                if(tabSelected.getPosition() != COLLECTION_FRAGMENT_SEQUENCE_NUMBER_COLLECTION) {
+                                    CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerCollection);
+                                    iCurrentScreen = tabSelected.getPosition();
+                                    viewPager.setCurrentItem(iCurrentScreen);
+                                    viewPager.invalidate();
+                                }
+                            }
+                            @Override
+                            public void onTabUnselected(TabLayout.Tab tabSelected){}
+                            @Override
+                            public void onTabReselected(TabLayout.Tab tabSelected){
+                            }
+                        });
+
+                        iCurrentScreen = 1;
+                        viewPager.setCurrentItem(iCurrentScreen);
+                    }
+                });
+            }
+        });
+    }
+
+    void taskNewEditGF() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.VISIBLE);
+                        }
+                        Button bt = (Button) findViewById(R.id.buttonGroupForm);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonRevisit);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonNewgroup);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonRegroup);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonPIF);
+                        bt.setEnabled(false);
+                    }
+                });
+
+                //doInBackground
+
+                //onPostExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        setContentView(R.layout.newgroupform);
+                        CurrentContentView = R.layout.newgroupform;
+
+                        // get the reference of ViewPager and TabLayout
+                        TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutGF);
+                        TabLayout.Tab Tab0 = tabLayout.newTab();
+                        tabLayout.addTab(Tab0); // add  the tab at in the TabLayout
+                        TabLayout.Tab Tab1 = tabLayout.newTab();
+                        tabLayout.addTab(Tab1); // add  the tab at in the TabLayout
+
+                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerGF);
+                        viewPager.setPagingEnabled(false);
+                        GFPagerAdapter adapter = new GFPagerAdapter(getSupportFragmentManager(), tabLayout.getTabCount());
+                        viewPager.setAdapter(adapter);
+                        // addOnPageChangeListener event change the tab on slide
+                        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+                            @Override
+                            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                                System.out.println("onPageScrolled: " + String.valueOf(position));
+                                if(progressBarWait)
+                                    return;
+
+                                CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerGF);
+                                viewPager.setCurrentItem(iCurrentScreen);
+
+                                TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutGF);
+                                tabLayout.invalidate();
+                            }
+
+                            @Override
+                            public void onPageSelected(int position) {
+                            }
+
+                            @Override
+                            public void onPageScrollStateChanged(int state) {
+                            }
+                        });
+
+                        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener()
+                        {
+                            @Override
+                            public void onTabSelected(TabLayout.Tab tabSelected)
+                            {
+                                if(progressBarWait)
+                                    return;
+                                if(tabSelected.getPosition() != GF_FRAGMENT_SEQUENCE_NUMBER_GROUPFORM) {
+                                    CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerGF);
+                                    iCurrentScreen = tabSelected.getPosition();
+                                    viewPager.setCurrentItem(iCurrentScreen);
+                                    viewPager.invalidate();
+                                }
+                            }
+                            @Override
+                            public void onTabUnselected(TabLayout.Tab tabSelected){}
+                            @Override
+                            public void onTabReselected(TabLayout.Tab tabSelected){
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+    void taskSaveMemberPIF() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pb = (ProgressBar) findViewById(R.id.progressBarPersonal);
+                        if(pb != null) {
+                            pb.setIndeterminate(true);
+                            pb.setVisibility(View.VISIBLE);
+                        }
+                        progressBarWait = true;
+                        Button bt = (Button) findViewById(R.id.buttonFirst);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonPrevious);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonClosePIF);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonSavePIF);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonNext);
+                        bt.setEnabled(false);
+                        bt = (Button) findViewById(R.id.buttonLast);
+                        bt.setEnabled(false);
+                    }
+                });
+
+                //doInBackground
+                boolean syncRecord = false;
+                if(newGroup.arrGroupMember.get(selectedMemberPosition).MemberStatus ==
+                        clsGroupMember.MEMBER_STATUS_PIF_SUBMIT)
+                    syncRecord = true;
+
+                if(syncRecord) {
+                    String strActivity = "PIF Submit: " + newGroup.arrGroupMember.get(selectedMemberPosition).Fname;
+                    UpdateTabLocation(strActivity);
+                    MemberAddress.DigiPin = strDeviceDigiPin;
+                    SubmitPIF_GenerateAllPackets();
+                    UpdateMemberContactNumber(newGroup.arrGroupMember.get(selectedMemberPosition).MemberID,
+                            newGroup.arrGroupMember.get(selectedMemberPosition).ContactNo);
+//                    return null;
+//                }
+                } else {
+                    Calendar cal = Calendar.getInstance();
+                    LastTimeInMillis = cal.getTimeInMillis();
+
+                    clsNewGroupMemberInfo newGroupMemberInfo = new clsNewGroupMemberInfo();
+                    newGroupMemberInfo.Init_NewGroupMemberInfo();
+                    newGroupMemberInfo.MemberID = newGroup.arrGroupMember.get(selectedMemberPosition).MemberID;
+                    newGroupMemberInfo.GuarantorName = newGroup.arrGroupMember.get(selectedMemberPosition).GuarantorName;
+                    newGroupMemberInfo.GuarantorRelationID = newGroup.arrGroupMember.get(selectedMemberPosition).GuarantorRelationID;
+                    newGroupMemberInfo.LoanAmount = newGroup.arrGroupMember.get(selectedMemberPosition).LoanAmount;
+                    newGroupMemberInfo.LoanDuration = newGroup.arrGroupMember.get(selectedMemberPosition).LoanDuration;
+                    newGroupMemberInfo.MemberStatus = newGroup.arrGroupMember.get(selectedMemberPosition).MemberStatus;
+                    newGroupMemberInfo.LoanApplicant = newGroup.arrGroupMember.get(selectedMemberPosition).LoanApplicant;
+                    newGroupMemberInfo.ContactNo = newGroup.arrGroupMember.get(selectedMemberPosition).ContactNo;
+                    newGroupMemberInfo.GroupID = newGroup.lGroupID;
+
+                    if(!MemberAddress.Compare_MemberAddress(tMemberAddress)) {
+                        LastTimeInMillis += 1000;
+                        if(SQLite_saveMemberAddress(LastTimeInMillis, syncRecord))
+                            MemberAddress.Copy_MemberAddress(tMemberAddress);
+                    }
+                    Member.get(0).AddressID = MemberAddress.AddressID;
+                    if(Member.get(0).MemberID == 0) {
+                        //New Member yet to be inserted to SQLite
+                        SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+                        String strJoiningDate = sdf1.format(cal.getTime());// all done
+                        Member.get(0).JoiningDate = strJoiningDate;
+                        if(!Member.get(0).Compare_Memberdata(tMember.get(0))) {
+                            LastTimeInMillis += 1000;
+                            if(SQLite_saveMember(Member.get(0), LastTimeInMillis, syncRecord)) {
+                                Member.get(0).Copy_Memberdata(tMember.get(0));
+                            }
+                        }
+                        PersonalImpactInfo.get(0).MemberID = Member.get(0).MemberID;
+                        MemberFamilyDetails.MemberID = Member.get(0).MemberID;
                     } else {
-                        boolean flagVerify = true;
-                        for(int i=0; i<Member.size(); i++) {
-                            if( (Member.get(i).Fname.isEmpty()) ||
-                                    (Member.get(i).Mname.isEmpty() && Member.get(i).Lname.isEmpty()) ||
-                                    (Member.get(i).MemberID == 0) ) {
-                                flagVerify = false;
+                        if(!Member.get(0).Compare_Memberdata(tMember.get(0))) {
+                            LastTimeInMillis += 1000;
+                            if(SQLite_saveMember(Member.get(0), LastTimeInMillis, syncRecord)) {
+                                Member.get(0).Copy_Memberdata(tMember.get(0));
+                            }
+                        }
+                    }
+                    //In case of PIF for new member with No Loan Group =>
+                    //NoLoanGroup.get(selectedMemberPosition).MemberID is 0 =>
+                    //Save GroupMemberInfo only after getting MemberID
+                    newGroupMemberInfo.MemberID = Member.get(0).MemberID;
+                    if(AdditionalDetails.LoanGuarantorID == 0) {
+                        newGroupMemberInfo.GuarantorName =
+                                AdditionalDetails.OtherGuarantorFName + " " +
+                                        AdditionalDetails.OtherGuarantorMName + " " +
+                                        AdditionalDetails.OtherGuarantorLName;
+                        newGroupMemberInfo.GuarantorRelationID = AdditionalDetails.OtherGuarantorRelationID;
+                    } else {
+                        for(int i=1; i<Member.size(); i++) {
+                            if(Member.get(i).IsActive == 1) {
+                                if(AdditionalDetails.LoanGuarantorID == Member.get(i).MemberID) {
+                                    newGroupMemberInfo.GuarantorName =
+                                            Member.get(i).Fname + " " +
+                                                    Member.get(i).Mname + " " +
+                                                    Member.get(i).Lname;
+                                    newGroupMemberInfo.GuarantorRelationID = Member.get(i).RelationID;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    LastTimeInMillis += 1000;
+                    SQLite_saveGroupMemberInfo(newGroupMemberInfo, LastTimeInMillis, syncRecord);
+                    if(!PersonalImpactInfo.get(0).Compare_PersonalImpactInfo(tPersonalImpactInfo.get(0))) {
+                        LastTimeInMillis += 1000;
+                        if(SQLite_savePersonalImpactInfo(PersonalImpactInfo.get(0), LastTimeInMillis, syncRecord)) {
+                            PersonalImpactInfo.get(0).Copy_PersonalImpactInfo(tPersonalImpactInfo.get(0));
+                        }
+                    }
+                    for(int i=1; i<Member.size(); i++) {
+                        Member.get(i).AddressID = Member.get(0).AddressID;
+                        Member.get(i).MainMemberID = Member.get(0).MemberID;
+                        if(Member.get(i).MemberID == 0) {
+                            SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+                            String strJoiningDate = sdf1.format(cal.getTime());// all done
+                            Member.get(i).JoiningDate = strJoiningDate;
+
+                            if(!Member.get(i).Compare_Memberdata(tMember.get(i))) {
+                                LastTimeInMillis += 1000;
+                                if(SQLite_saveMember(Member.get(i), LastTimeInMillis, syncRecord)) {
+                                    Member.get(i).Copy_Memberdata(tMember.get(i));
+                                }
+                            }
+                            PersonalImpactInfo.get(i).MemberID = Member.get(i).MemberID;
+                        } else {
+                            if(!Member.get(i).Compare_Memberdata(tMember.get(i))) {
+                                LastTimeInMillis += 1000;
+                                if(SQLite_saveMember(Member.get(i), LastTimeInMillis, syncRecord)) {
+                                    Member.get(i).Copy_Memberdata(tMember.get(i));
+                                }
+                            }
+                        }
+                        if(!PersonalImpactInfo.get(i).Compare_PersonalImpactInfo(tPersonalImpactInfo.get(i))) {
+                            LastTimeInMillis += 1000;
+                            if(SQLite_savePersonalImpactInfo(PersonalImpactInfo.get(i), LastTimeInMillis, syncRecord)) {
+                                PersonalImpactInfo.get(i).Copy_PersonalImpactInfo(tPersonalImpactInfo.get(i));
+                            }
+                        }
+                    }
+
+                    if(!FamilyImpactInfo.Compare_MemberFamilyImpactInfo(tFamilyImpactInfo)) {
+                        LastTimeInMillis += 1000;
+                        if(SQLite_saveFamilyImpactInfo(LastTimeInMillis, syncRecord)) {
+                            FamilyImpactInfo.Copy_MemberFamilyImpactInfo(tFamilyImpactInfo);
+                        }
+                    }
+                    if(!MemberFamilyDetails.Compare_MemberFamilyDetails(tMemberFamilyDetails)) {
+                        LastTimeInMillis += 1000;
+                        if(SQLite_saveMemberFamilyDetails(LastTimeInMillis, syncRecord)) {
+                            MemberFamilyDetails.Copy_MemberFamilyDetails(tMemberFamilyDetails);
+                        }
+                    }
+
+                    boolean Flag1 = false;
+                    for(int i=1; i<Member.size(); i++) {
+                        if(Member.get(i).IsActive == 1) {
+                            if(AdditionalDetails.LoanGuarantorID == Member.get(i).MemberID) {
+                                Flag1 = true;
                                 break;
                             }
                         }
-                        if(!flagVerify) {
-                            CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
-                            iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER;
-                            viewPager.setCurrentItem(iCurrentScreen);
-                            strCurrentScreen = getString(R.string.Tab_Member);
-                            setAppActionbar();
-                        } else {
-                            String Str1 = "";
-                            iCurrentScreen = position;
-                            String[] strPIFscreens = getResources().getStringArray(R.array.PIF_Screen_array);
-                            Str1 = strPIFscreens[position] + ": ";
-                            if(position == PIF_FRAGMENT_SEQUENCE_NUMBER_ROLL_OVER) {
-                                CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
-                                iCurrentScreen = PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER;
-                                viewPager.setCurrentItem(iCurrentScreen);
-                                Str1 = strPIFscreens[0] + ": ";
-                            }
-
-                            Str1 = Str1 + Member.get(0).Fname + " " +
-                                    Member.get(0).Mname + " " +
-                                    Member.get(0).Lname;
-                            strCurrentScreen = Str1;
-                            setAppActionbar();
-                        }
                     }
-                    TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutPIF);
-                    tabLayout.invalidate();
-                }
-
-                @Override
-                public void onPageSelected(int position) {
-                }
-
-                @Override
-                public void onPageScrollStateChanged(int state) {
-                }
-            });
-
-            tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener()
-            {
-                @Override
-                public void onTabSelected(TabLayout.Tab tabSelected)
-                {
-                    if(progressBarWait)
-                        return;
-                    if(Member.size() > 0) {
-                        if(tabSelected.getPosition() != PIF_FRAGMENT_SEQUENCE_NUMBER_MEMBER) {
-                            CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerPIF);
-                            iCurrentScreen = tabSelected.getPosition();
-                            viewPager.setCurrentItem(iCurrentScreen);
-                            viewPager.invalidate();
+                    if(Flag1) {
+                        //In case Guarantor is family member:
+                        //Make IsActive = 0 for OtherGuarantorAddressID in M_ADDRESS table,
+                        //AdditionalDetails.GuarantorAddressID = 0
+                        if(AdditionalDetails.OtherGuarantorAddressID != 0) {
+                            clsMemberAddress newAddress = new clsMemberAddress();
+                            newAddress.InitNewMemberAddress();
+                            newAddress.AddressID = AdditionalDetails.OtherGuarantorAddressID;
+                            newAddress.Address = AdditionalDetails.GuarantorAddress;
+                            newAddress.Pincode = AdditionalDetails.GuarantorAddressPincode;
+                            newAddress.IsActive = 0;    //Important
+                            LastTimeInMillis += 1000;
+                            SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
+                            AdditionalDetails.GuarantorAddress = "NA";
+                            AdditionalDetails.GuarantorAddressPincode = "0";
+                            AdditionalDetails.OtherGuarantorAddressID = 0;
                         }
                     } else {
-                    }
-                }
-                @Override
-                public void onTabUnselected(TabLayout.Tab tabSelected){}
-                @Override
-                public void onTabReselected(TabLayout.Tab tabSelected){
-                }
-            });
-        }
-    }
-    private class AsyncCallWS_NewCollection extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.VISIBLE);
-            }
-            Button bt = (Button) findViewById(R.id.buttonGroupForm);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonRevisit);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonNewgroup);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonRegroup);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonPIF);
-            bt.setEnabled(false);
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-//            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
-//            if (pbSync != null) {
-//                pbSync.setVisibility(View.INVISIBLE);
-//            }
-
-            setContentView(R.layout.newcollection);
-            CurrentContentView = R.layout.newcollection;
-
-            // get the reference of ViewPager and TabLayout
-            TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutCollection);
-            TabLayout.Tab Tab0 = tabLayout.newTab();
-            tabLayout.addTab(Tab0); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab1 = tabLayout.newTab();
-            tabLayout.addTab(Tab1); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab2 = tabLayout.newTab();
-            tabLayout.addTab(Tab2); // add  the tab at in the TabLayout
-
-            CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerCollection);
-            viewPager.setPagingEnabled(false);
-            CollectionPagerAdapter adapter = new CollectionPagerAdapter(getSupportFragmentManager(), tabLayout.getTabCount());
-            viewPager.setAdapter(adapter);
-            // addOnPageChangeListener event change the tab on slide
-            viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-                @Override
-                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-                    System.out.println("onPageScrolled: " + String.valueOf(position));
-                    if(progressBarWait)
-                        return;
-
-                    CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerCollection);
-                    viewPager.setCurrentItem(iCurrentScreen);
-
-                    TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutCollection);
-                    tabLayout.invalidate();
-                }
-
-                @Override
-                public void onPageSelected(int position) {
-                }
-
-                @Override
-                public void onPageScrollStateChanged(int state) {
-                }
-            });
-
-            tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener()
-            {
-                @Override
-                public void onTabSelected(TabLayout.Tab tabSelected)
-                {
-                    if(progressBarWait)
-                        return;
-                    if(tabSelected.getPosition() != COLLECTION_FRAGMENT_SEQUENCE_NUMBER_COLLECTION) {
-                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerCollection);
-                        iCurrentScreen = tabSelected.getPosition();
-                        viewPager.setCurrentItem(iCurrentScreen);
-                        viewPager.invalidate();
-                    }
-                }
-                @Override
-                public void onTabUnselected(TabLayout.Tab tabSelected){}
-                @Override
-                public void onTabReselected(TabLayout.Tab tabSelected){
-                }
-            });
-
-            iCurrentScreen = 1;
-//            tabLayout.setScrollPosition(iCurrentScreen, 0f, true);
-            viewPager.setCurrentItem(iCurrentScreen);
-        }
-    }
-    private class AsyncCallWS_NewEditGF extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.VISIBLE);
-            }
-            Button bt = (Button) findViewById(R.id.buttonGroupForm);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonRevisit);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonNewgroup);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonRegroup);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonPIF);
-            bt.setEnabled(false);
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-//            ProgressBar pbSync = (ProgressBar) findViewById(R.id.progressBarDesktop);
-//            if (pbSync != null) {
-//                pbSync.setVisibility(View.INVISIBLE);
-//            }
-
-            setContentView(R.layout.newgroupform);
-            CurrentContentView = R.layout.newgroupform;
-
-            // get the reference of ViewPager and TabLayout
-            TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutGF);
-            TabLayout.Tab Tab0 = tabLayout.newTab();
-            tabLayout.addTab(Tab0); // add  the tab at in the TabLayout
-            TabLayout.Tab Tab1 = tabLayout.newTab();
-            tabLayout.addTab(Tab1); // add  the tab at in the TabLayout
-
-            CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerGF);
-            viewPager.setPagingEnabled(false);
-            GFPagerAdapter adapter = new GFPagerAdapter(getSupportFragmentManager(), tabLayout.getTabCount());
-            viewPager.setAdapter(adapter);
-            // addOnPageChangeListener event change the tab on slide
-            viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-                @Override
-                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-                    System.out.println("onPageScrolled: " + String.valueOf(position));
-                    if(progressBarWait)
-                        return;
-
-                    CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerGF);
-                    viewPager.setCurrentItem(iCurrentScreen);
-
-                    TabLayout tabLayout = (TabLayout) findViewById(R.id.tablayoutGF);
-                    tabLayout.invalidate();
-                }
-
-                @Override
-                public void onPageSelected(int position) {
-                }
-
-                @Override
-                public void onPageScrollStateChanged(int state) {
-                }
-            });
-
-            tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener()
-            {
-                @Override
-                public void onTabSelected(TabLayout.Tab tabSelected)
-                {
-                    if(progressBarWait)
-                        return;
-                    if(tabSelected.getPosition() != GF_FRAGMENT_SEQUENCE_NUMBER_GROUPFORM) {
-                        CustomViewPager viewPager = (CustomViewPager) findViewById(R.id.viewpagerGF);
-                        iCurrentScreen = tabSelected.getPosition();
-                        viewPager.setCurrentItem(iCurrentScreen);
-                        viewPager.invalidate();
-                    }
-                }
-                @Override
-                public void onTabUnselected(TabLayout.Tab tabSelected){}
-                @Override
-                public void onTabReselected(TabLayout.Tab tabSelected){
-                }
-            });
-        }
-    }
-    private class AsyncCallWS_SaveMemberPIF extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pb = (ProgressBar) findViewById(R.id.progressBarPersonal);
-            if(pb != null) {
-                pb.setIndeterminate(true);
-                pb.setVisibility(View.VISIBLE);
-            }
-            progressBarWait = true;
-            Button bt = (Button) findViewById(R.id.buttonFirst);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonPrevious);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonClosePIF);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonSavePIF);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonNext);
-            bt.setEnabled(false);
-            bt = (Button) findViewById(R.id.buttonLast);
-            bt.setEnabled(false);
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-            boolean syncRecord = false;
-            if(newGroup.arrGroupMember.get(selectedMemberPosition).MemberStatus ==
-                    clsGroupMember.MEMBER_STATUS_PIF_SUBMIT)
-                syncRecord = true;
-
-            if(syncRecord) {
-//bmp 25-Aug-25
-//                SubmitPIF_GenerateAllPackets();
-//                String strActivity = "PIF Submit: " + newGroup.arrGroupMember.get(selectedMemberPosition).Fname;
-//                UpdateTabLocation(strActivity);
-                String strActivity = "PIF Submit: " + newGroup.arrGroupMember.get(selectedMemberPosition).Fname;
-                UpdateTabLocation(strActivity);
-                MemberAddress.DigiPin = strDeviceDigiPin;
-                SubmitPIF_GenerateAllPackets();
-//bmp 25-Aug-25
-//bmp 20-Aug-25
-                UpdateMemberContactNumber(newGroup.arrGroupMember.get(selectedMemberPosition).MemberID,
-                        newGroup.arrGroupMember.get(selectedMemberPosition).ContactNo);
-//bmp 20-Aug-25
-                return null;
-            }
-
-            Calendar cal = Calendar.getInstance();
-//            while(LastTimeInMillis > cal.getTimeInMillis()) {
-//                cal = Calendar.getInstance();
-//            }
-            LastTimeInMillis = cal.getTimeInMillis();
-
-            clsNewGroupMemberInfo newGroupMemberInfo = new clsNewGroupMemberInfo();
-            newGroupMemberInfo.Init_NewGroupMemberInfo();
-            newGroupMemberInfo.MemberID = newGroup.arrGroupMember.get(selectedMemberPosition).MemberID;
-            newGroupMemberInfo.GuarantorName = newGroup.arrGroupMember.get(selectedMemberPosition).GuarantorName;
-            newGroupMemberInfo.GuarantorRelationID = newGroup.arrGroupMember.get(selectedMemberPosition).GuarantorRelationID;
-            newGroupMemberInfo.LoanAmount = newGroup.arrGroupMember.get(selectedMemberPosition).LoanAmount;
-            newGroupMemberInfo.LoanDuration = newGroup.arrGroupMember.get(selectedMemberPosition).LoanDuration;
-            newGroupMemberInfo.MemberStatus = newGroup.arrGroupMember.get(selectedMemberPosition).MemberStatus;
-            newGroupMemberInfo.LoanApplicant = newGroup.arrGroupMember.get(selectedMemberPosition).LoanApplicant;
-            newGroupMemberInfo.ContactNo = newGroup.arrGroupMember.get(selectedMemberPosition).ContactNo;
-            newGroupMemberInfo.GroupID = newGroup.lGroupID;
-
-            if(syncRecord || (!MemberAddress.Compare_MemberAddress(tMemberAddress))) {
-                LastTimeInMillis += 1000;
-                if(SQLite_saveMemberAddress(LastTimeInMillis, syncRecord))
-                    MemberAddress.Copy_MemberAddress(tMemberAddress);
-            }
-            Member.get(0).AddressID = MemberAddress.AddressID;
-            if(Member.get(0).MemberID == 0) {
-                //New Member yet to be inserted to SQLite
-                SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-                String strJoiningDate = sdf1.format(cal.getTime());// all done
-                Member.get(0).JoiningDate = strJoiningDate;
-                if(!Member.get(0).Compare_Memberdata(tMember.get(0))) {
-                    LastTimeInMillis += 1000;
-                    if(SQLite_saveMember(Member.get(0), LastTimeInMillis, syncRecord)) {
-                        Member.get(0).Copy_Memberdata(tMember.get(0));
-                    }
-                }
-                PersonalImpactInfo.get(0).MemberID = Member.get(0).MemberID;
-                MemberFamilyDetails.MemberID = Member.get(0).MemberID;
-            } else {
-                if(syncRecord || (!Member.get(0).Compare_Memberdata(tMember.get(0)))) {
-                    LastTimeInMillis += 1000;
-                    if(SQLite_saveMember(Member.get(0), LastTimeInMillis, syncRecord)) {
-                        Member.get(0).Copy_Memberdata(tMember.get(0));
-                    }
-                }
-            }
-            //In case of PIF for new member with No Loan Group =>
-            //NoLoanGroup.get(selectedMemberPosition).MemberID is 0 =>
-            //Save GroupMemberInfo only after getting MemberID
-            newGroupMemberInfo.MemberID = Member.get(0).MemberID;
-            if(AdditionalDetails.LoanGuarantorID == 0) {
-                newGroupMemberInfo.GuarantorName =
-                        AdditionalDetails.OtherGuarantorFName + " " +
-                                AdditionalDetails.OtherGuarantorMName + " " +
-                                AdditionalDetails.OtherGuarantorLName;
-                newGroupMemberInfo.GuarantorRelationID = AdditionalDetails.OtherGuarantorRelationID;
-            } else {
-                for(int i=1; i<Member.size(); i++) {
-                    if(Member.get(i).IsActive == 1) {
-                        if(AdditionalDetails.LoanGuarantorID == Member.get(i).MemberID) {
-                            newGroupMemberInfo.GuarantorName =
-                                    Member.get(i).Fname + " " +
-                                            Member.get(i).Mname + " " +
-                                            Member.get(i).Lname;
-                            newGroupMemberInfo.GuarantorRelationID = Member.get(i).RelationID;
-                            break;
+                        //In case Guarantor is Not family member:
+                        //Update/Insert Guarantor Address to M_ADDRESS table and,
+                        //AdditionalDetails.GuarantorAddressID = AddressID
+                        clsMemberAddress newAddress = new clsMemberAddress();
+                        newAddress.InitNewMemberAddress();
+                        newAddress.Address = AdditionalDetails.GuarantorAddress;
+                        newAddress.Pincode = AdditionalDetails.GuarantorAddressPincode;
+                        if(AdditionalDetails.OtherGuarantorAddressID == 0) {
+                            LastTimeInMillis += 1000;
+                            SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
+                            AdditionalDetails.OtherGuarantorAddressID = newAddress.AddressID;
+                        } else {
+                            newAddress.AddressID = AdditionalDetails.OtherGuarantorAddressID;
+                            LastTimeInMillis += 1000;
+                            SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
                         }
                     }
-                }
-            }
-            LastTimeInMillis += 1000;
-            SQLite_saveGroupMemberInfo(newGroupMemberInfo, LastTimeInMillis, syncRecord);
-            if(syncRecord || (!PersonalImpactInfo.get(0).Compare_PersonalImpactInfo(tPersonalImpactInfo.get(0)))) {
-                LastTimeInMillis += 1000;
-                if(SQLite_savePersonalImpactInfo(PersonalImpactInfo.get(0), LastTimeInMillis, syncRecord)) {
-                    PersonalImpactInfo.get(0).Copy_PersonalImpactInfo(tPersonalImpactInfo.get(0));
-                }
-            }
-            for(int i=1; i<Member.size(); i++) {
-                Member.get(i).AddressID = Member.get(0).AddressID;
-                Member.get(i).MainMemberID = Member.get(0).MemberID;
-                if(Member.get(i).MemberID == 0) {
-                    SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-                    String strJoiningDate = sdf1.format(cal.getTime());// all done
-                    Member.get(i).JoiningDate = strJoiningDate;
 
-                    if(syncRecord || (!Member.get(i).Compare_Memberdata(tMember.get(i)))) {
+                    boolean Flag2 = false;
+                    for(int i=1; i<Member.size(); i++) {
+                        if(Member.get(i).IsActive == 1) {
+                            if(AdditionalDetails.JointLoaneeID == Member.get(i).MemberID) {
+                                Flag2 = true;
+                                break;
+                            }
+                        }
+                    }
+                    if( (Flag2) || (AdditionalDetails.JointLoaneeID == -1) ) {
+                        //In case Joint Loanee is family member Or Not Required:
+                        //Make IsActive = 0 for OtherJointLoaneeAddressID in M_ADDRESS table,
+                        //AdditionalDetails.OtherJointLoaneeAddressID = 0
+                        if(AdditionalDetails.OtherJointLoaneeAddressID != 0) {
+                            clsMemberAddress newAddress = new clsMemberAddress();
+                            newAddress.InitNewMemberAddress();
+                            newAddress.AddressID = AdditionalDetails.OtherJointLoaneeAddressID;
+                            newAddress.Address = AdditionalDetails.OtherJointLoaneeAddress;
+                            newAddress.Pincode = AdditionalDetails.OtherJointLoaneePincode;
+                            newAddress.IsActive = 0;    //Important
+                            LastTimeInMillis += 1000;
+                            SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
+                            AdditionalDetails.OtherJointLoaneeAddress = "NA";
+                            AdditionalDetails.OtherJointLoaneePincode = "0";
+                            AdditionalDetails.OtherJointLoaneeAddressID = 0;
+                        }
+                    } else {
+                        //In case Joint Loanee is Not family member:
+                        //Insert Joint Loanee Address to M_ADDRESS table and,
+                        //AdditionalDetails.OtherJointLoaneeAddressID = AddressID
+                        clsMemberAddress newAddress = new clsMemberAddress();
+                        newAddress.InitNewMemberAddress();
+                        newAddress.Address = AdditionalDetails.OtherJointLoaneeAddress;
+                        newAddress.Pincode = AdditionalDetails.OtherJointLoaneePincode;
+                        if(AdditionalDetails.OtherJointLoaneeAddressID == 0) {
+                            LastTimeInMillis += 1000;
+                            SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
+                            AdditionalDetails.OtherJointLoaneeAddressID = newAddress.AddressID;
+                        } else {
+                            newAddress.AddressID = AdditionalDetails.OtherJointLoaneeAddressID;
+                            LastTimeInMillis += 1000;
+                            SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
+                        }
+                    }
+
+                    if(!AdditionalDetails.Compare_AdditionalDetails(tAdditionalDetails)) {
                         LastTimeInMillis += 1000;
-                        if(SQLite_saveMember(Member.get(i), LastTimeInMillis, syncRecord)) {
-                            Member.get(i).Copy_Memberdata(tMember.get(i));
+                        if(SQLite_saveAdditionalDetails(AdditionalDetails, LastTimeInMillis, syncRecord)) {
+                            AdditionalDetails.Copy_AdditionalDetails(tAdditionalDetails);
                         }
                     }
-                    PersonalImpactInfo.get(i).MemberID = Member.get(i).MemberID;
-                } else {
-                    if(syncRecord || (!Member.get(i).Compare_Memberdata(tMember.get(i)))) {
-                        LastTimeInMillis += 1000;
-                        if(SQLite_saveMember(Member.get(i), LastTimeInMillis, syncRecord)) {
-                            Member.get(i).Copy_Memberdata(tMember.get(i));
-                        }
-                    }
-                }
-                if(syncRecord || (!PersonalImpactInfo.get(i).Compare_PersonalImpactInfo(tPersonalImpactInfo.get(i)))) {
-                    LastTimeInMillis += 1000;
-                    if(SQLite_savePersonalImpactInfo(PersonalImpactInfo.get(i), LastTimeInMillis, syncRecord)) {
-                        PersonalImpactInfo.get(i).Copy_PersonalImpactInfo(tPersonalImpactInfo.get(i));
-                    }
-                }
-            }
-
-            if(syncRecord || (!MemberFamilyDetails.Compare_MemberFamilyDetails(tMemberFamilyDetails))) {
-                LastTimeInMillis += 1000;
-                if(SQLite_saveMemberFamilyDetails(LastTimeInMillis, syncRecord)) {
-                    MemberFamilyDetails.Copy_MemberFamilyDetails(tMemberFamilyDetails);
-                }
-            }
-
-            FamilyImpactInfo.MemberFamilyDetailsID = MemberFamilyDetails.MemberFamilyDetailsID;
-
-            if(syncRecord || (!FamilyImpactInfo.Compare_MemberFamilyImpactInfo(tFamilyImpactInfo))) {
-                LastTimeInMillis += 1000;
-                if(SQLite_saveFamilyImpactInfo(LastTimeInMillis, syncRecord)) {
-                    FamilyImpactInfo.Copy_MemberFamilyImpactInfo(tFamilyImpactInfo);
-                }
-            }
-
-            boolean Flag1 = false;
-            for(int i=1; i<Member.size(); i++) {
-                if(Member.get(i).IsActive == 1) {
-                    if(AdditionalDetails.LoanGuarantorID == Member.get(i).MemberID) {
-                        Flag1 = true;
-                        break;
-                    }
-                }
-            }
-            if(Flag1) {
-                //In case Guarantor is family member:
-                //Make IsActive = 0 for OtherGuarantorAddressID in M_ADDRESS table,
-                //AdditionalDetails.GuarantorAddressID = 0
-                if(AdditionalDetails.OtherGuarantorAddressID != 0) {
-                    clsMemberAddress newAddress = new clsMemberAddress();
-                    newAddress.InitNewMemberAddress();
-                    newAddress.AddressID = AdditionalDetails.OtherGuarantorAddressID;
-                    newAddress.Address = AdditionalDetails.GuarantorAddress;
-                    newAddress.Pincode = AdditionalDetails.GuarantorAddressPincode;
-                    newAddress.IsActive = 0;    //Important
-                    LastTimeInMillis += 1000;
-                    SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
-                    AdditionalDetails.GuarantorAddress = "NA";
-                    AdditionalDetails.GuarantorAddressPincode = "0";
-                    AdditionalDetails.OtherGuarantorAddressID = 0;
-                }
-            } else {
-                //In case Guarantor is Not family member:
-                //Update/Insert Guarantor Address to M_ADDRESS table and,
-                //AdditionalDetails.GuarantorAddressID = AddressID
-                clsMemberAddress newAddress = new clsMemberAddress();
-                newAddress.InitNewMemberAddress();
-                newAddress.Address = AdditionalDetails.GuarantorAddress;
-                newAddress.Pincode = AdditionalDetails.GuarantorAddressPincode;
-                if(AdditionalDetails.OtherGuarantorAddressID == 0) {
-                    LastTimeInMillis += 1000;
-                    SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
-                    AdditionalDetails.OtherGuarantorAddressID = newAddress.AddressID;
-                } else {
-                    newAddress.AddressID = AdditionalDetails.OtherGuarantorAddressID;
-                    LastTimeInMillis += 1000;
-                    SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
-                }
-            }
-
-            boolean Flag2 = false;
-            for(int i=1; i<Member.size(); i++) {
-                if(Member.get(i).IsActive == 1) {
-                    if(AdditionalDetails.JointLoaneeID == Member.get(i).MemberID) {
-                        Flag2 = true;
-                        break;
-                    }
-                }
-            }
-            if( (Flag2) || (AdditionalDetails.JointLoaneeID == -1) ) {
-                //In case Joint Loanee is family member Or Not Required:
-                //Make IsActive = 0 for OtherJointLoaneeAddressID in M_ADDRESS table,
-                //AdditionalDetails.OtherJointLoaneeAddressID = 0
-                if(AdditionalDetails.OtherJointLoaneeAddressID != 0) {
-                    clsMemberAddress newAddress = new clsMemberAddress();
-                    newAddress.InitNewMemberAddress();
-                    newAddress.AddressID = AdditionalDetails.OtherJointLoaneeAddressID;
-                    newAddress.Address = AdditionalDetails.OtherJointLoaneeAddress;
-                    newAddress.Pincode = AdditionalDetails.OtherJointLoaneePincode;
-                    newAddress.IsActive = 0;    //Important
-                    LastTimeInMillis += 1000;
-                    SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
-                    AdditionalDetails.OtherJointLoaneeAddress = "NA";
-                    AdditionalDetails.OtherJointLoaneePincode = "0";
-                    AdditionalDetails.OtherJointLoaneeAddressID = 0;
-                }
-            } else {
-                //In case Joint Loanee is Not family member:
-                //Insert Joint Loanee Address to M_ADDRESS table and,
-                //AdditionalDetails.OtherJointLoaneeAddressID = AddressID
-                clsMemberAddress newAddress = new clsMemberAddress();
-                newAddress.InitNewMemberAddress();
-                newAddress.Address = AdditionalDetails.OtherJointLoaneeAddress;
-                newAddress.Pincode = AdditionalDetails.OtherJointLoaneePincode;
-                if(AdditionalDetails.OtherJointLoaneeAddressID == 0) {
-                    LastTimeInMillis += 1000;
-                    SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
-                    AdditionalDetails.OtherJointLoaneeAddressID = newAddress.AddressID;
-                } else {
-                    newAddress.AddressID = AdditionalDetails.OtherJointLoaneeAddressID;
-                    LastTimeInMillis += 1000;
-                    SQLite_saveAddress(newAddress, LastTimeInMillis, syncRecord);
-                }
-            }
-
-            if(syncRecord || (!AdditionalDetails.Compare_AdditionalDetails(tAdditionalDetails))) {
-                LastTimeInMillis += 1000;
-                if(SQLite_saveAdditionalDetails(AdditionalDetails, LastTimeInMillis, syncRecord)) {
-                    AdditionalDetails.Copy_AdditionalDetails(tAdditionalDetails);
-                }
-            }
 ///////////////////////////////////
-//28-Jul-23 ????????????????????
 //LMFnominee and Othernominee changes saved on every PIF Save.
 //Packets will be generated only when PIF Submitted.
 //This may create problem as old nominee deactivation packet may not be generated.
@@ -15459,310 +14877,285 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 //avoid multiple packets for 'Open-Edit-Save-Edit-Save-Close' usecase sequence.
 //but may miss packets for such changes in subsequent 'Open-Submit' usecase sequence.
 ///////////////////////////////////
-            if(tLMFnominee.NomineeIsFamilyMember == 1) {
-                if(LMFnominee.NomineeIsFamilyMember == 1) {
-                    //Previous and New Nominee are within family, Othernominee must be empty
-                    if(LMFnominee.NomineeID == tLMFnominee.NomineeID) {
-                        //Same nominee continued.
-                        LastTimeInMillis += 1000;
-                        SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-//                        LMFnominee.Copy_LMFnominee(tLMFnominee);
-                    } else {
-                        //Create temporary copy of latest LMFnominee in newNominee
-                        clsLMFnominee newNominee = new clsLMFnominee();
-                        LMFnominee.Copy_LMFnominee(newNominee);
-                        //Update Previous Nominee Record
-                        SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-                        cal = Calendar.getInstance();
-                        String strDate = sdf1.format(cal.getTime());// all done
-                        tLMFnominee.NomineeEndDate = strDate;
-                        tLMFnominee.IsActive = 0;
-                        tLMFnominee.Copy_LMFnominee(LMFnominee);
-                        LastTimeInMillis += 1000;
-                        SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-                        //Restore LMFnominee from newNominee
-                        newNominee.Copy_LMFnominee(LMFnominee);
-                        //Insert new LMFnominee record
-                        LMFnominee.NomineeStartDate = strDate;
-                        LMFnominee.LMFNomineeDetailsID = 0;
-                        LastTimeInMillis += 1000;
-                        SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-//                        LMFnominee.Copy_LMFnominee(tLMFnominee);
-                    }
-                } else {
-                    //Previous Nominee was within family, but New Nominee is Othernominee
-                    //Create temporary copy of latest LMFnominee in newNominee
-                    clsLMFnominee newNominee = new clsLMFnominee();
-                    LMFnominee.Copy_LMFnominee(newNominee);
+                    if(tLMFnominee.NomineeIsFamilyMember == 1) {
+                        if(LMFnominee.NomineeIsFamilyMember == 1) {
+                            //Previous and New Nominee are within family, Othernominee must be empty
+                            if(LMFnominee.NomineeID == tLMFnominee.NomineeID) {
+                                //Same nominee continued.
+                                LastTimeInMillis += 1000;
+                                SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
+                            } else {
+                                //Create temporary copy of latest LMFnominee in newNominee
+                                clsLMFnominee newNominee = new clsLMFnominee();
+                                LMFnominee.Copy_LMFnominee(newNominee);
+                                //Update Previous Nominee Record
+                                SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+                                cal = Calendar.getInstance();
+                                String strDate = sdf1.format(cal.getTime());// all done
+                                tLMFnominee.NomineeEndDate = strDate;
+                                tLMFnominee.IsActive = 0;
+                                tLMFnominee.Copy_LMFnominee(LMFnominee);
+                                LastTimeInMillis += 1000;
+                                SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
+                                //Restore LMFnominee from newNominee
+                                newNominee.Copy_LMFnominee(LMFnominee);
+                                //Insert new LMFnominee record
+                                LMFnominee.NomineeStartDate = strDate;
+                                LMFnominee.LMFNomineeDetailsID = 0;
+                                LastTimeInMillis += 1000;
+                                SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
+                            }
+                        } else {
+                            //Previous Nominee was within family, but New Nominee is Othernominee
+                            //Create temporary copy of latest LMFnominee in newNominee
+                            clsLMFnominee newNominee = new clsLMFnominee();
+                            LMFnominee.Copy_LMFnominee(newNominee);
 
-                    //Update Previous Nominee Record
-                    SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-                    cal = Calendar.getInstance();
-                    String strDate = sdf1.format(cal.getTime());// all done
-                    tLMFnominee.NomineeEndDate = strDate;
-                    tLMFnominee.IsActive = 0;
-                    tLMFnominee.Copy_LMFnominee(LMFnominee);
-                    LastTimeInMillis += 1000;
-                    SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
+                            //Update Previous Nominee Record
+                            SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+                            cal = Calendar.getInstance();
+                            String strDate = sdf1.format(cal.getTime());// all done
+                            tLMFnominee.NomineeEndDate = strDate;
+                            tLMFnominee.IsActive = 0;
+                            tLMFnominee.Copy_LMFnominee(LMFnominee);
+                            LastTimeInMillis += 1000;
+                            SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
 
-                    //Restore LMFnominee from newNominee
-                    newNominee.Copy_LMFnominee(LMFnominee);
+                            //Restore LMFnominee from newNominee
+                            newNominee.Copy_LMFnominee(LMFnominee);
 
-                    //Create temporary copy of latest MemberAddress in copyMemberAddress
-                    clsMemberAddress copyMemberAddress = new clsMemberAddress();
-                    MemberAddress.Copy_MemberAddress(copyMemberAddress);
-
-                    //Insert new OthernomineeAddress record
-                    OthernomineeAddress.Copy_MemberAddress(MemberAddress);
-                    LastTimeInMillis += 1000;
-                    SQLite_saveMemberAddress(LastTimeInMillis, syncRecord);
-                    OthernomineeAddress.AddressID = MemberAddress.AddressID;
-//                    OthernomineeAddress.Copy_MemberAddress(tOthernomineeAddress);
-                    //Restore back MemberAddress
-                    copyMemberAddress.Copy_MemberAddress(MemberAddress);
-
-                    //Insert new Othernominee record
-                    Othernominee.AddressID = OthernomineeAddress.AddressID;
-                    Othernominee.MemberID = Member.get(0).MemberID;
-                    Othernominee.IsActive = 1;
-                    Othernominee.Bank_FName = Othernominee.FName;
-                    Othernominee.Bank_MName = Othernominee.MName;
-                    Othernominee.Bank_LName = Othernominee.LName;
-                    LastTimeInMillis += 1000;
-                    SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
-//                    Othernominee.Copy_OtherNominee(tOthernominee);
-
-                    //Insert new LMFnominee record
-                    LMFnominee.NomineeID = Othernominee.NomineeID;
-                    LMFnominee.IsActive = 1;
-                    LMFnominee.NomineeIsFamilyMember = 0;
-                    LMFnominee.NomineeStartDate = strDate;
-                    LMFnominee.LMFNomineeDetailsID = 0;
-                    LastTimeInMillis += 1000;
-                    SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-//                    LMFnominee.Copy_LMFnominee(tLMFnominee);
-                }
-            } else {
-                if(LMFnominee.NomineeIsFamilyMember == 1) {
-                    //Previous Nominee was Othernominee, but New Nominee is within family
-                    Othernominee.IsActive = 0;
-                    LastTimeInMillis += 1000;
-                    SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
-//                    Othernominee.Copy_OtherNominee(tOthernominee);
-
-                    //Create temporary copy of latest LMFnominee in newNominee
-                    clsLMFnominee newNominee = new clsLMFnominee();
-                    LMFnominee.Copy_LMFnominee(newNominee);
-
-                    //Update Previous Nominee Record
-                    SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-                    cal = Calendar.getInstance();
-                    String strDate = sdf1.format(cal.getTime());// all done
-                    tLMFnominee.NomineeEndDate = strDate;
-                    tLMFnominee.IsActive = 0;
-                    tLMFnominee.Copy_LMFnominee(LMFnominee);
-                    LastTimeInMillis += 1000;
-                    SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-
-                    //Restore LMFnominee from newNominee
-                    newNominee.Copy_LMFnominee(LMFnominee);
-                    //Update New Nominee Record
-                    LastTimeInMillis += 1000;
-                    SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-//                    LMFnominee.Copy_LMFnominee(tLMFnominee);
-                } else {
-                    //Previous and New Nominee are Othernominee
-                    if(     (Othernominee.FName != tOthernominee.FName) ||
-                            (Othernominee.MName != tOthernominee.MName) ||
-                            (Othernominee.LName != tOthernominee.LName)) {
-                        //Othernominee changed
-                        if(     (!tOthernomineeAddress.Address.trim().equalsIgnoreCase(OthernomineeAddress.Address.trim())) ||
-                                (!tOthernomineeAddress.Pincode.trim().equalsIgnoreCase(OthernomineeAddress.Pincode.trim())) ) {
-                            //Othernominee Address changed
                             //Create temporary copy of latest MemberAddress in copyMemberAddress
                             clsMemberAddress copyMemberAddress = new clsMemberAddress();
                             MemberAddress.Copy_MemberAddress(copyMemberAddress);
-                            //Deactivate previous Othernominee Address
-                            tOthernomineeAddress.IsActive = 0;
-                            tOthernomineeAddress.Copy_MemberAddress(MemberAddress);
-                            LastTimeInMillis += 1000;
-                            SQLite_saveMemberAddress(LastTimeInMillis, syncRecord);
-                            //Insert new Othernominee Address
-                            OthernomineeAddress.AddressID = 0;
+
+                            //Insert new OthernomineeAddress record
                             OthernomineeAddress.Copy_MemberAddress(MemberAddress);
                             LastTimeInMillis += 1000;
                             SQLite_saveMemberAddress(LastTimeInMillis, syncRecord);
                             OthernomineeAddress.AddressID = MemberAddress.AddressID;
-//                            OthernomineeAddress.Copy_MemberAddress(tOthernomineeAddress);
-                            Othernominee.AddressID = OthernomineeAddress.AddressID;
                             //Restore back MemberAddress
                             copyMemberAddress.Copy_MemberAddress(MemberAddress);
+
+                            //Insert new Othernominee record
+                            Othernominee.AddressID = OthernomineeAddress.AddressID;
+                            Othernominee.MemberID = Member.get(0).MemberID;
+                            Othernominee.IsActive = 1;
+                            Othernominee.Bank_FName = Othernominee.FName;
+                            Othernominee.Bank_MName = Othernominee.MName;
+                            Othernominee.Bank_LName = Othernominee.LName;
+                            LastTimeInMillis += 1000;
+                            SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
+
+                            //Insert new LMFnominee record
+                            LMFnominee.NomineeID = Othernominee.NomineeID;
+                            LMFnominee.IsActive = 1;
+                            LMFnominee.NomineeIsFamilyMember = 0;
+                            LMFnominee.NomineeStartDate = strDate;
+                            LMFnominee.LMFNomineeDetailsID = 0;
+                            LastTimeInMillis += 1000;
+                            SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
                         }
-                        //Create temporary copy of latest Othernominee in newtOthernominee
-                        clsOtherNominee newOthernominee = new clsOtherNominee();
-                        Othernominee.Copy_OtherNominee(newOthernominee);
-
-                        //Update Previous Othernominee Record
-                        tOthernominee.IsActive = 0;
-                        tOthernominee.Copy_OtherNominee(Othernominee);
-                        LastTimeInMillis += 1000;
-                        SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
-                        //Restore back latest Othernominee Record
-                        newOthernominee.Copy_OtherNominee(Othernominee);
-                        //Insert latest Othernominee Record
-                        Othernominee.NomineeID = 0;
-                        LastTimeInMillis += 1000;
-                        SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
-//                        Othernominee.Copy_OtherNominee(tOthernominee);
-                        LMFnominee.NomineeID = Othernominee.NomineeID;
-
-                        //Create temporary copy of latest LMFnominee in newNominee
-                        clsLMFnominee newNominee = new clsLMFnominee();
-                        LMFnominee.Copy_LMFnominee(newNominee);
-
-                        //Update Previous Nominee Record
-                        SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-                        cal = Calendar.getInstance();
-                        String strDate = sdf1.format(cal.getTime());// all done
-                        tLMFnominee.NomineeEndDate = strDate;
-                        tLMFnominee.IsActive = 0;
-                        tLMFnominee.Copy_LMFnominee(LMFnominee);
-                        LastTimeInMillis += 1000;
-                        SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-
-                        //Restore LMFnominee from newNominee
-                        newNominee.Copy_LMFnominee(LMFnominee);
-                        //Insert New Nominee Record
-                        LMFnominee.LMFNomineeDetailsID = 0;
-                        LastTimeInMillis += 1000;
-                        SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-//                        LMFnominee.Copy_LMFnominee(tLMFnominee);
                     } else {
-                        //Previous Othernominee continued as New
-                        //Save latest OtherNominee Details
-                        LastTimeInMillis += 1000;
-                        SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
-//                        Othernominee.Copy_OtherNominee(tOthernominee);
-                        //Save latest LMFNominee Details
-                        LastTimeInMillis += 1000;
-                        SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
-//                        LMFnominee.Copy_LMFnominee(tLMFnominee);
-                    }
-                }
-            }
-///////////////////////////////////
-//bmp 28-Jul-23
-            for(int i=0; i<MemberImpactAnswer.size(); i++) {
-                if(syncRecord || (!MemberImpactAnswer.get(i).Compare_MemberImpactAnswer(tMemberImpactAnswer.get(i)))) {
-                    LastTimeInMillis += 1000;
-                    if (SQLite_saveMemberImpactAnswer(MemberImpactAnswer.get(i), LastTimeInMillis, syncRecord)) {
-                        MemberImpactAnswer.get(i).Copy_MemberImpactAnswer(tMemberImpactAnswer.get(i));
-                    }
-                }
-            }
+                        if(LMFnominee.NomineeIsFamilyMember == 1) {
+                            //Previous Nominee was Othernominee, but New Nominee is within family
+                            Othernominee.IsActive = 0;
+                            LastTimeInMillis += 1000;
+                            SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
 
-            for(int i=0; i<MemberDocRcvd.size(); i++) {
-                if(syncRecord || (!MemberDocRcvd.get(i).Compare_MemberDocRcvd(tMemberDocRcvd.get(i)))) {
-                    LastTimeInMillis += 1000;
-                    if(SQLite_saveMemberDocRcvd(i, LastTimeInMillis, syncRecord)) {
-                        MemberDocRcvd.get(i).Copy_MemberDocRcvd(tMemberDocRcvd.get(i));
-                    }
-                }
-            }
-            for(int i=0; i<DocumentPhotos.size(); i++) {
-                if(syncRecord || (!DocumentPhotos.get(i).Compare_DocumentPhoto(tDocumentPhotos.get(i)))) {
-                    LastTimeInMillis += 1000;
-                    if(SQLite_saveDocumentPhoto(i, LastTimeInMillis, syncRecord)) {
-                        DocumentPhotos.get(i).Copy_DocumentPhoto(tDocumentPhotos.get(i));
-                    }
-                }
-            }
+                            //Create temporary copy of latest LMFnominee in newNominee
+                            clsLMFnominee newNominee = new clsLMFnominee();
+                            LMFnominee.Copy_LMFnominee(newNominee);
 
-            if(syncRecord) {
-                String strFilepath = baseDir + "/data/";
-                for (int i = 0; i < DocumentPhotos.size(); i++) {
-                    if (DocumentPhotos.get(i).IsActive == 1) {
-                        String strFilename = String.valueOf(DocumentPhotos.get(i).DocumentPhotoID) + ".jpg";
-                        try {
-                            File imageFile = new File(strFilepath + strFilename);
-                            InputStream in = null;
-                            OutputStream out = null;
-                            byte[] buffer = new byte[1024];
-                            File uploadFile = new File(baseDir + "/upload/" + strFilename);
-                            if (!uploadFile.exists()) {
-                                in = new FileInputStream(imageFile);
-                                out = new FileOutputStream(uploadFile);
-                                int read;
-                                while ((read = in.read(buffer)) != -1) {
-                                    out.write(buffer, 0, read);
+                            //Update Previous Nominee Record
+                            SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+                            cal = Calendar.getInstance();
+                            String strDate = sdf1.format(cal.getTime());// all done
+                            tLMFnominee.NomineeEndDate = strDate;
+                            tLMFnominee.IsActive = 0;
+                            tLMFnominee.Copy_LMFnominee(LMFnominee);
+                            LastTimeInMillis += 1000;
+                            SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
+
+                            //Restore LMFnominee from newNominee
+                            newNominee.Copy_LMFnominee(LMFnominee);
+                            //Update New Nominee Record
+                            LastTimeInMillis += 1000;
+                            SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
+                        } else {
+                            //Previous and New Nominee are Othernominee
+                            if(     (Othernominee.FName != tOthernominee.FName) ||
+                                    (Othernominee.MName != tOthernominee.MName) ||
+                                    (Othernominee.LName != tOthernominee.LName)) {
+                                //Othernominee changed
+                                if(     (!tOthernomineeAddress.Address.trim().equalsIgnoreCase(OthernomineeAddress.Address.trim())) ||
+                                        (!tOthernomineeAddress.Pincode.trim().equalsIgnoreCase(OthernomineeAddress.Pincode.trim())) ) {
+                                    //Othernominee Address changed
+                                    //Create temporary copy of latest MemberAddress in copyMemberAddress
+                                    clsMemberAddress copyMemberAddress = new clsMemberAddress();
+                                    MemberAddress.Copy_MemberAddress(copyMemberAddress);
+                                    //Deactivate previous Othernominee Address
+                                    tOthernomineeAddress.IsActive = 0;
+                                    tOthernomineeAddress.Copy_MemberAddress(MemberAddress);
+                                    LastTimeInMillis += 1000;
+                                    SQLite_saveMemberAddress(LastTimeInMillis, syncRecord);
+                                    //Insert new Othernominee Address
+                                    OthernomineeAddress.AddressID = 0;
+                                    OthernomineeAddress.Copy_MemberAddress(MemberAddress);
+                                    LastTimeInMillis += 1000;
+                                    SQLite_saveMemberAddress(LastTimeInMillis, syncRecord);
+                                    OthernomineeAddress.AddressID = MemberAddress.AddressID;
+                                    Othernominee.AddressID = OthernomineeAddress.AddressID;
+                                    //Restore back MemberAddress
+                                    copyMemberAddress.Copy_MemberAddress(MemberAddress);
                                 }
-                                in.close();
-                                in = null;
-                                out.flush();
-                                out.close();
-                                out = null;
+                                //Create temporary copy of latest Othernominee in newtOthernominee
+                                clsOtherNominee newOthernominee = new clsOtherNominee();
+                                Othernominee.Copy_OtherNominee(newOthernominee);
 
-                                SyncDocUpload.add(strFilename);
+                                //Update Previous Othernominee Record
+                                tOthernominee.IsActive = 0;
+                                tOthernominee.Copy_OtherNominee(Othernominee);
+                                LastTimeInMillis += 1000;
+                                SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
+                                //Restore back latest Othernominee Record
+                                newOthernominee.Copy_OtherNominee(Othernominee);
+                                //Insert latest Othernominee Record
+                                Othernominee.NomineeID = 0;
+                                LastTimeInMillis += 1000;
+                                SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
+                                LMFnominee.NomineeID = Othernominee.NomineeID;
+
+                                //Create temporary copy of latest LMFnominee in newNominee
+                                clsLMFnominee newNominee = new clsLMFnominee();
+                                LMFnominee.Copy_LMFnominee(newNominee);
+
+                                //Update Previous Nominee Record
+                                SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+                                cal = Calendar.getInstance();
+                                String strDate = sdf1.format(cal.getTime());// all done
+                                tLMFnominee.NomineeEndDate = strDate;
+                                tLMFnominee.IsActive = 0;
+                                tLMFnominee.Copy_LMFnominee(LMFnominee);
+                                LastTimeInMillis += 1000;
+                                SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
+
+                                //Restore LMFnominee from newNominee
+                                newNominee.Copy_LMFnominee(LMFnominee);
+                                //Insert New Nominee Record
+                                LMFnominee.LMFNomineeDetailsID = 0;
+                                LastTimeInMillis += 1000;
+                                SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
+                            } else {
+                                //Previous Othernominee continued as New
+                                //Save latest OtherNominee Details
+                                LastTimeInMillis += 1000;
+                                SQLite_saveOtherNomineeDetails(LastTimeInMillis, syncRecord);
+                                //Save latest LMFNominee Details
+                                LastTimeInMillis += 1000;
+                                SQLite_saveNomineeDetails(LastTimeInMillis, syncRecord);
                             }
-                        } catch (FileNotFoundException e) {
-                            e.printStackTrace();
-                        } catch (IOException e) {
-                            e.printStackTrace();
                         }
                     }
+///////////////////////////////////
+                    for(int i=0; i<MemberImpactAnswer.size(); i++) {
+                        if(!MemberImpactAnswer.get(i).Compare_MemberImpactAnswer(tMemberImpactAnswer.get(i))) {
+                            LastTimeInMillis += 1000;
+                            if (SQLite_saveMemberImpactAnswer(MemberImpactAnswer.get(i), LastTimeInMillis, syncRecord)) {
+                                MemberImpactAnswer.get(i).Copy_MemberImpactAnswer(tMemberImpactAnswer.get(i));
+                            }
+                        }
+                    }
+
+                    for(int i=0; i<MemberDocRcvd.size(); i++) {
+                        if(!MemberDocRcvd.get(i).Compare_MemberDocRcvd(tMemberDocRcvd.get(i))) {
+                            LastTimeInMillis += 1000;
+                            if(SQLite_saveMemberDocRcvd(i, LastTimeInMillis, syncRecord)) {
+                                MemberDocRcvd.get(i).Copy_MemberDocRcvd(tMemberDocRcvd.get(i));
+                            }
+                        }
+                    }
+                    for(int i=0; i<DocumentPhotos.size(); i++) {
+                        if(!DocumentPhotos.get(i).Compare_DocumentPhoto(tDocumentPhotos.get(i))) {
+                            LastTimeInMillis += 1000;
+                            if(SQLite_saveDocumentPhoto(i, LastTimeInMillis, syncRecord)) {
+                                DocumentPhotos.get(i).Copy_DocumentPhoto(tDocumentPhotos.get(i));
+                            }
+                        }
+                    }
+
+//                if(syncRecord) {
+//                    String strFilepath = baseDir + "/data/";
+//                    for (int i = 0; i < DocumentPhotos.size(); i++) {
+//                        if (DocumentPhotos.get(i).IsActive == 1) {
+//                            String strFilename = String.valueOf(DocumentPhotos.get(i).DocumentPhotoID) + ".jpg";
+//                            try {
+//                                File imageFile = new File(strFilepath + strFilename);
+//                                InputStream in = null;
+//                                OutputStream out = null;
+//                                byte[] buffer = new byte[1024];
+//                                File uploadFile = new File(baseDir + "/upload/" + strFilename);
+//                                if (!uploadFile.exists()) {
+//                                    in = new FileInputStream(imageFile);
+//                                    out = new FileOutputStream(uploadFile);
+//                                    int read;
+//                                    while ((read = in.read(buffer)) != -1) {
+//                                        out.write(buffer, 0, read);
+//                                    }
+//                                    in.close();
+//                                    in = null;
+//                                    out.flush();
+//                                    out.close();
+//                                    out = null;
+//
+//                                    SyncDocUpload.add(strFilename);
+//                                }
+//                            } catch (FileNotFoundException e) {
+//                                e.printStackTrace();
+//                            } catch (IOException e) {
+//                                e.printStackTrace();
+//                            }
+//                        }
+//                    }
+//                }
                 }
-            }
-//bmp 31-Mar-23
 
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-            ProgressBar pb = (ProgressBar) findViewById(R.id.progressBarPersonal);
-            if(pb != null) {
-                pb.setVisibility(View.INVISIBLE);
+                //onPostExecute
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pb = (ProgressBar) findViewById(R.id.progressBarPersonal);
+                        if(pb != null) {
+                            pb.setVisibility(View.INVISIBLE);
 
-                Button bt = (Button) findViewById(R.id.buttonFirst);
-                bt.setEnabled(true);
-                bt = (Button) findViewById(R.id.buttonPrevious);
-                bt.setEnabled(true);
-                bt = (Button) findViewById(R.id.buttonClosePIF);
-                bt.setEnabled(true);
-                bt = (Button) findViewById(R.id.buttonSavePIF);
-                bt.setEnabled(true);
-                bt = (Button) findViewById(R.id.buttonNext);
-                bt.setEnabled(true);
-                bt = (Button) findViewById(R.id.buttonLast);
-                bt.setEnabled(true);
+                            Button bt = (Button) findViewById(R.id.buttonFirst);
+                            bt.setEnabled(true);
+                            bt = (Button) findViewById(R.id.buttonPrevious);
+                            bt.setEnabled(true);
+                            bt = (Button) findViewById(R.id.buttonClosePIF);
+                            bt.setEnabled(true);
+                            bt = (Button) findViewById(R.id.buttonSavePIF);
+                            bt.setEnabled(true);
+                            bt = (Button) findViewById(R.id.buttonNext);
+                            bt.setEnabled(true);
+                            bt = (Button) findViewById(R.id.buttonLast);
+                            bt.setEnabled(true);
+                        }
+                        progressBarWait = false;
+                        if(dlgState == ufin_DIALOG_STATE_CLOSE) {
+                            dlgState = ufin_DIALOG_STATE_NONE;
+                            currentMemberIndex = 0;
+                            InitDesktop();
+                        } else if(newGroup.arrGroupMember.get(selectedMemberPosition).MemberStatus ==
+                                clsGroupMember.MEMBER_STATUS_PIF_SUBMIT) {
+                            currentMemberIndex = 0;
+                            InitDesktop();
+                        }
+                    }
+                });
             }
-            progressBarWait = false;
-//bmp 01-Apr-25
-//            currentMemberIndex = 0;
-//?????????????????????????????
-// Possible root cause of erroneous data update like: Main Member DOB/Age etc.?
-// Need to investigate further
-            System.out.println("currentMemberIndex:" + String.valueOf(currentMemberIndex));
-//bmp 02-Apr-25
-//            currentMemberIndex = 0;
-//            System.out.println("currentMemberIndex:" + String.valueOf(currentMemberIndex));
-//bmp 02-Apr-25
-//?????????????????????????????
-//bmp 01-Apr-25
-            if(dlgState == ufin_DIALOG_STATE_CLOSE) {
-                dlgState = ufin_DIALOG_STATE_NONE;
-//bmp 02-Apr-25
-                currentMemberIndex = 0;
-//bmp 02-Apr-25
-                InitDesktop();
-            } else if(newGroup.arrGroupMember.get(selectedMemberPosition).MemberStatus ==
-                    clsGroupMember.MEMBER_STATUS_PIF_SUBMIT) {
-//bmp 02-Apr-25
-                currentMemberIndex = 0;
-//bmp 02-Apr-25
-                InitDesktop();
-            }
-        }
+        });
     }
+
     void SubmitPIF_GenerateAllPackets() {
         Calendar cal = Calendar.getInstance();
 //        while(LastTimeInMillis > cal.getTimeInMillis()) {
@@ -16919,7 +16312,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             System.out.println("MemberData Updated with ContactNo.");
         }
         ContentValues values2 = new ContentValues();
-        values2.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, strContactNumber);
+        values2.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, strContactNumber);
         String whereClause2 = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(lMemberID) + "'";
         long lTemp2 = db.update(ufinDbContract.PunarbhetSchedule.TABLE_NAME, values2, whereClause2, null);
         if (lTemp2 > 0) {
@@ -17102,60 +16495,70 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberName,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_SavingAccNo,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ListType,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmount,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmount,
-//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PrevMaxLoanAmount,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmt,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmt,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_HomeLoanAmount,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanCycle,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OwnHouse,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDate,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PromotionDate,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastVisitDetailsID,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BusinessID,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorName,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCenterID,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastGroupID,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaturityDate,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LongMaturityDate,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Arrears,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ThakitAMount,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ComMeetingDate,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanDisbursementDate,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularRDpay,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularADHPpay,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveAGMAttendance,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveATypeGroup,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRequiredJLGAvailable,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveComMeetingAttendance,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_IncentiveBTypeGroup,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance,
+                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance,
+
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus,
                 ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCycleGroupContinued,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaturityDate,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LongMaturityDate,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BalanceAmount,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OverdueAmount,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCenterID,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastGroupID,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ComMeetingDate,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanDisbursementDate,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularRDpay,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularADHPpay,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveAGMAttendance,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember,
-//bmp 25-Mar-26
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate,
-                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus,
-//bmp 25-Mar-26
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate,
+//                ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus,
         };
 
         // How you want the results sorted in the resulting Cursor
-//        String sortOrder1 = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupID + " ASC";
         String sortOrder1 = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupID + " ASC" +
                 ", " + ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LongMaturityDate + " ASC";
 
@@ -17188,43 +16591,35 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                             member.GroupID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupID)));
                             member.GroupName = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_GroupName));
                             member.MemberID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID)));
-
                             member.MemberName = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberName));
                             member.SavingAccNo = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_SavingAccNo));
-                            member.ContactNumber = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber));
+                            member.ContactNumber = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo));
                             member.ListType = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ListType));
-                            member.LastLoanAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmount)));
-                            member.PrevMaxLoanAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmount)));
-//                            member.PrevMaxLoanAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PrevMaxLoanAmount)));
-//bmp 22-Nov-23
-////bmp 09-Oct-23
-//                            if((member.PrevMaxLoanAmount > 0) && (member.PrevMaxLoanAmount < 55000)) {
-//                                member.NextLoanOfferAmount = 55000;
-//                            }
-////bmp 09-Oct-23
-//bmp 22-Nov-23
-                            member.LoanCycle = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanCycle)));
+                            member.LastLoanAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmt)));
+                            member.PrevMaxLoanAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmt)));
                             try {
                                 member.HomeLoanAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_HomeLoanAmount)));
                             } catch (Exception e) {
                                 member.HomeLoanAmount = 0;
                             }
-                            member.MaritalStatusID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID)));
+                            member.LoanCycle = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanCycle)));
+                            member.MaritalStatusID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus)));
                             member.OwnHouse = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OwnHouse)));
-                            member.CreditCheck = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck)));
-                            member.VisitDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDate));
+                            member.CreditCheck = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau)));
+                            member.VisitDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PromotionDate));
                             member.LastVisitDetailsID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastVisitDetailsID)));
                             member.OccupationID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BusinessID)));
                             member.GuarantorName = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorName));
-                            member.GuarantorRelationID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID)));
-
-                            member.ActualVisitDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate));
-                            member.VisitDetailsID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID)));
-                            member.RevisitMemberStatus = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus)));
+                            member.GuarantorRelationID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation)));
                             try {
-                                member.LastCycleGroupContinued = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCycleGroupContinued)));
-                            } catch (NumberFormatException e) {
-                                member.LastCycleGroupContinued = 0;
+                                member.LastCenterID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCenterID)));
+                            } catch (Exception e) {
+                                member.LastCenterID = 0;
+                            }
+                            try {
+                                member.LastGroupID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastGroupID)));
+                            } catch (Exception e) {
+                                member.LastGroupID = 0;
                             }
                             try {
                                 member.MaturityDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaturityDate));
@@ -17243,28 +16638,16 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                 member.LongMaturityDate = 0;
                             }
                             try {
-                                member.BalanceAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BalanceAmount)));
+                                member.BalanceAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Arrears)));
                             } catch (Exception e) {
                                 member.BalanceAmount = 0;
                             }
                             try {
-                                member.OverdueAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OverdueAmount)));
+                                member.OverdueAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ThakitAMount)));
                             } catch (Exception e) {
                                 member.OverdueAmount = 0;
                             }
-                            try {
-                                member.LastCenterID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCenterID)));
-                            } catch (Exception e) {
-                                member.LastCenterID = 0;
-                            }
-                            try {
-                                member.LastGroupID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastGroupID)));
-                            } catch (Exception e) {
-                                member.LastGroupID = 0;
-                            }
                             member.TargetComMeetingDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ComMeetingDate));
-//bmp 11-Feb-25 Added to remove extra spaces in between date and time strings
-//                            System.out.println("member.TargetComMeetingDate: " + member.TargetComMeetingDate);
                             String strComMeetingDate = member.TargetComMeetingDate;
                             if(strComMeetingDate.length() > 11) {
                                 strComMeetingDate = strComMeetingDate.substring(0, 11);
@@ -17274,25 +16657,12 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                     strComMeetingTime = strComMeetingTime.trim();
                                 }
                                 member.TargetComMeetingDate = strComMeetingDate + " " + strComMeetingTime;
-//                                System.out.println("member.TargetComMeetingDate: " + member.TargetComMeetingDate);
                             }
-//bmp 11-Feb-25
                             member.TargetLoanDisbursementDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanDisbursementDate));
-
-                            try {
-                                member.incentiveGenuineBTypeGroup = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup)));
-                            } catch (Exception e) {
-                                member.incentiveGenuineBTypeGroup = 0;
-                            }
                             try {
                                 member.incentiveRegularLoanRepay = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay)));
                             } catch (Exception e) {
                                 member.incentiveRegularLoanRepay = 0;
-                            }
-                            try {
-                                member.incentiveNotWithdrawingSavingsShares = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares)));
-                            } catch (Exception e) {
-                                member.incentiveNotWithdrawingSavingsShares = 0;
                             }
                             try {
                                 member.incentiveRegularRDpay = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularRDpay)));
@@ -17309,75 +16679,139 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                             } catch (Exception e) {
                                 member.incentiveAGMAttendance = 0;
                             }
-//bmp 12-Jan-24
                             try {
-                                member.incentiveCommunityMeetingNoAttendance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance)));
+                                member.CurrentJLGBalance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance)));
                             } catch (Exception e) {
-                                member.incentiveCommunityMeetingNoAttendance = 0;
+                                member.CurrentJLGBalance = 0;
                             }
-                            try {
-                                member.incentiveCommunityMeetingPartAttendance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance)));
-                            } catch (Exception e) {
-                                member.incentiveCommunityMeetingPartAttendance = 0;
-                            }
-                            try {
-                                member.incentiveCommunityMeetingFullAttendance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance)));
-                            } catch (Exception e) {
-                                member.incentiveCommunityMeetingFullAttendance = 0;
-                            }
-                            try {
-                                member.NextLoanOfferAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount)));
-                            } catch (Exception e) {
-                                member.NextLoanOfferAmount = 0;
-                            }
-                            try {
-                                member.incentiveGenuineGradeGroup = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup)));
-                            } catch (Exception e) {
-                                member.incentiveGenuineGradeGroup = 0;
-                            }
-                            try {
-                                member.incentiveLowPrevMaxLoanAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount)));
-                            } catch (Exception e) {
-                                member.incentiveLowPrevMaxLoanAmount = 0;
-                            }
-                            try {
-                                member.flagNewMember = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember)));
-                            } catch (Exception e) {
-                                member.flagNewMember = 0;
-                            }
-//bmp 12-Jan-24
-//bmp 28-Aug-25
                             try {
                                 member.UpFrontJLGBalance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance)));
                             } catch (Exception e) {
                                 member.UpFrontJLGBalance = 0;
                             }
                             try {
-                                member.CurrentJLGBalance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance)));
+                                member.incentiveGenuineGradeGroup = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveATypeGroup)));
                             } catch (Exception e) {
-                                member.CurrentJLGBalance = 0;
-                            }
-//bmp 28-Aug-25
-//bmp 25-Mar-26
-                            try {
-                                member.CBTotalLoanBalance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance)));
-                            } catch (Exception e) {
-                                member.CBTotalLoanBalance = 0;
+                                member.incentiveGenuineGradeGroup = 0;
                             }
                             try {
-                                member.CBNoOfActiveLoans = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans)));
+                                member.incentiveRequiredJLGAvailable = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRequiredJLGAvailable)));
                             } catch (Exception e) {
-                                member.CBNoOfActiveLoans = 0;
+                                member.incentiveRequiredJLGAvailable = 0;
                             }
                             try {
-                                member.CBScore = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore)));
+                                member.incentiveCommunityMeetingAttendance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveComMeetingAttendance)));
                             } catch (Exception e) {
-                                member.CBScore = 0;
+                                member.incentiveCommunityMeetingAttendance = 0;
                             }
-                            member.CBRemark = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark));
-                            member.EnquiryDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate));
-                            member.LastLoanStatus = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus));
-//bmp 25-Mar-26
+                            try {
+                                member.TotalScore = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore)));
+                            } catch (Exception e) {
+                                member.TotalScore = 0;
+                            }
+                            try {
+                                member.incentiveGenuineBTypeGroup = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_IncentiveBTypeGroup)));
+                            } catch (Exception e) {
+                                member.incentiveGenuineBTypeGroup = 0;
+                            }
+                            try {
+                                member.ScoreATypeGroup = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup)));
+                            } catch (Exception e) {
+                                member.ScoreATypeGroup = 0;
+                            }
+                            try {
+                                member.ScoreBTypeGroup = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup)));
+                            } catch (Exception e) {
+                                member.ScoreBTypeGroup = 0;
+                            }
+                            try {
+                                member.ScoreRegularLoanRepay = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay)));
+                            } catch (Exception e) {
+                                member.ScoreRegularLoanRepay = 0;
+                            }
+                            try {
+                                member.ScoreRequiredJLGAvailable = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable)));
+                            } catch (Exception e) {
+                                member.ScoreRequiredJLGAvailable = 0;
+                            }
+                            try {
+                                member.ScoreRegularRDpay = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay)));
+                            } catch (Exception e) {
+                                member.ScoreRegularRDpay = 0;
+                            }
+                            try {
+                                member.ScoreRegularADHPpay = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay)));
+                            } catch (Exception e) {
+                                member.ScoreRegularADHPpay = 0;
+                            }
+                            try {
+                                member.ScoreComMeetingAttendance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance)));
+                            } catch (Exception e) {
+                                member.ScoreComMeetingAttendance = 0;
+                            }
+                            try {
+                                member.ScoreAGMAttendance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance)));
+                            } catch (Exception e) {
+                                member.ScoreAGMAttendance = 0;
+                            }
+
+                            member.ActualVisitDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate));
+                            member.VisitDetailsID = Long.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID)));
+                            member.RevisitMemberStatus = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus)));
+                            try {
+                                member.LastCycleGroupContinued = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCycleGroupContinued)));
+                            } catch (NumberFormatException e) {
+                                member.LastCycleGroupContinued = 0;
+                            }
+//                            try {
+//                                member.incentiveNotWithdrawingSavingsShares = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares)));
+//                            } catch (Exception e) {
+//                                member.incentiveNotWithdrawingSavingsShares = 0;
+//                            }
+//                            try {
+//                                member.incentiveCommunityMeetingPartAttendance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance)));
+//                            } catch (Exception e) {
+//                                member.incentiveCommunityMeetingPartAttendance = 0;
+//                            }
+//                            try {
+//                                member.incentiveCommunityMeetingFullAttendance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance)));
+//                            } catch (Exception e) {
+//                                member.incentiveCommunityMeetingFullAttendance = 0;
+//                            }
+//                            try {
+//                                member.NextLoanOfferAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount)));
+//                            } catch (Exception e) {
+//                                member.NextLoanOfferAmount = 0;
+//                            }
+//                            try {
+//                                member.incentiveLowPrevMaxLoanAmount = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount)));
+//                            } catch (Exception e) {
+//                                member.incentiveLowPrevMaxLoanAmount = 0;
+//                            }
+//                            try {
+//                                member.flagNewMember = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember)));
+//                            } catch (Exception e) {
+//                                member.flagNewMember = 0;
+//                            }
+//                            try {
+//                                member.CBTotalLoanBalance = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance)));
+//                            } catch (Exception e) {
+//                                member.CBTotalLoanBalance = 0;
+//                            }
+//                            try {
+//                                member.CBNoOfActiveLoans = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans)));
+//                            } catch (Exception e) {
+//                                member.CBNoOfActiveLoans = 0;
+//                            }
+//                            try {
+//                                member.CBScore = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore)));
+//                            } catch (Exception e) {
+//                                member.CBScore = 0;
+//                            }
+//                            member.CBRemark = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark));
+//                            member.EnquiryDate = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate));
+//                            member.LastLoanStatus = c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus));
+
                             RevisitMemberList.add(member);
 
                             c1.moveToNext();
@@ -18580,21 +18014,19 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, RevisitMemberList.get(memberIndex).VisitDetailsID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus, RevisitMemberList.get(memberIndex).RevisitMemberStatus);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OwnHouse, RevisitMemberList.get(memberIndex).OwnHouse);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, RevisitMemberList.get(memberIndex).CreditCheck);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, RevisitMemberList.get(memberIndex).CreditCheck);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BusinessID, RevisitMemberList.get(memberIndex).OccupationID);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID, RevisitMemberList.get(memberIndex).MaritalStatusID);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus, RevisitMemberList.get(memberIndex).MaritalStatusID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorName, RevisitMemberList.get(memberIndex).GuarantorName);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID, RevisitMemberList.get(memberIndex).GuarantorRelationID);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation, RevisitMemberList.get(memberIndex).GuarantorRelationID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCycleGroupContinued, RevisitMemberList.get(memberIndex).LastCycleGroupContinued);
-//bmp 12-Jan-24
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance, RevisitMemberList.get(memberIndex).incentiveCommunityMeetingNoAttendance);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance, RevisitMemberList.get(memberIndex).incentiveCommunityMeetingPartAttendance);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance, RevisitMemberList.get(memberIndex).incentiveCommunityMeetingFullAttendance);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount, RevisitMemberList.get(memberIndex).NextLoanOfferAmount);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember, RevisitMemberList.get(memberIndex).flagNewMember);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup, RevisitMemberList.get(memberIndex).incentiveGenuineGradeGroup);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount, RevisitMemberList.get(memberIndex).incentiveLowPrevMaxLoanAmount);
-//bmp 12-Jan-24
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance, RevisitMemberList.get(memberIndex).incentiveCommunityMeetingNoAttendance);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance, RevisitMemberList.get(memberIndex).incentiveCommunityMeetingPartAttendance);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance, RevisitMemberList.get(memberIndex).incentiveCommunityMeetingFullAttendance);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount, RevisitMemberList.get(memberIndex).NextLoanOfferAmount);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember, RevisitMemberList.get(memberIndex).flagNewMember);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup, RevisitMemberList.get(memberIndex).incentiveGenuineGradeGroup);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount, RevisitMemberList.get(memberIndex).incentiveLowPrevMaxLoanAmount);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance, RevisitMemberList.get(memberIndex).UpFrontJLGBalance);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance, RevisitMemberList.get(memberIndex).CurrentJLGBalance);
 
@@ -20989,79 +20421,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
         return Status;
     }
-    private void ensureFamilyExpenseColumns() {
-        SQLiteDatabase w = null;
-        try {
-            ufinDbHelper h = new ufinDbHelper(getBaseContext());
-            w = h.getWritableDatabase();
-            addColumnsIfMissing(w, ufinDbContract.FamilyImpactInfo.TABLE_NAME, new String[]{
-                    "OtherIncomeLikePension", "PropertyTax", "LightBill", "PaniPatti", "SanSamarambhExpense",
-                    "PahuncharExpense", "PujaExpense", "UdhariExpense", "InsuranceExpense", "AnnPurnaRDADHP",
-                    "OtherLoanInstallMent"});
-            addColumnsIfMissing(w, ufinDbContract.MemberFamilyDetails.TABLE_NAME, new String[]{
-                    "FundExpense", "BachatGatExpense", "HouseRentIncome"});
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            try { if (w != null) w.close(); } catch (Exception ignored) { }
-        }
-    }
-
-    private void addColumnsIfMissing(SQLiteDatabase db, String table, String[] cols) {
-        java.util.HashSet<String> existing = new java.util.HashSet<String>();
-        Cursor c = null;
-        try {
-            c = db.rawQuery("PRAGMA table_info(" + table + ")", null);
-            while (c != null && c.moveToNext()) {
-                existing.add(c.getString(c.getColumnIndexOrThrow("name")).toLowerCase(Locale.ENGLISH));
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            try { if (c != null) c.close(); } catch (Exception ignored) { }
-        }
-        for (String col : cols) {
-            if (!existing.contains(col.toLowerCase(Locale.ENGLISH))) {
-                try {
-                    db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + col + " INTEGER DEFAULT 0");
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-    }
-
-    // ---- helpers for the new family expense columns ----
-    /** Integer value of a cursor column; 0 when the column does not exist yet or the value is empty. */
-    private int sqlGetInt(Cursor c, String column) {
-        try {
-            String s = c.getString(c.getColumnIndexOrThrow(column));
-            if (s == null) return 0;
-            s = s.trim();
-            int dot = s.indexOf('.');
-            if (dot >= 0) s = s.substring(0, dot);
-            return Integer.parseInt(s);
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    /** CSV value of a column found by its header name (order independent); 0 when it is missing. */
-    private int csvGetIntByHeader(String[] header, String[] record, String column) {
-        try {
-            for (int i = 0; i < header.length && i < record.length; i++) {
-                if (header[i].trim().equalsIgnoreCase(column)) {
-                    String s = record[i].trim();
-                    int dot = s.indexOf('.');
-                    if (dot >= 0) s = s.substring(0, dot);
-                    return Integer.parseInt(s);
-                }
-            }
-        } catch (Exception ignored) { }
-        return 0;
-    }
     public boolean SQLite_saveMemberFamilyDetails(long TimeInMillis, boolean syncRecord) {
-        ensureFamilyExpenseColumns();
         boolean Status = false;
 
         ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
@@ -21083,11 +20443,9 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_LoanNotAllowedReason, MemberFamilyDetails.LoanNotAllowedReason);
             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_Remarks, MemberFamilyDetails.Remarks);
             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MonthlyBhishi, MemberFamilyDetails.MonthlyBhishi);
+            values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_HouseRentIncome, MemberFamilyDetails.HouseRentIncome);
             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MedicalExpenses, MemberFamilyDetails.MedicalExpenses);
             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MonthlyInstallments, MemberFamilyDetails.MonthlyInstallments);
-            values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_FundExpense, MemberFamilyDetails.FundExpense);
-            values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_BachatGatExpense, MemberFamilyDetails.BachatGatExpense);
-            values1.put("HouseRentIncome", MemberFamilyDetails.HouseRentIncome);
             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_RationCardNo, MemberFamilyDetails.RationCardNo);
             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_RationCardType, MemberFamilyDetails.RationCardType);
             values1.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_WhoseContactNo, MemberFamilyDetails.WhoseContactNo);
@@ -21104,10 +20462,9 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_LoanNotAllowedReason, MemberFamilyDetails.LoanNotAllowedReason);
                     postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_Remarks, MemberFamilyDetails.Remarks);
                     postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MonthlyBhishi, MemberFamilyDetails.MonthlyBhishi);
+                    postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_HouseRentIncome, MemberFamilyDetails.HouseRentIncome);
                     postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MedicalExpenses, MemberFamilyDetails.MedicalExpenses);
                     postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MonthlyInstallments, MemberFamilyDetails.MonthlyInstallments);
-                    // FundExpense / BachatGatExpense are no longer sent (not in the updated API); HouseRentIncome is new
-                    postDataParams.put("HouseRentIncome", MemberFamilyDetails.HouseRentIncome);
                     postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_RationCardNo, MemberFamilyDetails.RationCardNo);
                     postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_RationCardType, MemberFamilyDetails.RationCardType);
                     postDataParams.put(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_WhoseContactNo, MemberFamilyDetails.WhoseContactNo);
@@ -21221,7 +20578,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         return Status;
     }
     public boolean SQLite_saveFamilyImpactInfo(long TimeInMillis, boolean syncRecord) {
-        ensureFamilyExpenseColumns();
         boolean Status = false;
 
         ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
@@ -21251,22 +20607,20 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_FoodExpense, FamilyImpactInfo.FoodExpense);
             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_EducationExpense, FamilyImpactInfo.EducationExpense);
             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherExpenses, FamilyImpactInfo.OtherExpenses);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension, FamilyImpactInfo.OtherIncomeLikePension);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax, FamilyImpactInfo.PropertyTax);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill, FamilyImpactInfo.LightBill);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti, FamilyImpactInfo.PaniPatti);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_SanSamarambhExpense, FamilyImpactInfo.SanSamarambhExpense);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PahuncharExpense, FamilyImpactInfo.PahuncharExpense);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PujaExpense, FamilyImpactInfo.PujaExpense);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense, FamilyImpactInfo.UdhariExpense);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense, FamilyImpactInfo.InsuranceExpense);
-            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP, FamilyImpactInfo.AnnPurnaRDADHP);
-            values1.put("OtherLoanInstallMent", FamilyImpactInfo.OtherLoanInstallMent);
             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_EncodedBy, FamilyImpactInfo.EncodedBy);
             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_ImpactEncodedDate, FamilyImpactInfo.ImpactEncodedDate);
             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UpdatedBy, FamilyImpactInfo.UpdatedBy);
             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_ImpactUpdatedDate, FamilyImpactInfo.ImpactUpdatedDate);
             values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_IsActive, FamilyImpactInfo.IsActive);
+
+            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension, FamilyImpactInfo.OtherIncomeLikePension);
+            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax, FamilyImpactInfo.PropertyTax);
+            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill, FamilyImpactInfo.LightBill);
+            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti, FamilyImpactInfo.PaniPatti);
+            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense, FamilyImpactInfo.UdhariExpense);
+            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense, FamilyImpactInfo.InsuranceExpense);
+            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP, FamilyImpactInfo.AnnPurnaRDADHP);
+            values1.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherLoanInstallMent, FamilyImpactInfo.OtherLoanInstallMent);
 
             JSONObject postDataParams = new JSONObject();
             if(syncRecord) {
@@ -21277,20 +20631,20 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_FoodExpense, FamilyImpactInfo.FoodExpense);
                     postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_EducationExpense, FamilyImpactInfo.EducationExpense);
                     postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherExpenses, FamilyImpactInfo.OtherExpenses);
-                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension, FamilyImpactInfo.OtherIncomeLikePension);
-                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax, FamilyImpactInfo.PropertyTax);
-                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill, FamilyImpactInfo.LightBill);
-                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti, FamilyImpactInfo.PaniPatti);
-                    // SanSamarambh / Pahuncher / Puja are no longer sent (not in the updated API)
-                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense, FamilyImpactInfo.UdhariExpense);
-                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense, FamilyImpactInfo.InsuranceExpense);
-                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP, FamilyImpactInfo.AnnPurnaRDADHP);
-                    postDataParams.put("OtherLoanInstallMent", FamilyImpactInfo.OtherLoanInstallMent);
                     postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_EncodedBy, FamilyImpactInfo.EncodedBy);
                     postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_ImpactEncodedDate, FamilyImpactInfo.ImpactEncodedDate);
                     postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UpdatedBy, FamilyImpactInfo.UpdatedBy);
                     postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_ImpactUpdatedDate, FamilyImpactInfo.ImpactUpdatedDate);
                     postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_IsActive, FamilyImpactInfo.IsActive);
+
+                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension, FamilyImpactInfo.OtherIncomeLikePension);
+                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax, FamilyImpactInfo.PropertyTax);
+                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill, FamilyImpactInfo.LightBill);
+                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti, FamilyImpactInfo.PaniPatti);
+                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense, FamilyImpactInfo.UdhariExpense);
+                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense, FamilyImpactInfo.InsuranceExpense);
+                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP, FamilyImpactInfo.AnnPurnaRDADHP);
+                    postDataParams.put(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherLoanInstallMent, FamilyImpactInfo.OtherLoanInstallMent);
 
                     postDataParams.put("LSO_ID", LSO_ID);
                     postDataParams.put("Org_ID", OrgID);
@@ -22104,7 +21458,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         return Status;
     }
     public void SQLite_getMemberFamilyDetails(long actNumber) {
-        ensureFamilyExpenseColumns();
         ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
         // Gets the data repository in write mode
         SQLiteDatabase db = mDbHelper.getReadableDatabase();
@@ -22120,6 +21473,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_LoanNotAllowedReasonId,
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_Remarks,
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MonthlyBhishi,
+                ufinDbContract.MemberFamilyDetails.COLUMN_NAME_HouseRentIncome,
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MedicalExpenses,
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MonthlyInstallments,
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_RationCardNo,
@@ -22127,9 +21481,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_WhoseContactNo,
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_WhoRunsBusiness,
                 ufinDbContract.MemberFamilyDetails.COLUMN_NAME_AddressOnRationcard,
-                ufinDbContract.MemberFamilyDetails.COLUMN_NAME_FundExpense,
-                ufinDbContract.MemberFamilyDetails.COLUMN_NAME_BachatGatExpense,
-                "HouseRentIncome",
         };
         String selection1 = ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(actNumber) + "'";
 
@@ -22207,6 +21558,12 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         }
                         tMemberFamilyDetails.MonthlyBhishi = MemberFamilyDetails.MonthlyBhishi;
                         try {
+                            MemberFamilyDetails.HouseRentIncome = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_HouseRentIncome)));
+                        } catch (NumberFormatException e) {
+                            MemberFamilyDetails.HouseRentIncome = 0;
+                        }
+                        tMemberFamilyDetails.HouseRentIncome = MemberFamilyDetails.HouseRentIncome;
+                        try {
                             MemberFamilyDetails.MedicalExpenses = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.MemberFamilyDetails.COLUMN_NAME_MedicalExpenses)));
                         } catch (NumberFormatException e) {
                             MemberFamilyDetails.MedicalExpenses = 0;
@@ -22262,12 +21619,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                             MemberFamilyDetails.LoanNotAllowedReasonId = 0;
                         }
                         tMemberFamilyDetails.LoanNotAllowedReasonId = MemberFamilyDetails.LoanNotAllowedReasonId;
-                        MemberFamilyDetails.FundExpense = sqlGetInt(c1, ufinDbContract.MemberFamilyDetails.COLUMN_NAME_FundExpense);
-                        tMemberFamilyDetails.FundExpense = MemberFamilyDetails.FundExpense;
-                        MemberFamilyDetails.BachatGatExpense = sqlGetInt(c1, ufinDbContract.MemberFamilyDetails.COLUMN_NAME_BachatGatExpense);
-                        tMemberFamilyDetails.BachatGatExpense = MemberFamilyDetails.BachatGatExpense;
-                        MemberFamilyDetails.HouseRentIncome = sqlGetInt(c1, "HouseRentIncome");
-                        tMemberFamilyDetails.HouseRentIncome = MemberFamilyDetails.HouseRentIncome;
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
@@ -22279,7 +21630,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         }
     }
     public void SQLite_getFamilyImpactInfo(long actNumber) {
-        ensureFamilyExpenseColumns();
         ufinDbHelper mDbHelper = new ufinDbHelper(getBaseContext());
         // Gets the data repository in write mode
         SQLiteDatabase db = mDbHelper.getReadableDatabase();
@@ -22303,13 +21653,10 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                 ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax,
                 ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill,
                 ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti,
-                ufinDbContract.FamilyImpactInfo.COLUMN_NAME_SanSamarambhExpense,
-                ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PahuncharExpense,
-                ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PujaExpense,
                 ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense,
                 ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense,
                 ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP,
-                "OtherLoanInstallMent",
+                ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherLoanInstallMent,
         };
 
         String selection1 = ufinDbContract.FamilyImpactInfo.COLUMN_NAME_MemberFamilyDetailsID + "=" + "'" + String.valueOf(actNumber) + "'";
@@ -22414,27 +21761,53 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                 FamilyImpactInfo.IsActive = 0;
                         }
                         tFamilyImpactInfo.IsActive = FamilyImpactInfo.IsActive;
-                        FamilyImpactInfo.OtherIncomeLikePension = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension);
+                        try {
+                            FamilyImpactInfo.OtherIncomeLikePension = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherIncomeLikePension)));
+                        } catch (NumberFormatException e) {
+                            FamilyImpactInfo.OtherIncomeLikePension = 0;
+                        }
                         tFamilyImpactInfo.OtherIncomeLikePension = FamilyImpactInfo.OtherIncomeLikePension;
-                        FamilyImpactInfo.PropertyTax = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax);
+                        try {
+                            FamilyImpactInfo.PropertyTax = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PropertyTax)));
+                        } catch (NumberFormatException e) {
+                            FamilyImpactInfo.PropertyTax = 0;
+                        }
                         tFamilyImpactInfo.PropertyTax = FamilyImpactInfo.PropertyTax;
-                        FamilyImpactInfo.LightBill = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill);
+                        try {
+                            FamilyImpactInfo.LightBill = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_LightBill)));
+                        } catch (NumberFormatException e) {
+                            FamilyImpactInfo.LightBill = 0;
+                        }
                         tFamilyImpactInfo.LightBill = FamilyImpactInfo.LightBill;
-                        FamilyImpactInfo.PaniPatti = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti);
+                        try {
+                            FamilyImpactInfo.PaniPatti = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PaniPatti)));
+                        } catch (NumberFormatException e) {
+                            FamilyImpactInfo.PaniPatti = 0;
+                        }
                         tFamilyImpactInfo.PaniPatti = FamilyImpactInfo.PaniPatti;
-                        FamilyImpactInfo.SanSamarambhExpense = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_SanSamarambhExpense);
-                        tFamilyImpactInfo.SanSamarambhExpense = FamilyImpactInfo.SanSamarambhExpense;
-                        FamilyImpactInfo.PahuncharExpense = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PahuncharExpense);
-                        tFamilyImpactInfo.PahuncharExpense = FamilyImpactInfo.PahuncharExpense;
-                        FamilyImpactInfo.PujaExpense = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_PujaExpense);
-                        tFamilyImpactInfo.PujaExpense = FamilyImpactInfo.PujaExpense;
-                        FamilyImpactInfo.UdhariExpense = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense);
+                        try {
+                            FamilyImpactInfo.UdhariExpense = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_UdhariExpense)));
+                        } catch (NumberFormatException e) {
+                            FamilyImpactInfo.UdhariExpense = 0;
+                        }
                         tFamilyImpactInfo.UdhariExpense = FamilyImpactInfo.UdhariExpense;
-                        FamilyImpactInfo.InsuranceExpense = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense);
+                        try {
+                            FamilyImpactInfo.InsuranceExpense = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_InsuranceExpense)));
+                        } catch (NumberFormatException e) {
+                            FamilyImpactInfo.InsuranceExpense = 0;
+                        }
                         tFamilyImpactInfo.InsuranceExpense = FamilyImpactInfo.InsuranceExpense;
-                        FamilyImpactInfo.AnnPurnaRDADHP = sqlGetInt(c1, ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP);
+                        try {
+                            FamilyImpactInfo.AnnPurnaRDADHP = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_AnnPurnaRDADHP)));
+                        } catch (NumberFormatException e) {
+                            FamilyImpactInfo.AnnPurnaRDADHP = 0;
+                        }
                         tFamilyImpactInfo.AnnPurnaRDADHP = FamilyImpactInfo.AnnPurnaRDADHP;
-                        FamilyImpactInfo.OtherLoanInstallMent = sqlGetInt(c1, "OtherLoanInstallMent");
+                        try {
+                            FamilyImpactInfo.OtherLoanInstallMent = Integer.valueOf(c1.getString(c1.getColumnIndexOrThrow(ufinDbContract.FamilyImpactInfo.COLUMN_NAME_OtherLoanInstallMent)));
+                        } catch (NumberFormatException e) {
+                            FamilyImpactInfo.OtherLoanInstallMent = 0;
+                        }
                         tFamilyImpactInfo.OtherLoanInstallMent = FamilyImpactInfo.OtherLoanInstallMent;
                     } catch (Exception e) {
                         e.printStackTrace();
@@ -25869,14 +25242,14 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                                     // Gets the data repository in write mode
                                                     SQLiteDatabase db = mDbHelper.getWritableDatabase();
                                                     ContentValues values1 = new ContentValues();
-                                                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDate, RevisitMemberList.get(j).VisitDate);
+                                                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PromotionDate, RevisitMemberList.get(j).VisitDate);
                                                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus, RevisitMemberList.get(j).RevisitMemberStatus);
                                                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, RevisitMemberList.get(j).VisitDetailsID);
                                                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, RevisitMemberList.get(j).ActualVisitDate);
 //bmp 28-Aug-25
                                                     if(!strContactNumber.isEmpty()) {
                                                         RevisitMemberList.get(j).ContactNumber = strContactNumber;
-                                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, RevisitMemberList.get(j).ContactNumber);
+                                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, RevisitMemberList.get(j).ContactNumber);
                                                     }
 //bmp 28-Aug-25
                                                     String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(RevisitMemberList.get(j).MemberID) + "'";
@@ -26296,8 +25669,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
         return Status;
     }
-
-
     public boolean GetMemberOtherMFIData(String strServerIP) {
         HttpURLConnection urlConnection = null;
         boolean Status = false;
@@ -26597,6 +25968,78 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                         UpdateExistingMember(lMemberID);
 
                                         ContentValues values1 = new ContentValues();
+//ClusterID|Cluster|CommunityID|Community|CenterID|GroupID|GroupName|MemberID|MemberName|
+// SavingAccNo|ContactNo|ListType|LastLoanAmt|NewLoanAmt|HomeLoanAmount|LoanCycle|
+// MaritalStatus|OwnHouse|CreditBureau|PromotionDate|LastVisitDetailsID|BusinessID|
+// LoanGuarantorName|LoanGuarantorRelation|LastCenterID|LastGroupID|MaturityDate|Arrears|
+// ThakitAMount|ComMeetingDate|LoanDisbursementDate|incentiveRegularLoanRepay|
+// incentiveRegularRDpay|incentiveRegularADHPpay|incentiveAGMAttendance|CurrentJLGBalance|
+// UpFrontJLGBalance|incentiveATypeGroup|incentiveRequiredJLGAvailable|
+// incentiveComMeetingAttendance|TotalScore|IncentiveBTypeGroup|ScoreATypeGroup|
+// ScoreBTypeGroup|ScoreRegularLoanRepay|ScoreRequiredJLGAvailable|ScoreRegularRDpay|
+// ScoreRegularADHPpay|ScoreComMeetingAttendance|ScoreAGMAttendance
+
+
+//"ClusterID": 48152.0,
+//"CommunityID": 2269.0,
+//"CenterID": 49598.0,
+//"GroupID": 49600.0,
+//"MemberID": 376282.0,
+//"LSOID": 60624.0,
+//"ImportDate": "2025-10-04T22:19:05.627",
+//"BranchName": "PUNB17 Parvati",
+//"LSOName": "Savita Santosh Kamble",
+//"Cluster": "Dhankawadi",
+//"Community": "Dhankawadi",
+//"Center": "49598",
+//"GroupName": "G-49600",
+//"MemberName": "Kavita Vijay Butla",
+//"SavingAccNo": "105688",
+//"ContactNo": "9579358339",
+//"LastVisitDetailsID": "0",
+//"ListType": "Yellow-I",
+//"LastLoanAmt": "110000",
+//"NewLoanAmt": "110000",
+//"LoanCycle": "4",
+//"LoanReasonID": "0",
+//"MaritalStatus": "1",
+//"OwnHouse": "0",
+//"CreditBureau": "NA",
+//"PromotionDate": "2025-10-08T00:00:00",
+//"BusinessID": 35,
+//"LoanGuarantorName": "Vijay Dashrath Butla",
+//"LoanGuarantorRelation": 24,
+//"LastCenterID": 49598.0,
+//"LastGroupID": 49600.0,
+//"LoanStatus": "NA",
+//"MaturityDate": "2024-01-31T00:00:00",
+//"Arrears": 0,
+//"ThakitAMount": 0,
+//"ComMeetingDate": "18-Oct-2025  3 To 4.30",
+//"LoanDisbursementDate": "Nov 12 2025 12:00AM",
+//"HomeLoanAmount": "0",
+//"incentiveGenuineBTypeGroup": "0",
+//"incentiveRegularLoanRepay": "10000",
+//"incentiveNotWithdrawingSavingsShares": "5000",
+//"incentiveRegularRDpay": "0",
+//"incentiveRegularADHPpay": "5000",
+//"incentiveAGMAttendance": "0",
+//"CurrentJLGBalance": 1281.0,
+//"UpFrontJLGBalance": 13389.0,
+//"IncentiveATypeGroup": null,
+//"IncentiveRequiredJLGAvailable": null,
+//"IncentiveComMeetingAttendance": null,
+//"TotalScore": null,
+//"IncentiveBTypeGroup": null,
+//"ScoreATypeGroup": null,
+//"ScoreBTypeGroup": null,
+//"ScoreRegularLoanRepay": null,
+//"ScoreRequiredJLGAvailable": null,
+//"ScoreRegularRDpay": null,
+//"ScoreRegularADHPpay": null,
+//"ScoreComMeetingAttendance": null,
+//"ScoreAGMAttendance": null
+
                                         try {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ClusterID, tableRow.getLong("ClusterID"));
                                         } catch (Exception e) {
@@ -26627,17 +26070,17 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                             strSavingAccNo = "";
                                         }
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_SavingAccNo, strSavingAccNo);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, tableRow.getString("ContactNo"));
+                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, tableRow.getString("ContactNo"));
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ListType, tableRow.getString("ListType"));
                                         try {
                                             String strTemp = tableRow.getString("LastLoanAmt");
                                             float flTemp = Float.parseFloat(strTemp);
                                             int iTemp = (int) flTemp;
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmount, iTemp);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmt, iTemp);
                                         } catch (Exception e) {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmount, 0);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmt, 0);
                                         }
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmount, iPrevMaxLoanAmount);
+                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmt, iPrevMaxLoanAmount);
                                         try {
                                             String strTemp = tableRow.getString("HomeLoanAmount");
                                             float flTemp = Float.parseFloat(strTemp);
@@ -26652,9 +26095,9 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanCycle, 0);
                                         }
                                         try {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID, tableRow.getLong("MaritalStatus"));
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus, tableRow.getLong("MaritalStatus"));
                                         } catch (Exception e) {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID, 0);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus, 0);
                                         }
                                         try {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OwnHouse, tableRow.getLong("OwnHouse"));
@@ -26667,7 +26110,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 //                                        } catch (Exception e) {
 //                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, 0);
 //                                        }
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, -1);
+                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, -1);
 //bmp 20-Mar-26
 //bmp 25-Apr-25
 //                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDate, tableRow.getString("PromotionDate"));
@@ -26679,7 +26122,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                         if(strVisitDate.length() > 10) {
                                             strVisitDate = strVisitDate.substring(0, 10);
                                         }
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDate, strVisitDate);
+                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PromotionDate, strVisitDate);
 //bmp 25-Apr-25
                                         long lLastVisitDetailsID = 0;
                                         try {
@@ -26694,9 +26137,9 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                         }
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorName, tableRow.getString("LoanGuarantorName"));
                                         try {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID, tableRow.getLong("LoanGuarantorRelation"));
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation, tableRow.getLong("LoanGuarantorRelation"));
                                         } catch (Exception e) {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID, 0);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation, 0);
                                         }
                                         try {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCenterID, tableRow.getLong("LastCenterID"));
@@ -26736,28 +26179,20 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                             String strTemp = tableRow.getString("Arrears");
                                             float flTemp = Float.parseFloat(strTemp);
                                             int iTemp = (int) flTemp;
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BalanceAmount, iTemp);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Arrears, iTemp);
                                         } catch (Exception e) {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BalanceAmount, 0);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Arrears, 0);
                                         }
                                         try {
                                             String strTemp = tableRow.getString("ThakitAMount");
                                             float flTemp = Float.parseFloat(strTemp);
                                             int iTemp = (int) flTemp;
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OverdueAmount, iTemp);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ThakitAMount, iTemp);
                                         } catch (Exception e) {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OverdueAmount, 0);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ThakitAMount, 0);
                                         }
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ComMeetingDate, tableRow.getString("ComMeetingDate"));
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanDisbursementDate, tableRow.getString("LoanDisbursementDate"));
-                                        try {
-                                            String strTemp = tableRow.getString("incentiveGenuineBTypeGroup");
-                                            float flTemp = Float.parseFloat(strTemp);
-                                            int iTemp = (int) flTemp;
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup, iTemp);
-                                        } catch (Exception e) {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineBTypeGroup, 0);
-                                        }
                                         try {
                                             String strTemp = tableRow.getString("incentiveRegularLoanRepay");
                                             float flTemp = Float.parseFloat(strTemp);
@@ -26765,14 +26200,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay, iTemp);
                                         } catch (Exception e) {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRegularLoanRepay, 0);
-                                        }
-                                        try {
-                                            String strTemp = tableRow.getString("incentiveNotWithdrawingSavingsShares");
-                                            float flTemp = Float.parseFloat(strTemp);
-                                            int iTemp = (int) flTemp;
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares, iTemp);
-                                        } catch (Exception e) {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveNotWithdrawingSavingsShares, 0);
                                         }
                                         try {
                                             String strTemp = tableRow.getString("incentiveRegularRDpay");
@@ -26798,9 +26225,16 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                         } catch (Exception e) {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveAGMAttendance, 0);
                                         }
-//bmp 28-Aug-25
                                         try {
-                                            String strTemp = tableRow.getString("RequiredJLGAmount");
+                                            String strTemp = tableRow.getString("CurrentJLGBalance");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("UpFrontJLGBalance");
                                             float flTemp = Float.parseFloat(strTemp);
                                             int iTemp = (int) flTemp;
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance, iTemp);
@@ -26808,42 +26242,120 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_UpFrontJLGBalance, 0);
                                         }
                                         try {
-                                            String strTemp = tableRow.getString("MemberJLGAmount");
+                                            String strTemp = tableRow.getString("incentiveATypeGroup");
                                             float flTemp = Float.parseFloat(strTemp);
                                             int iTemp = (int) flTemp;
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance, iTemp);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveATypeGroup, iTemp);
                                         } catch (Exception e) {
-                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CurrentJLGBalance, 0);
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveATypeGroup, 0);
                                         }
-//bmp 28-Aug-25
-//bmp 18-Apr-25
-//                                        if (iPrevMaxLoanAmount > 0) {
-//                                            //ActualVisitDate
-//                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, "?");
-//                                            //VisitDetailsID
-//                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, 0);
-//                                            //RevisitStatus
-//                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus, clsRevisitMember.REVISIT_MEMBER_STATUS_SCHEDULED);
-//                                        } else {
-//                                            //ActualVisitDate
-//                                            Calendar calNow = Calendar.getInstance();
-//                                            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-//                                            String strDate = sdf.format(calNow.getTime());// all done
-//                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, strDate);
-//                                            //VisitDetailsID
-//                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, lLastVisitDetailsID);
-//                                            //RevisitStatus
-//                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus, clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED);
-//                                        }
-//bmp 18-Apr-25
+                                        try {
+                                            String strTemp = tableRow.getString("incentiveRequiredJLGAvailable");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRequiredJLGAvailable, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveRequiredJLGAvailable, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("incentiveComMeetingAttendance");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveComMeetingAttendance, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveComMeetingAttendance, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("TotalScore");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_TotalScore, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("IncentiveBTypeGroup");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_IncentiveBTypeGroup, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_IncentiveBTypeGroup, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("ScoreATypeGroup");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreATypeGroup, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("ScoreBTypeGroup");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreBTypeGroup, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("ScoreRegularLoanRepay");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularLoanRepay, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("ScoreRequiredJLGAvailable");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRequiredJLGAvailable, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("ScoreRegularRDpay");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularRDpay, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("ScoreRegularADHPpay");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreRegularADHPpay, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("ScoreComMeetingAttendance");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreComMeetingAttendance, 0);
+                                        }
+                                        try {
+                                            String strTemp = tableRow.getString("ScoreAGMAttendance");
+                                            float flTemp = Float.parseFloat(strTemp);
+                                            int iTemp = (int) flTemp;
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance, iTemp);
+                                        } catch (Exception e) {
+                                            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ScoreAGMAttendance, 0);
+                                        }
+
+
+
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCycleGroupContinued, 0);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance, 0);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance, 0);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance, 0);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount, 0);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup, 0);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount, 0);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember, 0);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingNoAttendance, 0);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingPartAttendance, 0);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveCommunityMeetingFullAttendance, 0);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NextLoanOfferAmount, 0);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveGenuineGradeGroup, 0);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_incentiveLowPrevMaxLoanAmount, 0);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_flagNewMember, 0);
 ///////////////////////////////////////////// Latest values from Credit Check screen //////////////////
 //bmp 21-Apr-25 //For existing member:Use Cluster and Community entries received from server
 //                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ClusterID, CreditCheckInfoMainBorrower.ClusterID);
@@ -26851,15 +26363,15 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 //                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CommunityID, CreditCheckInfoMainBorrower.CommunityID);
 //                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Community, CreditCheckInfoMainBorrower.Community);
 //bmp 21-Apr-25
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, CreditCheckInfoMainBorrower.ContactNo);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID, CreditCheckInfoMainBorrower.MaritalStatusID);
+                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, CreditCheckInfoMainBorrower.ContactNo);
+                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus, CreditCheckInfoMainBorrower.MaritalStatusID);
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OwnHouse, CreditCheckInfoMainBorrower.OwnHouse);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, 1);
+                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, 1);
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BusinessID, CreditCheckInfoMainBorrower.ProfessionID);
                                         String AadhaarName = "";
                                         AadhaarName = CreditCheckInfoGuarantor.FName + " " + CreditCheckInfoGuarantor.MName + " " + CreditCheckInfoGuarantor.LName;
                                         values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorName, AadhaarName);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID, CreditCheckInfoGuarantor.MainBorrowerRelationID);
+                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation, CreditCheckInfoGuarantor.MainBorrowerRelationID);
 //bmp 18-Apr-25
                                         if (iPrevMaxLoanAmount > 0) {
                                             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, CreditCheckInfoMainBorrower.CBEnquiryDate);
@@ -26878,12 +26390,12 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                         }
 //bmp 18-Apr-25
 /////////////////////////////////////////////
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance, -1);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans, -1);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore, -1);
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark, "");
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, "");
-                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, "");
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance, -1);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans, -1);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore, -1);
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark, "");
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, "");
+//                                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, "");
 //                                      long lTemp1 = 0;
                                         String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(tableRow.getLong("MemberID")) + "'";
                                         lTemp1 = db.update(ufinDbContract.PunarbhetSchedule.TABLE_NAME, values1, whereClause, null);
@@ -27707,37 +27219,37 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             newMember.MemberName = newMember.MemberName.replace("'", "");
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberName, newMember.MemberName);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_SavingAccNo, newMember.SavingAccNo);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, newMember.ContactNumber);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, newMember.ContactNumber);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ListType, newMember.ListType);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmount, newMember.LastLoanAmount);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmount, newMember.PrevMaxLoanAmount);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanAmt, newMember.LastLoanAmount);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_NewLoanAmt, newMember.PrevMaxLoanAmount);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_HomeLoanAmount, newMember.HomeLoanAmount);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanCycle, newMember.LoanCycle);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatusID, newMember.MaritalStatusID);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaritalStatus, newMember.MaritalStatusID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OwnHouse, newMember.OwnHouse);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, newMember.CreditCheck);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDate, newMember.VisitDate);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, newMember.CreditCheck);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_PromotionDate, newMember.VisitDate);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastVisitDetailsID, newMember.LastVisitDetailsID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BusinessID, newMember.OccupationID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorName, newMember.GuarantorName);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelationID, newMember.GuarantorRelationID);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanGuarantorRelation, newMember.GuarantorRelationID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastCenterID, newMember.LastCenterID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastGroupID, newMember.LastGroupID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MaturityDate, newMember.MaturityDate);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LongMaturityDate, newMember.LongMaturityDate);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_BalanceAmount, newMember.BalanceAmount);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_OverdueAmount, newMember.OverdueAmount);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_Arrears, newMember.BalanceAmount);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ThakitAMount, newMember.OverdueAmount);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ComMeetingDate, newMember.TargetComMeetingDate);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LoanDisbursementDate, newMember.TargetLoanDisbursementDate);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, newMember.ActualVisitDate);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, newMember.VisitDetailsID);
             values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus, newMember.RevisitMemberStatus);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance, newMember.CBTotalLoanBalance);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans, newMember.CBNoOfActiveLoans);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore, newMember.CBScore);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark, newMember.CBRemark);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, newMember.EnquiryDate);
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, newMember.LastLoanStatus);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance, newMember.CBTotalLoanBalance);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans, newMember.CBNoOfActiveLoans);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore, newMember.CBScore);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark, newMember.CBRemark);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, newMember.EnquiryDate);
+//            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, newMember.LastLoanStatus);
             long lTemp1 = 0;
             String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(newMember.MemberID) + "'";
             lTemp1 = db.update(ufinDbContract.PunarbhetSchedule.TABLE_NAME, values1, whereClause, null);
@@ -28220,8 +27732,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 //        }
 //        return Status;
 //    }
-
-//old
     public boolean GetCBStatus(String strServerIP) {
         HttpURLConnection urlConnection = null;
         boolean Status = false;
@@ -28321,13 +27831,13 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                                                 SQLiteDatabase db = mDbHelper.getWritableDatabase();
                                                 try {
                                                     ContentValues values = new ContentValues();
-                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, iCBCheck);
-                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance, iTotalLoanBalance);
-                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans, iActiveLoans);
-                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore, iCBScore);
-                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark, strCBRemark);
-                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, strEnquiryDate);
-                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, strLastLoanStatus);
+                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, iCBCheck);
+//                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBTotalLoanBalance, iTotalLoanBalance);
+//                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBNoOfActiveLoans, iActiveLoans);
+//                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBScore, iCBScore);
+//                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CBRemark, strCBRemark);
+//                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, strEnquiryDate);
+//                                                    values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, strLastLoanStatus);
                                                     String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(lMemberID) + "'";
                                                     lTemp1 = db.update(ufinDbContract.PunarbhetSchedule.TABLE_NAME, values, whereClause, null);
                                                     if (lTemp1 > 0) {
@@ -28384,72 +27894,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         }
         return Status;
     }
-
-    //RK 9/10/26
-    /*
-//1
-    public String getCBTextViewKey(long memberID, long orgID) {
-        return memberID + "_" + orgID;
-    }*/
-
-   /* //2
-    public void checkCBStatusAndSaveDetails(long memberID, long lsoID, long orgID) {
-        new Thread(() -> {
-            long responseMemberID = CheckCBStatus(
-                    strServerIP1,
-                    memberID,
-                    lsoID,
-                    orgID
-            );
-
-            String workingServer = strServerIP1;
-
-            // Step 2: If first server fails, try second server
-            if (responseMemberID != memberID) {
-                responseMemberID = CheckCBStatus(
-                        strServerIP2,
-                        memberID,
-                        lsoID,
-                        orgID
-                );
-
-                workingServer = strServerIP2;
-            }
-
-            // Step 3: Stop if MemberID does not match
-            if (responseMemberID != memberID) {
-                runOnUiThread(() ->
-                        Toast.makeText(
-                                MainActivity.this,
-                                "CB Check failed",
-                                Toast.LENGTH_LONG
-                        ).show()
-                );
-                return;
-            }
-
-            // Step 4: Fetch CB details and save them to SQLite
-            boolean detailsSaved = GetCBStatusAuto(workingServer, memberID, orgID );
-
-            System.out.println("MemberID: " + memberID);
-            System.out.println("OrgID: " + orgID);
-            System.out.println("Working Server: " + workingServer);
-            System.out.println("Details Saved: " + detailsSaved);
-
-            runOnUiThread(() -> {
-
-                if (detailsSaved) {
-                    String cbStatus = getCBStatusFromDatabase(memberID, orgID);
-                    updateCreditCheckTextView(memberID, orgID, cbStatus);
-                    Toast.makeText(MainActivity.this, "CB Check successful", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(MainActivity.this, "CB details could not be saved", Toast.LENGTH_LONG).show();
-                }
-            });
-
-        }).start();
-    }*/
-
+    //bmp 18-Mar-26
     public void checkCBStatusAndSaveDetails(long memberID, long lsoID, long orgID, CBCheckCallback callback) {
 
         new Thread(() -> {
@@ -28493,8 +27938,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
         }).start();
     }
-
-    //3
     public long CheckCBStatus( String strServerIP, long memberID, long lsoID, long orgID) {
         HttpURLConnection connection = null;
         try {
@@ -28556,9 +27999,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
         return -1;
     }
-
-    //RK
-//4
     public boolean GetCBStatusAuto(String strServerIP, long memberID, long orgID) {
 
         HttpURLConnection connection = null;
@@ -28810,8 +28250,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             }
         }
     }
-
-    //5
     private void putCBNullableDouble(
             ContentValues values,
             String columnName,
@@ -28824,9 +28262,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             values.put(columnName, tableRow.optDouble(jsonKey));
         }
     }
-
-
-    //6
     public String getCBStatusFromDatabase(long memberID, long orgID) {
 
         String status = null;
@@ -28858,69 +28293,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         }
         return status;
     }
-/*
-//7
-    private void updateCreditCheckTextView(long memberID, long orgID, String cbStatus) {
-
-        String key = getCBTextViewKey(memberID, orgID);
-        long lsoId = selectedLSOID;   //
-        TextView tv = creditCheckTextViews.get(key);
-
-        if (tv == null) {
-            Log.w("CB_STATUS", "TextView not found for member: " + memberID);
-            return;
-        }
-        if (cbStatus == null || cbStatus.trim().isEmpty()) {
-            return;
-        }
-        String status = cbStatus.trim();
-        tv.setOnClickListener(null);
-        if ("Reject".equalsIgnoreCase(status)) {
-            tv.setText("क्रेडिट चेक: अडचण ");
-            tv.setBackgroundColor(Color.RED);
-
-            tv.setOnClickListener(v -> {
-                String remark = getCBRemarkFromDatabase(memberID, orgID);
-                if (remark.isEmpty()) {Toast.makeText(MainActivity.this, "Remark not found", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                CBRejectQuestionsAnswerFragment fragment = CBRejectQuestionsAnswerFragment.newInstance(
-                                memberID,
-                                lsoId,
-                                orgID,
-                                remark
-                        );
-                Log.e("TAG", "updateCreditCheckTextView: "+ "memberID=" + memberID + ", lsoId=" + lsoId + ", orgID=" + orgID + ", remark=" + remark);
-                getSupportFragmentManager()
-                        .beginTransaction()
-                        .replace(R.id.fragment_container, fragment)
-                        .addToBackStack(null)
-                        .commit();
-            });
-
-        } else if ("OK".equalsIgnoreCase(status) || "Accept".equalsIgnoreCase(status)) {
-            tv.setText("क्रेडिट चेक: ओके");
-            tv.setBackgroundColor(Color.GREEN);
-
-        } else {
-            tv.setText("क्रेडिट चेक: " + status);
-            tv.setBackgroundColor(Color.argb(255, 255, 191, 0));
-        }
-        tv.invalidate();
-    }*/
-
-    /*
-//8
-    public void registerCreditCheckTextView(
-            long memberID,
-            long orgID,
-            TextView textView) {
-
-        creditCheckTextViews.put(getCBTextViewKey(memberID, orgID), textView
-        );
-    }*/
-    //9
-
     public boolean isCBDataAvailable(long memberID, long orgID) {
 
         boolean isAvailable = false;
@@ -28954,280 +28326,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         }
         return isAvailable;
     }
-/*
-//10
-    public void SavedCBStatus(long memberID, long orgID) {
 
-       */
-/* new Thread(() -> {
-            String cbStatus = getCBStatusFromDatabase(memberID, orgID);
-
-            runOnUiThread(() ->
-                    updateCreditCheckTextView(memberID, orgID, cbStatus)
-            );
-        }).start();*//*
-
-
-        String cbStatus = getCBStatusFromDatabase(memberID, orgID);
-
-        updateCreditCheckTextView(memberID, orgID, cbStatus);
-    }
-*/
-
-   /* //11
-    //reject 29-10-26
-    private String getCBRemarkFromDatabase(long memberID, long orgID) {
-
-        String remark = "";
-
-        ufinDbHelper helper = new ufinDbHelper(this);
-
-        try (SQLiteDatabase db = helper.getReadableDatabase();
-             Cursor cursor = db.query(
-                     ufinDbContract.MemberCBStatusAuto.TABLE_NAME,
-                     new String[]{
-                             ufinDbContract.MemberCBStatusAuto.COLUMN_Remark
-                     },
-                     ufinDbContract.MemberCBStatusAuto.COLUMN_MemberID + " = ? AND "
-                             + ufinDbContract.MemberCBStatusAuto.COLUMN_Org_ID + " = ?",
-                     new String[]{
-                             String.valueOf(memberID),
-                             String.valueOf(orgID)
-                     },
-                     null,
-                     null,
-                     null
-             )) {
-
-            if (cursor.moveToFirst()) {
-                remark = cursor.getString(0);
-
-                if (remark == null) {
-                    remark = "";
-                }
-            }
-
-        } catch (Exception e) {
-            Log.e("CB_REMARK", "Remark read failed", e);
-        } finally {
-            helper.close();
-        }
-
-        return remark;
-    }*/
-
-
-    public String GetCBRejectQuestions(
-            String strServerIP,
-            int rejectReasonID,
-            long lsoID,
-            long orgID
-    ) {
-
-        HttpURLConnection urlConnection = null;
-        String strResponse = "";
-        String strAPI;
-
-        try {
-
-            System.out.println("GetCBRejectQuestions");
-
-//            strAPI = "/api/TabData/GetCBRejectQuestions";
-
-            String strUrl = "http://" + strServerIP + ":" + strServerPort + URL_GetCBRejectQue
-                    + "?RejectReasonID=" + rejectReasonID
-                    + "&LSO_ID=" + lsoID
-                    + "&Org_ID=" + orgID;
-
-            System.out.println("GetCBRejectQuestions URL: " + strUrl);
-
-            URL url = new URL(strUrl);
-
-            Calendar cal = Calendar.getInstance();
-            long msecQueryTime = cal.getTimeInMillis();
-
-            urlConnection = (HttpURLConnection) url.openConnection();
-
-            urlConnection.setReadTimeout(msecHttpURLConnectionTimeout);
-            urlConnection.setConnectTimeout(msecHttpURLConnectionTimeout);
-            urlConnection.setRequestMethod("GET");
-
-            urlConnection.setUseCaches(false);
-            urlConnection.setDoInput(true);
-
-            urlConnection.connect();
-
-            int responseCode = urlConnection.getResponseCode();
-
-            System.out.println("GetCBRejectQuestions HTTP Code: " + responseCode);
-
-            InputStream inputStream;
-
-            if (responseCode == HttpURLConnection.HTTP_OK) {
-
-                inputStream = new BufferedInputStream(
-                        urlConnection.getInputStream()
-                );
-
-            } else {
-                System.out.println("GetCBRejectQuestions HTTP Error: " + urlConnection.getResponseMessage());
-
-                inputStream = urlConnection.getErrorStream();
-
-                if (inputStream == null) {
-                    return null;
-                }
-            }
-
-            StringBuilder response = new StringBuilder();
-
-            BufferedReader br = new BufferedReader(
-                    new InputStreamReader(inputStream, StandardCharsets.UTF_8)
-            );
-
-            String strOutput;
-
-            while ((strOutput = br.readLine()) != null) {
-
-                response.append(strOutput);
-            }
-
-            br.close();
-
-            cal = Calendar.getInstance();
-
-            long msecDownloadTime = cal.getTimeInMillis() - msecQueryTime;
-
-            strResponse = response.toString().trim();
-
-            System.out.println("GetCBRejectQuestions Response: " + strResponse);
-            System.out.println("GetCBRejectQuestions Response Time: " + msecDownloadTime + " ms");
-
-            if (responseCode == HttpURLConnection.HTTP_OK) {
-                return strResponse;
-
-            } else {
-                return null;
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-
-        } finally {
-
-            if (urlConnection != null) {
-                urlConnection.disconnect();
-            }
-        }
-
-        return null;
-    }
-
-    //answer
-    public String InsertCBRejectAnswers(String strServerIP, int rejectReasonID,
-                                        String rejectAnswerDate, String answer1,
-                                        String answer2, String answer3, String answer4,
-                                        String answer5, long lsoID, long orgID, long memberID) {
-
-        HttpURLConnection urlConnection = null;
-        String strResponse = "";
-
-        try {
-            String strUrl = "http://" + strServerIP + ":" + strServerPort + URL_InsertCBRejectAnswers
-                    + "?RejectReasonID=" + rejectReasonID
-                    + "&RejectAnswerDate=" + URLEncoder.encode(rejectAnswerDate, "UTF-8")
-                    + "&Answer1=" + URLEncoder.encode(answer1, "UTF-8")
-                    + "&Answer2=" + URLEncoder.encode(answer2, "UTF-8")
-                    + "&Answer3=" + URLEncoder.encode(answer3, "UTF-8")
-                    + "&Answer4=" + URLEncoder.encode(answer4, "UTF-8")
-                    + "&Answer5=" + URLEncoder.encode(answer5, "UTF-8")
-                    + "&LSO_ID=" + lsoID
-                    + "&Org_ID=" + orgID
-                    + "&MemberID=" + memberID;
-
-            System.out.println("InsertCBRejectAnswers URL: " + strUrl);
-
-            URL url = new URL(strUrl);
-
-            Calendar cal = Calendar.getInstance();
-            long msecQueryTime = cal.getTimeInMillis();
-
-            urlConnection = (HttpURLConnection) url.openConnection();
-
-            urlConnection.setReadTimeout(msecHttpURLConnectionTimeout);
-            urlConnection.setConnectTimeout(msecHttpURLConnectionTimeout);
-            urlConnection.setRequestMethod("POST");
-
-            urlConnection.setUseCaches(false);
-            urlConnection.setDoInput(true);
-            urlConnection.setDoOutput(true);
-
-            urlConnection.connect();
-
-            int responseCode = urlConnection.getResponseCode();
-
-            System.out.println("InsertCBRejectAnswers HTTP Code: " + responseCode);
-
-            InputStream inputStream;
-
-            if (responseCode == HttpURLConnection.HTTP_OK) {
-
-                inputStream = new BufferedInputStream(
-                        urlConnection.getInputStream()
-                );
-
-            } else {
-
-                System.out.println("InsertCBRejectAnswers HTTP Error: "
-                        + urlConnection.getResponseMessage());
-
-                inputStream = urlConnection.getErrorStream();
-
-                if (inputStream == null) {
-                    return null;
-                }
-            }
-
-            StringBuilder response = new StringBuilder();
-
-            BufferedReader br = new BufferedReader(
-                    new InputStreamReader(inputStream, StandardCharsets.UTF_8)
-            );
-
-            String strOutput;
-
-            while ((strOutput = br.readLine()) != null) {
-                response.append(strOutput);
-            }
-
-            br.close();
-
-            cal = Calendar.getInstance();
-
-//            long msecDownloadTime = cal.getTimeInMillis() - msecQueryTime;
-
-            strResponse = response.toString().trim();
-
-            System.out.println("InsertCBRejectAnswers Response: " + strResponse);
-//            System.out.println("InsertCBRejectAnswers Download Time: " + msecDownloadTime);
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-
-        } finally {
-
-            if (urlConnection != null) {
-                urlConnection.disconnect();
-            }
-        }
-
-        return strResponse;
-    }
-
-    //RK.....
-
-    //bmp 18-Mar-26
     public boolean GetCSVFile(String strServerIP) {
         HttpURLConnection urlConnection = null;
         boolean Status = false;
@@ -29859,8 +28958,8 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                         strToday = sdf.format(date1);// all done
 
                         ContentValues values1 = new ContentValues();
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, strResultValue);
-                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, strToday);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_LastLoanStatus, strResultValue);
+//                        values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_EnquiryDate, strToday);
                         try {
                             long lTemp1 = 0;
                             String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(lPrimaryKeyID) + "'";
@@ -30131,9 +29230,6 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
             }
             SQLite_getMemberFamilyDetails(Member.get(0).MemberID);
             SQLite_getFamilyImpactInfo(MemberFamilyDetails.MemberFamilyDetailsID);
-            Log.d("FIMP", "tax=" + FamilyImpactInfo.PropertyTax + " light=" + FamilyImpactInfo.LightBill
-                    + " udhari=" + FamilyImpactInfo.UdhariExpense + " mfdId=" + MemberFamilyDetails.MemberFamilyDetailsID);   // <-- ithe
-            SQLite_getMemberImpactAnswer(MemberFamilyDetails.MemberFamilyDetailsID);
             SQLite_getMemberImpactAnswer(MemberFamilyDetails.MemberFamilyDetailsID);
             boolean boolDone = false;
             for(int j=0; j<MemberImpactAnswer.size(); j++) {
@@ -35201,7 +34297,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         SQLiteDatabase db2 = mDbHelper.getWritableDatabase();
 //bmp 21-Apr-26
         ContentValues values = new ContentValues();
-        values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, -1);
+        values.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, -1);
         String whereClause = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(lMemberID) + "'";
         long lTemp1 = db2.update(ufinDbContract.PunarbhetSchedule.TABLE_NAME, values, whereClause, null);
         if (lTemp1 > 0) {
@@ -36003,8 +35099,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     FamilyFragment tab1 = new FamilyFragment();
                     return tab1;
                 case PIF_FRAGMENT_SEQUENCE_NUMBER_INCOME:
-                    //  IncomeFragment tab2 = new IncomeFragment();
-                    FamilyIncomeFragment tab2 = new FamilyIncomeFragment();
+                    IncomeFragment tab2 = new IncomeFragment();
                     return tab2;
 //bmp 18-May-24
 //                case PIF_FRAGMENT_SEQUENCE_NUMBER_EXPENSES:
@@ -36032,8 +35127,7 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
                     OtherLoansFragment tab3 = new OtherLoansFragment();
                     return tab3;
                 case PIF_FRAGMENT_SEQUENCE_NUMBER_EXPENSES:
-                    //  ExpenseFragment tab4 = new ExpenseFragment();
-                    FamilyExpenseFragment tab4 = new FamilyExpenseFragment();
+                    ExpenseFragment tab4 = new ExpenseFragment();
                     return tab4;
                 case PIF_FRAGMENT_SEQUENCE_NUMBER_LOAN:
                     LoanFragment tab5 = new LoanFragment();

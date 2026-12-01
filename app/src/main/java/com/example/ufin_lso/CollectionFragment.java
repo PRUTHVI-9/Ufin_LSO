@@ -15,7 +15,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.pdf.PdfDocument;
-import android.os.AsyncTask;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
@@ -64,6 +63,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -107,9 +108,9 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
     public static final int ufin_COLLECTION_DIALOG_STATE_PRECLOSURE_REJECT_REASON      = 23;
     public static final int ufin_COLLECTION_DIALOG_STATE_PENDING_REQUEST_WAIT          = 24;
     public static final int ufin_COLLECTION_DIALOG_STATE_PENDING_REQUEST_RESENT        = 25;
-//bmp 21-Jul-26
+    //bmp 21-Jul-26
     public static final int ufin_COLLECTION_DIALOG_STATE_CONFIRM_RESET_RECOVERY_MODE   = 26;
-//bmp 21-Jul-26
+    //bmp 21-Jul-26
 //bmp 20-Aug-26
     public static final int ufin_COLLECTION_DIALOG_STATE_CONFIRM_PRINT_BUTTON          = 27;
 //bmp 20-Aug-26
@@ -120,10 +121,10 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             "Request Resent, Please Check after sometime.";
     public static final String MSG_ufin_COLLECTION_INVALID_RECOVERY_MODE_SET =
             "Invalid Recovery Mode Set.";
-//bmp 21-Jul-26
+    //bmp 21-Jul-26
     public static final String MSG_ufin_COLLECTION_CONFIRM_RESET_RECOVERY_MODE =
             "Press OK to Reset Recovery Mode or Cancel to Continue.";
-//bmp 21-Jul-26
+    //bmp 21-Jul-26
     public static final String MSG_ufin_COLLECTION_SUMMARY_GENERATED =
             "Collection Summary Generated.";
     public static final String MSG_ufin_WAITING_FOR_PACKET_UPLOAD =
@@ -171,12 +172,12 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             "Press OK to Resume Printing";
     public static final String MSG_ufin_COLLECTION_COMPLETED_PRINTING =
             "Completed Printing";
-//bmp 20-Aug-26
+    //bmp 20-Aug-26
     public static final String MSG_ufin_COLLECTION_CONFIRM_PRINT_BUTTON =
 //bmp 31-Aug-26
 //        "Press OK to Continue Print.\nPress Cancel to Abort.";
-        "To Print: Check Printer is Connected,\nthen Press OK to Continue Print.\nPress Cancel to Abort.";
-//bmp 31-Aug-26
+            "To Print: Check Printer is Connected,\nthen Press OK to Continue Print.\nPress Cancel to Abort.";
+    //bmp 31-Aug-26
 //bmp 20-Aug-26
     public static final String MSG_ufin_COLLECTION_INCORRECT_NEXT_SCHEDULE =
             "Enter correct Date and Time for Next Collection Schedule";
@@ -234,7 +235,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
     int iCollectionTarget6, iCollectionTarget7;//, iCollectionTarget8, iCollectionTarget9, iCollectionTarget10;
     int /*iCollectionTarget11, iCollectionTarget12, iCollectionTarget13, iCollectionTarget14,*/ iCollectionTarget15;
     int iCollectionTarget16, iCollectionTarget17, iCollectionTarget18, iCollectionTarget19, iCollectionTarget20;
-//    int iCollectionTarget21, iCollectionTarget22, iCollectionTarget23, iCollectionTarget24, iCollectionTarget25;
+    //    int iCollectionTarget21, iCollectionTarget22, iCollectionTarget23, iCollectionTarget24, iCollectionTarget25;
     int /*iCollectionTarget26, iCollectionTarget27,*/ iCollectionTarget28, iCollectionTarget29, iCollectionTarget30;
 
     int iTotalEMIReceiptsCount, iTotalEMIReceiptsValue;
@@ -304,7 +305,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
     int iRDReceiptPendingUpload;
     int iCollectionSMSPendingUpload;
     int iNarrationPendingUpload;
-	long LastTimeInMillis;
+    long LastTimeInMillis;
     private ArrayList<Long> OnlinePaymentAppsIDMaster = new ArrayList<Long>();
     private ArrayList<String> OnlinePaymentAppsMaster = new ArrayList<String>();
 
@@ -1728,9 +1729,9 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                             - selectedCollectionMember.collectionMember.PrePaymentPrincipalCollected;
                     if (    flagMDWithinLimit ||
                             ((selectedCollectionMember.collectionMember.PrePaymentReqAmount > 0) &&
-                             (selectedCollectionMember.collectionMember.PrePaymentReqAmount <= iAutoApprovalLimit)) ||
+                                    (selectedCollectionMember.collectionMember.PrePaymentReqAmount <= iAutoApprovalLimit)) ||
                             ((selectedCollectionMember.collectionMember.PrePaymentReqMonths > 0) &&
-                             (selectedCollectionMember.collectionMember.PrePaymentReqMonths <= 2))) {
+                                    (selectedCollectionMember.collectionMember.PrePaymentReqMonths <= 2))) {
                         strPrePaymentCollect = getResources().getStringArray(R.array.PrePaymentCollect_Within3Months_array);
                         strPreClosureCollect = getResources().getStringArray(R.array.PreClosureCollect_Within3Months_array);
                         if(strSelectedPaymentOption.equalsIgnoreCase("PrePayment"))
@@ -1825,7 +1826,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                         //PreClosure part payment -> already collected PreClosureADHP as ExtraADHPCollectionAmount
                         selectedCollectionMember.collectionMember.PreClosureADHP =
                                 selectedCollectionMember.collectionMember.PreClosureADHP
-                              - selectedCollectionMember.collectionMember.ExtraADHPAmountCollected;
+                                        - selectedCollectionMember.collectionMember.ExtraADHPAmountCollected;
                         if(selectedCollectionMember.collectionMember.PreClosureADHP < 0) {
                             selectedCollectionMember.collectionMember.PreClosureADHP = 0;
                         }
@@ -4636,14 +4637,14 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 ddMMMReferencedate = selectedCollectionMember.collectionMember.ReferenceRecoveryDate.substring(0, 6);
                 int iInterestDelta = InterestDeltaTodate(selectedCollectionMember.indexCollectionMemberList);
                 int iTemp = selectedCollectionMember.collectionMember.LoanPastDuePlusCurrentDueAmtRefday -
-                            selectedCollectionMember.collectionMember.Expected_SD -
-                            selectedCollectionMember.collectionMember.Expected_PolicyRenewalAmt -
-                            selectedCollectionMember.collectionMember.Expected_LatePaymentCharges -
-                            selectedCollectionMember.collectionMember.Expected_Penalty -
-                            selectedCollectionMember.collectionMember.PastDue_SD -
-                            selectedCollectionMember.collectionMember.PastDue_PolicyRenewalAmt -
-                            selectedCollectionMember.collectionMember.PastDue_LatePaymentCharges -
-                            selectedCollectionMember.collectionMember.PastDue_Penalty;
+                        selectedCollectionMember.collectionMember.Expected_SD -
+                        selectedCollectionMember.collectionMember.Expected_PolicyRenewalAmt -
+                        selectedCollectionMember.collectionMember.Expected_LatePaymentCharges -
+                        selectedCollectionMember.collectionMember.Expected_Penalty -
+                        selectedCollectionMember.collectionMember.PastDue_SD -
+                        selectedCollectionMember.collectionMember.PastDue_PolicyRenewalAmt -
+                        selectedCollectionMember.collectionMember.PastDue_LatePaymentCharges -
+                        selectedCollectionMember.collectionMember.PastDue_Penalty;
                 if(iTemp <= 0) {
                     iInterestDelta = 0;
                 }
@@ -4902,9 +4903,9 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 selectedCollectionMember.collectionMember.TotalADHPCollectionAmount = 0;
             }
             int iTemp = selectedCollectionMember.collectionMember.TotalCollectionAmount
-                        - selectedCollectionMember.collectionMember.JLGCollectionAmount
-                        - selectedCollectionMember.collectionMember.NidhiCollectionAmount
-                        - selectedCollectionMember.collectionMember.TotalADHPCollectionAmount;
+                    - selectedCollectionMember.collectionMember.JLGCollectionAmount
+                    - selectedCollectionMember.collectionMember.NidhiCollectionAmount
+                    - selectedCollectionMember.collectionMember.TotalADHPCollectionAmount;
             if(selectedCollectionMember.collectionMember.RD1Select && (iTemp == selectedCollectionMember.collectionMember.RD1CurrentInstallmentAmount) ) {
                 selectedCollectionMember.collectionMember.RD1CollectionAmount
                         = selectedCollectionMember.collectionMember.RD1CurrentInstallmentAmount;
@@ -5990,8 +5991,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             selectedCollectionMember.collectionMember.TotalADHPCollectionAmount
                     = selectedCollectionMember.collectionMember.ADHPContributionAmount;
             int iTemp = selectedCollectionMember.collectionMember.TotalCollectionAmount
-                        - selectedCollectionMember.collectionMember.TotalEMICollectionAmount
-                        - selectedCollectionMember.collectionMember.TotalADHPCollectionAmount;
+                    - selectedCollectionMember.collectionMember.TotalEMICollectionAmount
+                    - selectedCollectionMember.collectionMember.TotalADHPCollectionAmount;
             if(selectedCollectionMember.collectionMember.RD1Select && (iTemp == selectedCollectionMember.collectionMember.RD1CurrentInstallmentAmount) ) {
                 selectedCollectionMember.collectionMember.RD1CollectionAmount
                         = selectedCollectionMember.collectionMember.RD1CurrentInstallmentAmount;
@@ -6244,7 +6245,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             } else {
                 selectedCollectionMember.collectionMember.TotalADHPCollectionAmount
                         = selectedCollectionMember.collectionMember.TotalADHPCollectionAmount
-                            + selectedCollectionMember.collectionMember.ADHPPastDueAmountTillToday;
+                        + selectedCollectionMember.collectionMember.ADHPPastDueAmountTillToday;
                 selectedCollectionMember.collectionMember.ExtraCollectionAmount
                         = iTemp - selectedCollectionMember.collectionMember.ADHPPastDueAmountTillToday;
             }
@@ -6950,7 +6951,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             tv.setText(String.valueOf(selectedCollectionMember.collectionMember.NidhiCollectionAmount));
         } else {
             TextView tv = (TextView) rootView.findViewById(R.id.editTextLoanEMICollection);
-    //bmp 26-Jun-26
+            //bmp 26-Jun-26
             tv.setText(String.valueOf(selectedCollectionMember.collectionMember.TotalEMICollectionAmount));
             int iPplusIPast = selectedCollectionMember.collectionMember.LoanPastDueAmountTillToday
                     - selectedCollectionMember.collectionMember.PastDue_SD
@@ -6984,7 +6985,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     tv.setText(String.valueOf(iTotalNidhiCollectionAmount));
                 }
             }
-    //bmp 26-Jun-26
+            //bmp 26-Jun-26
         }
 //bmp 06-Aug-26
 
@@ -7682,8 +7683,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 //                        bt.setEnabled(true);
 //                        mainActivity.InitDesktop();
 //                    }
-                    AsyncCallWS_PrintPDF1 taskPrintPDF = new AsyncCallWS_PrintPDF1();
-                    taskPrintPDF.execute();
+
+                    taskPrintPDF1();
 //bmp 17-Sep-26
                 } else {
                     if(selectedCollectionMember != null) {
@@ -7712,8 +7713,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 //                                }
 //                                Button bt = rootView.findViewById(R.id.buttonPrintCollection);
 //                                bt.setEnabled(true);
-                                AsyncCallWS_PrintPDF2 taskPrintPDF = new AsyncCallWS_PrintPDF2();
-                                taskPrintPDF.execute();
+
+                                taskPrintPDF2();
 //bmp 17-Sep-26
                             }
                         }
@@ -8299,8 +8300,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     if (selectedCollectionCenter != null) {
                         SQLite_updateCenterCollection();
                         String strDetails = ("C-" + String.valueOf(selectedCollectionCenter.CenterID)) + ":" +
-                                            selectedCollectionCenter.ClusterName + ":" +
-                                            selectedCollectionCenter.CommunityName;
+                                selectedCollectionCenter.ClusterName + ":" +
+                                selectedCollectionCenter.CommunityName;
                         EditText et = (EditText) rootView.findViewById(R.id.editTextNextRecoveryDate);
                         if(     et.isEnabled() &&
                                 (selectedCollectionCenter.lNextRecoveryStartTime != 0) &&
@@ -8468,46 +8469,50 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 break;
         }
     }
-//bmp 17-Sep-26
-    private class AsyncCallWS_PrintPDF1 extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarCollection);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.VISIBLE);
-            }
-            Button bt = rootView.findViewById(R.id.buttonPrintCollection);
-            bt.setEnabled(false);
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-            long receiptMemberID = memberReceipt.get(memberReceiptIndex).MembeID;
-            for(int i=memberReceiptIndex; i<memberReceipt.size(); i++) {
-                if(memberReceipt.get(i).MembeID != receiptMemberID)
-                    break;
-                mainActivity.printPDF(memberReceipt.get(i).pdfReceipt);
-                memberReceiptIndex = memberReceiptIndex + 1;
-            }
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-            ProgressBar pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarCollection);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.INVISIBLE);
-            }
-            if(memberReceiptIndex < memberReceipt.size()) {
-                CreateAlertDialog(true, false);
-                dlgState = ufin_COLLECTION_DIALOG_STATE_RESUME_PRINTING;
-                dlgAlert.setMessage(MSG_ufin_COLLECTION_RESUME_PRINTING);
-                AlertDialog dialog = dlgAlert.create();
-                dialog.show();
-                TextView textView = (TextView) dialog.findViewById(android.R.id.message);
-                textView.setTextSize(30);
-                textView.setTextColor(Color.RED);
+    void taskPrintPDF1() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                mainActivity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarCollection);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.VISIBLE);
+                        }
+                        Button bt = rootView.findViewById(R.id.buttonPrintCollection);
+                        bt.setEnabled(false);
+                    }
+                });
+
+                //doInBackground
+                long receiptMemberID = memberReceipt.get(memberReceiptIndex).MembeID;
+                for(int i=memberReceiptIndex; i<memberReceipt.size(); i++) {
+                    if(memberReceipt.get(i).MembeID != receiptMemberID)
+                        break;
+                    mainActivity.printPDF(memberReceipt.get(i).pdfReceipt);
+                    memberReceiptIndex = memberReceiptIndex + 1;
+                }
+
+                //onPostExecute
+                mainActivity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarCollection);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.INVISIBLE);
+                        }
+                        if(memberReceiptIndex < memberReceipt.size()) {
+                            CreateAlertDialog(true, false);
+                            dlgState = ufin_COLLECTION_DIALOG_STATE_RESUME_PRINTING;
+                            dlgAlert.setMessage(MSG_ufin_COLLECTION_RESUME_PRINTING);
+                            AlertDialog dialog = dlgAlert.create();
+                            dialog.show();
+                            TextView textView = (TextView) dialog.findViewById(android.R.id.message);
+                            textView.setTextSize(30);
+                            textView.setTextColor(Color.RED);
 //                        textView.setPadding(0,500,0,0);
 //                        textView.setGravity(Gravity.CENTER);
 //                        textView.setLayoutParams(new LinearLayout.LayoutParams(
@@ -8519,54 +8524,67 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 //                        lp2.height = WindowManager.LayoutParams.MATCH_PARENT;
 //                        lp2.gravity = Gravity.CENTER_VERTICAL;
 //                        dialog.getWindow().setAttributes(lp2);
-            } else {
-                if(selectedCollectionCenter != null) {
-                    mainActivity.selectedCollectionCenterID = selectedCollectionCenter.CenterID;
-                } else {
-                    mainActivity.selectedCollectionCenterID = 0L;
-                }
-                Button bt = rootView.findViewById(R.id.buttonPrintCollection);
-                bt.setEnabled(true);
-                mainActivity.InitDesktop();
+                        } else {
+                            if(selectedCollectionCenter != null) {
+                                mainActivity.selectedCollectionCenterID = selectedCollectionCenter.CenterID;
+                            } else {
+                                mainActivity.selectedCollectionCenterID = 0L;
+                            }
+                            Button bt = rootView.findViewById(R.id.buttonPrintCollection);
+                            bt.setEnabled(true);
+                            mainActivity.InitDesktop();
+                        }
+                    }
+                });
             }
-        }
+        });
     }
-    private class AsyncCallWS_PrintPDF2 extends AsyncTask<String, Void, Void> {
-        @Override
-        protected void onPreExecute() {
-            ProgressBar pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarCollection);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.VISIBLE);
-            }
-        }
-        @Override
-        protected void onProgressUpdate(Void... values) {
-        }
-        @Override
-        protected Void doInBackground(String... strings) {
-            String strMemberFolderpath = mainActivity.baseDir + "/data/receipt/" + String.valueOf(selectedCollectionMember.collectionMember.MemberID);
-            File memberFolder = new File(strMemberFolderpath);
-            if(memberFolder.exists()) {
-                File[] memberFiles = memberFolder.listFiles();
-                for (int i = 0; i < memberFiles.length; i++) {
-                    mainActivity.printPDF(strMemberFolderpath + "/" + memberFiles[i].getName());
+
+    void taskPrintPDF2() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                //onPreExecute
+                mainActivity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarCollection);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.VISIBLE);
+                        }
+                    }
+                });
+
+                //doInBackground
+                String strMemberFolderpath = mainActivity.baseDir + "/data/receipt/" + String.valueOf(selectedCollectionMember.collectionMember.MemberID);
+                File memberFolder = new File(strMemberFolderpath);
+                if(memberFolder.exists()) {
+                    File[] memberFiles = memberFolder.listFiles();
+                    for (int i = 0; i < memberFiles.length; i++) {
+                        mainActivity.printPDF(strMemberFolderpath + "/" + memberFiles[i].getName());
+                    }
                 }
+
+                //onPostExecute
+                mainActivity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ProgressBar pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarCollection);
+                        if (pbSync != null) {
+                            pbSync.setVisibility(View.INVISIBLE);
+                        }
+                        Button bt = rootView.findViewById(R.id.buttonPrintCollection);
+                        bt.setEnabled(true);
+                    }
+                });
             }
-            return null;
-        }
-        @Override
-        protected void onPostExecute(Void result) {
-            ProgressBar pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarCollection);
-            if (pbSync != null) {
-                pbSync.setVisibility(View.INVISIBLE);
-            }
-            Button bt = rootView.findViewById(R.id.buttonPrintCollection);
-            bt.setEnabled(true);
-        }
+        });
     }
+
 //bmp 17-Sep-26
 
-//bmp 12-May-26
+    //bmp 12-May-26
     public void SQLite_saveOnlineTransactionDoc(int iIndex) {
 //bmp 30-Sep-26
 //        clsMemberDocRcvd newDocRcvd = new clsMemberDocRcvd();
@@ -8673,7 +8691,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             db.close();
         }
     }
-//bmp 12-May-26
+    //bmp 12-May-26
     public void AllowMemberCollectionSelection(boolean flag) {
         CheckBox cb = (CheckBox) rootView.findViewById(R.id.checkBoxSelectRD1);
         cb.setEnabled(flag);
@@ -9162,33 +9180,33 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
         if(strModule.equalsIgnoreCase("Loan")) {
             drawPageEMIReceipt(page, memberIndex);
             StrPDFReceiptFileName = strReceiptPath +
-                                    String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).MemberID) +
-                                    "_" + mainActivity.CollectionMemberList.get(memberIndex).LastEMIReceiptNumber +
-                                    "_" + strModule + ".pdf";
+                    String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).MemberID) +
+                    "_" + mainActivity.CollectionMemberList.get(memberIndex).LastEMIReceiptNumber +
+                    "_" + strModule + ".pdf";
         } else if(strModule.equalsIgnoreCase("AdditionalRepay")) {
             drawPageAdditionalEMIReceipt(page, memberIndex);
             StrPDFReceiptFileName = strReceiptPath +
-                                    String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).MemberID) +
-                                    "_" + mainActivity.CollectionMemberList.get(memberIndex).LastEMIReceiptNumber +
-                                    "_" + strModule + ".pdf";
+                    String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).MemberID) +
+                    "_" + mainActivity.CollectionMemberList.get(memberIndex).LastEMIReceiptNumber +
+                    "_" + strModule + ".pdf";
         } else if(strModule.equalsIgnoreCase("ADHP")) {
             drawPageADHPReceipt(page, memberIndex);
             StrPDFReceiptFileName = strReceiptPath +
-                                    String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).ADHPDetailsID) +
-                                    "_" + mainActivity.CollectionMemberList.get(memberIndex).LastADHPReceiptNumber +
-                                    "_" + strModule + ".pdf";
+                    String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).ADHPDetailsID) +
+                    "_" + mainActivity.CollectionMemberList.get(memberIndex).LastADHPReceiptNumber +
+                    "_" + strModule + ".pdf";
         } else if(strModule.equalsIgnoreCase("RD")) {
             drawPageRDReceipt(page, memberIndex, rdIndex);
             StrPDFReceiptFileName = strReceiptPath +
-                                    String.valueOf(mainActivity.RDReceiptList.get(rdIndex).RDDetailsID) +
-                                    "_" + mainActivity.RDReceiptList.get(rdIndex).LastReceiptNumber +
-                                    "_" + strModule + ".pdf";
+                    String.valueOf(mainActivity.RDReceiptList.get(rdIndex).RDDetailsID) +
+                    "_" + mainActivity.RDReceiptList.get(rdIndex).LastReceiptNumber +
+                    "_" + strModule + ".pdf";
         } else if(strModule.equalsIgnoreCase("Extra")) {
             drawPageExtraReceipt(page, memberIndex);
             StrPDFReceiptFileName = strReceiptPath +
-                                    String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).MemberID) +
-                                    "_" + mainActivity.CollectionMemberList.get(memberIndex).LastExtraReceiptNumber +
-                                    "_" + strModule + ".pdf";
+                    String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).MemberID) +
+                    "_" + mainActivity.CollectionMemberList.get(memberIndex).LastExtraReceiptNumber +
+                    "_" + strModule + ".pdf";
         }
 
         // finish the page
@@ -9402,26 +9420,26 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
         canvas.drawText(String.format("%s", df.format(iTotalReprintChargesExtraReceiptsValue)), 570, 655, number_paint);
 
         int iTotalReceiptsCount = iTotalEMIReceiptsCount
-                                + iTotalADHPReceiptsCount
-                                + iTotalRDReceiptsCount
-                                + iTotalAdditionalEMIReceiptsCount
-                                + iTotalPreClosureAdditionalEMIReceiptsCount
-                                + iTotalADHPExtraReceiptsCount
-                                + iTotalNewRDExtraReceiptsCount
-                                + iTotalFDExtraReceiptsCount
-                                + iTotalJLGExtraReceiptsCount
-                                + iTotalReprintChargesExtraReceiptsCount;
+                + iTotalADHPReceiptsCount
+                + iTotalRDReceiptsCount
+                + iTotalAdditionalEMIReceiptsCount
+                + iTotalPreClosureAdditionalEMIReceiptsCount
+                + iTotalADHPExtraReceiptsCount
+                + iTotalNewRDExtraReceiptsCount
+                + iTotalFDExtraReceiptsCount
+                + iTotalJLGExtraReceiptsCount
+                + iTotalReprintChargesExtraReceiptsCount;
 
         int iTotalReceiptsValue = iTotalEMIReceiptsValue
-                                + iTotalADHPReceiptsValue
-                                + iTotalRDReceiptsValue
-                                + iTotalAdditionalEMIReceiptsValue
-                                + iTotalPreClosureAdditionalEMIReceiptsValue
-                                + iTotalADHPExtraReceiptsValue
-                                + iTotalNewRDExtraReceiptsValue
-                                + iTotalFDExtraReceiptsValue
-                                + iTotalJLGExtraReceiptsValue
-                                + iTotalReprintChargesExtraReceiptsValue;
+                + iTotalADHPReceiptsValue
+                + iTotalRDReceiptsValue
+                + iTotalAdditionalEMIReceiptsValue
+                + iTotalPreClosureAdditionalEMIReceiptsValue
+                + iTotalADHPExtraReceiptsValue
+                + iTotalNewRDExtraReceiptsValue
+                + iTotalFDExtraReceiptsValue
+                + iTotalJLGExtraReceiptsValue
+                + iTotalReprintChargesExtraReceiptsValue;
 
         int iTotalCashReceiptsCount = iTotalCashEMIReceiptsCount
                 + iTotalCashADHPReceiptsCount
@@ -9623,7 +9641,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                         * (selectedCollectionMember.collectionMember.StandardEMI);
                 if(selectedPreCollect.contains("ADHP")) {
                     iTemp = iTemp + (selectedCollectionMember.collectionMember.PrePaymentApprovedMonths
-                                    * selectedCollectionMember.collectionMember.Monthly_ADHP);
+                            * selectedCollectionMember.collectionMember.Monthly_ADHP);
                 }
                 if(iTemp <= iCalculatedInterest) {
                     iToBeCollectedInterest = iTemp;
@@ -9717,7 +9735,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 }
             } else {
                 int iTemp = selectedCollectionMember.collectionMember.PrePaymentApprovedAmount
-                            - selectedCollectionMember.collectionMember.TotalDueAmountsToPayToday;
+                        - selectedCollectionMember.collectionMember.TotalDueAmountsToPayToday;
                 while(iTemp > 0) {
                     if(iTemp <= iCalculatedInterest) {
                         iToBeCollectedInterest = iTemp;
@@ -10642,8 +10660,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 //                                =   mainActivity.CollectionMemberList.get(memberIndex).Expected_Principal - iTempPrincipal;
                         mainActivity.CollectionMemberList.get(memberIndex).Expected_Principal
                                 =   mainActivity.CollectionMemberList.get(memberIndex).Expected_Principal
-                                    - iTempPrincipal
-                                    - iInterestDelta;
+                                - iTempPrincipal
+                                - iInterestDelta;
 //bmp 10-Jul-26
                         mainActivity.CollectionMemberList.get(memberIndex).PastDue_Principal = 0;
                     }
@@ -10736,16 +10754,16 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
         } else if(DeltaDays == 0) { //On Scheduled date OR On Reference date
 //11-Jul-26
             int iDeltaEMI = mainActivity.CollectionMemberList.get(memberIndex).LoanPastDuePlusCurrentDueAmtToday
-                            - mainActivity.CollectionMemberList.get(memberIndex).PastDue_Principal
-                            - mainActivity.CollectionMemberList.get(memberIndex).Expected_Principal
-                            - mainActivity.CollectionMemberList.get(memberIndex).PastDue_Interest
-                            - mainActivity.CollectionMemberList.get(memberIndex).Expected_Interest
-                            - mainActivity.CollectionMemberList.get(memberIndex).PastDue_LatePaymentCharges
-                            - mainActivity.CollectionMemberList.get(memberIndex).Expected_LatePaymentCharges
-                            - mainActivity.CollectionMemberList.get(memberIndex).PastDue_SD
-                            - mainActivity.CollectionMemberList.get(memberIndex).Expected_SD
-                            - mainActivity.CollectionMemberList.get(memberIndex).PastDue_PolicyRenewalAmt
-                            - mainActivity.CollectionMemberList.get(memberIndex).Expected_PolicyRenewalAmt;
+                    - mainActivity.CollectionMemberList.get(memberIndex).PastDue_Principal
+                    - mainActivity.CollectionMemberList.get(memberIndex).Expected_Principal
+                    - mainActivity.CollectionMemberList.get(memberIndex).PastDue_Interest
+                    - mainActivity.CollectionMemberList.get(memberIndex).Expected_Interest
+                    - mainActivity.CollectionMemberList.get(memberIndex).PastDue_LatePaymentCharges
+                    - mainActivity.CollectionMemberList.get(memberIndex).Expected_LatePaymentCharges
+                    - mainActivity.CollectionMemberList.get(memberIndex).PastDue_SD
+                    - mainActivity.CollectionMemberList.get(memberIndex).Expected_SD
+                    - mainActivity.CollectionMemberList.get(memberIndex).PastDue_PolicyRenewalAmt
+                    - mainActivity.CollectionMemberList.get(memberIndex).Expected_PolicyRenewalAmt;
             if(iDeltaEMI > 0) {
                 iDuePrincipal = iDuePrincipal + iDeltaEMI;
             }
@@ -10874,6 +10892,10 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     int iTempInterest = iCollectedInterest - mainActivity.CollectionMemberList.get(memberIndex).PastDue_Interest;
                     mainActivity.CollectionMemberList.get(memberIndex).Expected_Interest
                             =   mainActivity.CollectionMemberList.get(memberIndex).Expected_Interest - iTempInterest;
+//bmp 15-Oct-26 ?????????????????????????????????????????????? To be Tested
+                    if(mainActivity.CollectionMemberList.get(memberIndex).Expected_Interest < 0)
+                        mainActivity.CollectionMemberList.get(memberIndex).Expected_Interest = 0;
+//bmp 15-Oct-26 ?????????????????????????????????????????????? To be Tested
                     mainActivity.CollectionMemberList.get(memberIndex).PastDue_Interest = 0;
                 }
             } else {
@@ -11039,6 +11061,38 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             mainActivity.CollectionMemberList.get(memberIndex).PendingPrincipal = 0;
         }
         if(iCollectedInterest >= iCalculatedInterest) {
+//bmp 19-Oct-26 when ReferenceRecoveryDate is changed,
+// adjust TotalOutstandingAmount, TotalDueAmountsToPay, LoanCurrentDueAmount, LoanPastDuePlusCurrentDueAmount
+// if Expected Interest is less than 0
+//bmp 22-Oct-26
+            if(iInterestDelta < 0) { //earlier payment=> less interest, more principal, same jlg
+            } else if(iInterestDelta > 0) { //late payment=> more interest, same principal, same/less jlg
+//bmp 22-Oct-26
+                mainActivity.CollectionMemberList.get(memberIndex).TotalOutstandingAmount
+                        = mainActivity.CollectionMemberList.get(memberIndex).TotalOutstandingAmount + iInterestDelta;
+//bmp 23-Oct-26
+                if(iCollectedPrincipal < iDuePrincipal) {
+//bmp 23-Oct-26
+                    mainActivity.CollectionMemberList.get(memberIndex).TotalDueAmountsToPayRefday
+                            = mainActivity.CollectionMemberList.get(memberIndex).TotalDueAmountsToPayRefday + iInterestDelta;
+                    mainActivity.CollectionMemberList.get(memberIndex).TotalDueAmountsToPayToday
+                            = mainActivity.CollectionMemberList.get(memberIndex).TotalDueAmountsToPayToday + iInterestDelta;
+
+                    mainActivity.CollectionMemberList.get(memberIndex).LoanCurrentDueAmountRefday
+                            = mainActivity.CollectionMemberList.get(memberIndex).LoanCurrentDueAmountRefday + iInterestDelta;
+                    mainActivity.CollectionMemberList.get(memberIndex).LoanCurrentDueAmountToday
+                            = mainActivity.CollectionMemberList.get(memberIndex).LoanCurrentDueAmountToday + iInterestDelta;
+                    mainActivity.CollectionMemberList.get(memberIndex).LoanPastDuePlusCurrentDueAmtRefday
+                            = mainActivity.CollectionMemberList.get(memberIndex).LoanPastDuePlusCurrentDueAmtRefday + iInterestDelta;
+                    mainActivity.CollectionMemberList.get(memberIndex).LoanPastDuePlusCurrentDueAmtToday
+                            = mainActivity.CollectionMemberList.get(memberIndex).LoanPastDuePlusCurrentDueAmtToday + iInterestDelta;
+//bmp 23-Oct-26
+                }
+//bmp 23-Oct-26
+//bmp 22-Oct-26
+            }
+//bmp 22-Oct-26
+//bmp 19-Oct-26
             mainActivity.CollectionMemberList.get(memberIndex).ReferenceRecoveryDate = strDate;
         }
         mainActivity.CollectionMemberList.get(memberIndex).TotalOutstandingAmount
@@ -11177,9 +11231,18 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
         canvas.drawText(String.format("%s", "हप्ता भरण्या आधीची मुद्दल बाकी रक्कम"), 0, row_offset, text_paint);
         canvas.drawText(String.format("%s%s", "रु: ", String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).PendingPrincipal)), 400, row_offset, text_paint);
         row_offset = row_offset + 30;
+
         canvas.drawText(String.format("%s", "एकूण बाकी (मुद्दल+व्याज+विलंबशुल्क+बचत)"), 0, row_offset, text_paint);
         canvas.drawText(String.format("%s%s", "रु: ", String.valueOf(mainActivity.CollectionMemberList.get(memberIndex).TotalOutstandingAmount)), 400, row_offset, text_paint);
         int igrid_offset = row_offset + 20;
+//bmp 27-Oct-26
+        //Check if next EMI is last Installment
+        //mainActivity.CollectionMemberList.get(memberIndex).MaturityDate ?????
+        int iTemp = 2 * mainActivity.CollectionMemberList.get(memberIndex).StandardEMI;
+        if(mainActivity.CollectionMemberList.get(memberIndex).TotalOutstandingAmount < iTemp) {
+
+        }
+//bmp 27-Oct-26
         //Horizontal lines
         canvas.drawLine(0, igrid_offset, 575, igrid_offset, border_paint);
         igrid_offset = igrid_offset + 40;
@@ -12919,7 +12982,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 //bmp 16-Jul-26
             mainActivity.CollectionMemberList.get(memberIndex).ExtraADHPAmountCollected =
                     mainActivity.CollectionMemberList.get(memberIndex).ExtraADHPAmountCollected +
-                    mainActivity.CollectionMemberList.get(memberIndex).ExtraADHPCollectionAmount;
+                            mainActivity.CollectionMemberList.get(memberIndex).ExtraADHPCollectionAmount;
             values1.put(ufinDbContract.MemberTransaction.COLUMN_NAME_ExtraADHPAmountCollected, mainActivity.CollectionMemberList.get(memberIndex).ExtraADHPAmountCollected);
 //bmp 16-Jul-26
             values1.put(ufinDbContract.MemberTransaction.COLUMN_NAME_LastExtraReceiptNumber, mainActivity.CollectionMemberList.get(memberIndex).LastExtraReceiptNumber);
@@ -13192,7 +13255,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 System.out.println("MemberData Updated with ContactNo.");
             }
             values1 = new ContentValues();
-            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, strContactNumber);
+            values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, strContactNumber);
             whereClause1 = ufinDbContract.PunarbhetSchedule.COLUMN_NAME_MemberID + "=" + "'" + String.valueOf(lMemberID) + "'";
             lTemp1 = db.update(ufinDbContract.PunarbhetSchedule.TABLE_NAME, values1, whereClause1, null);
             if (lTemp1 > 0) {
@@ -13458,7 +13521,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 
         return Status;
     }
-//Everytime LSO visits Center for Collection, Cash and Narration need to tally for that visit.
+    //Everytime LSO visits Center for Collection, Cash and Narration need to tally for that visit.
 //Cash and Narration from previous visit should not be carried forward, as it can't be tallied.
     public boolean SQLite_getCenterCollection() {
         boolean Status = false;

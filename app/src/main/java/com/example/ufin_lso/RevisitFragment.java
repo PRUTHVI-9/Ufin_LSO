@@ -1,14 +1,11 @@
 package com.example.ufin_lso;
 
-import static android.content.ContentValues.TAG;
-
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-    import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Bitmap;
@@ -19,7 +16,6 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
-    import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -48,7 +44,6 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-    import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 
@@ -63,7 +58,6 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
-    import java.io.InputStream;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -73,6 +67,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Locale;
+
+import static android.content.ContentValues.TAG;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -102,12 +98,12 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
 
     public static final String MSG_ufin_REVISIT_PENDING =
             "पुनर्भेट रिमार्क भरणे बाकी:";
-//bmp 25-Aug-25
+    //bmp 25-Aug-25
 //    public static final String MSG_ufin_REVISIT_CONFIRM_MEMBER_DEATH =
 //            "पुनर्भेट रिमार्क: सभासदाचा नुकताच मृत्यु झाला आहे. Press OK to Confirm.";
     public static final String MSG_ufin_REVISIT_CONFIRM_MEMBER_DEATH =
             "सभासदाचा नुकताच मृत्यु झाला आहे?\nPress OK to Confirm.";
-//bmp 25-Aug-25
+    //bmp 25-Aug-25
     public static final String MSG_ufin_REVISIT_CONFIRM_CLOSE =
             "Press OK to Close Without Saving Changes";
 
@@ -122,7 +118,7 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
     final ArrayList<Long> alMDWithinLimitGroupID = new ArrayList<>();
     final ArrayList<Integer> alMDWithinLimitGroup_MemerIndex = new ArrayList<>();
     public static final int MAX_PHOTO_FILESIZE             = (4 * 1024 * 1024);
-//    public static final int MAX_PHOTO_FILESIZE             = (8 * 1024 * 1024);
+    //    public static final int MAX_PHOTO_FILESIZE             = (8 * 1024 * 1024);
     int IDRequest = -1;
     String strFilepath = "";
     String strFilename = "unknown";
@@ -251,7 +247,7 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                     strTemp.substring(2, 4);
             alRevisitDateDDMMYY.add(strTemp2);
         }
-
+/////////////////////////////////////////////////////////
 
         ArrayAdapter<String> adapterVisitDetailsDate = new ArrayAdapter<String>(mainActivity.getBaseContext(),
                 R.layout.simple_spinner_item_22sp, alRevisitDateDDMMYY);
@@ -295,19 +291,18 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
 
         alRevisitListType.clear();
         alRevisitListType.add("");
-        alRevisitListType.add("Yellow-I");
-        alRevisitListType.add("Yellow-II");
-        alRevisitListType.add("Pink-I");
-        alRevisitListType.add("Pink-II");
-        alRevisitListType.add("Pink-III");
-        alRevisitListType.add("Pista-I");
-        alRevisitListType.add("Pista-II");
-        alRevisitListType.add("Cream");
-//bmp 26-Mar-26
-//        alRevisitListType.add("White");
-        alRevisitListType.add("White-I");
-        alRevisitListType.add("White-II");
-//bmp 26-Mar-26
+//        alRevisitListType.add("Yellow-I");
+//        alRevisitListType.add("Yellow-II");
+//        alRevisitListType.add("Pink-I");
+//        alRevisitListType.add("Pink-II");
+//        alRevisitListType.add("Pink-III");
+//        alRevisitListType.add("Pista-I");
+//        alRevisitListType.add("Pista-II");
+//        alRevisitListType.add("Cream");
+//        alRevisitListType.add("White-I");
+//        alRevisitListType.add("White-II");
+        alRevisitListType.add("Yellow");
+        alRevisitListType.add("Pink");
 
         ArrayAdapter<String> adapterVisitDetailsListType = new ArrayAdapter<String>(mainActivity.getBaseContext(),
                 R.layout.simple_spinner_item_22sp, alRevisitListType);
@@ -412,8 +407,10 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
             for(int i=0; i<mainActivity.RevisitMemberList.size(); i++) {
                 if(!mainActivity.RevisitMemberList.get(i).VisitDate.equalsIgnoreCase(strDate))
                     continue;
-                if(     (!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-I")) &&
-                        (!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-II")) )
+//                if(     (!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-I")) &&
+//                        (!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-II")) )
+//                    continue;
+                if(!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow"))
                     continue;
                 if(mainActivity.RevisitMemberList.get(i).LongMaturityDate > lMDWithin)
                     continue;
@@ -433,10 +430,11 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                     if(mainActivity.RevisitMemberList.get(i).GroupID != alMDWithinLimitGroupID.get(j))
                         continue;
                     String strListType = mainActivity.RevisitMemberList.get(i).ListType;
-                    if(     strListType.equalsIgnoreCase("Blue") ||
+                    if(
+//                            strListType.equalsIgnoreCase("Blue") ||
                             strListType.equalsIgnoreCase("NewMember") ||
-                            strListType.equalsIgnoreCase("DeActive") ||
-                            strListType.equalsIgnoreCase("Other")   )
+                                    strListType.equalsIgnoreCase("DeActive") ||
+                                    strListType.equalsIgnoreCase("Other")   )
                         continue;
                     alMDWithinLimitGroup_MemerIndex.add(i);
                 }
@@ -450,8 +448,10 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
             for(int i=0; i<mainActivity.RevisitMemberList.size(); i++) {
                 if(mainActivity.RevisitMemberList.get(i).CenterID != mainActivity.selectedCollectionCenterID)
                     continue;
-                if(     (!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-I")) &&
-                        (!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-II")) )
+//                if(     (!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-I")) &&
+//                        (!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow-II")) )
+//                    continue;
+                if(!mainActivity.RevisitMemberList.get(i).ListType.equalsIgnoreCase("Yellow"))
                     continue;
                 if(mainActivity.RevisitMemberList.get(i).LongMaturityDate > lMDWithin)
                     continue;
@@ -471,10 +471,11 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                     if(mainActivity.RevisitMemberList.get(i).GroupID != alMDWithinLimitGroupID.get(j))
                         continue;
                     String strListType = mainActivity.RevisitMemberList.get(i).ListType;
-                    if(     strListType.equalsIgnoreCase("Blue") ||
+                    if(
+//                            strListType.equalsIgnoreCase("Blue") ||
                             strListType.equalsIgnoreCase("NewMember") ||
-                            strListType.equalsIgnoreCase("DeActive") ||
-                            strListType.equalsIgnoreCase("Other")   )
+                                    strListType.equalsIgnoreCase("DeActive") ||
+                                    strListType.equalsIgnoreCase("Other")   )
                         continue;
                     alMDWithinLimitGroup_MemerIndex.add(i);
                 }
@@ -508,16 +509,14 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                     continue;
                 String strListType = mainActivity.RevisitMemberList.get(i).ListType;
                 if (    (mainActivity.selectedCollectionCenterID != 0) &&
-                        (strListType.equalsIgnoreCase("Cream") ||
-//bmp 26-Mar-26
-//                         strListType.equalsIgnoreCase("White") ||
-                        strListType.equalsIgnoreCase("White-I") ||
-                        strListType.equalsIgnoreCase("White-II") ||
-//bmp 26-Mar-26
-                        strListType.equalsIgnoreCase("Blue") ||
-                        strListType.equalsIgnoreCase("NewMember") ||
-                        strListType.equalsIgnoreCase("DeActive") ||
-                        strListType.equalsIgnoreCase("Other")
+                        (
+//                        strListType.equalsIgnoreCase("Cream") ||
+//                        strListType.equalsIgnoreCase("White-I") ||
+//                        strListType.equalsIgnoreCase("White-II") ||
+//                        strListType.equalsIgnoreCase("Blue") ||
+                                strListType.equalsIgnoreCase("NewMember") ||
+                                        strListType.equalsIgnoreCase("DeActive") ||
+                                        strListType.equalsIgnoreCase("Other")
                         )
                 )
                     continue;
@@ -526,11 +525,12 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                 String strVisitDate = mainActivity.RevisitMemberList.get(i).VisitDate.substring(0, 10);
                 if ((!strSelectDate.isEmpty()) && (!strVisitDate.equalsIgnoreCase(strSelectDate)))
                     continue;
-                if ((!strSelectDate.isEmpty()) &&
-                        (strListType.equalsIgnoreCase("Blue") ||
-                         strListType.equalsIgnoreCase("NewMember") ||
-                         strListType.equalsIgnoreCase("DeActive") ||
-                         strListType.equalsIgnoreCase("Other")
+                if (    (!strSelectDate.isEmpty()) &&
+                        (
+//                                strListType.equalsIgnoreCase("Blue") ||
+                                strListType.equalsIgnoreCase("NewMember") ||
+                                        strListType.equalsIgnoreCase("DeActive") ||
+                                        strListType.equalsIgnoreCase("Other")
                         )
                 )
                     continue;
@@ -715,7 +715,6 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                         TableRow.LayoutParams.MATCH_PARENT,
                         1f));
                 imgbtPhotoRevisitProof.setId(i);
-
                 imgbtPhotoRevisitProof.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
@@ -758,7 +757,6 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                         TableRow.LayoutParams.MATCH_PARENT,
                         1f));
                 imgbtPreviewRevisitProof.setId(i);
-
                 imgbtPreviewRevisitProof.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
@@ -784,7 +782,6 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                         }
                     }
                 });
-
                 LinearLayout llhProof = new LinearLayout(mainActivity.getBaseContext());
                 llhProof.setOrientation(LinearLayout.HORIZONTAL);
                 llhProof.setLayoutParams(new TableRow.LayoutParams(
@@ -1018,58 +1015,55 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                             TextView textView = (TextView) dialog.findViewById(android.R.id.message);
                             textView.setTextSize(30);
                             textView.setTextColor(Color.RED);
-                        } else if(  mainActivity.RevisitMemberList.get(iIndex).ListType.equalsIgnoreCase("Cream") ||
-//bmp 26-Mar-26
-//                                mainActivity.RevisitMemberList.get(iIndex).ListType.equalsIgnoreCase("White") ) {
-                                    mainActivity.RevisitMemberList.get(iIndex).ListType.equalsIgnoreCase("White-I") ||
-                                    mainActivity.RevisitMemberList.get(iIndex).ListType.equalsIgnoreCase("White-II") ) {
-//bmp 26-Mar-26
-                            boolean flagLoanRequired = false;
-                            int iAdditionalAmountToBeCollected = mainActivity.RevisitMemberList.get(iIndex).UpFrontJLGBalance - mainActivity.RevisitMemberList.get(iIndex).CurrentJLGBalance;
-                            /// //////////////////// commented for testing
-                            if(iAdditionalAmountToBeCollected > 0) {
-                            /// //////////////////// commented for testing
-                                selectedRevisitMemberIndex = iIndex;
-                                if(mainActivity.RevisitMemberList.get(iIndex).HomeLoanAmount > 0) {
-                                    selectedVisitDetailsID = mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position);
-                                    if(     (selectedVisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_HOMELOAN_REQUIRED) ||
-                                            (selectedVisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_TURNLOAN_REQUIRED) )
-                                        flagLoanRequired = true;
-                                } else {
-                                    selectedVisitDetailsID = mainActivity.VisitDetailsIDMaster.get(position);
-                                    if(selectedVisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_LOAN_REQUIRED)
-                                        flagLoanRequired = true;
-                                }
-                                if(flagLoanRequired) {
-                                    CreateAlertDialog(true, true);
-                                    String strMsg = mainActivity.RevisitMemberList.get(iIndex).MemberName + ":\n" +
-                                            "अतिरिक्त रक्कम रु. " + String.valueOf(iAdditionalAmountToBeCollected) + "/- सभासदाला मिळणाऱ्या पुढील कर्ज रक्कमेतून वळती केली जाईल.";
-                                    dlgState = ufin_REVISIT_DIALOG_STATE_ADDITIONAL_JLG;
-                                    dlgAlert.setMessage(strMsg);
-                                    AlertDialog dialog = dlgAlert.create();
-                                    dialog.show();
-                                    TextView textView = (TextView) dialog.findViewById(android.R.id.message);
-                                    textView.setTextSize(30);
-                                    textView.setTextColor(Color.RED);
-                                }
-                                /// //////////////////// commented for testing
-                            }
-                            /// //////////////////// commented for testing
-                            if( (iAdditionalAmountToBeCollected == 0) || (!flagLoanRequired) ) {
-                                clsRevisitMember member = mainActivity.RevisitMemberList.get(iIndex);
-                                if(mainActivity.RevisitMemberList.get(iIndex).HomeLoanAmount > 0) {
-                                    member.VisitDetailsID = mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position);
-                                } else {
-                                    member.VisitDetailsID = mainActivity.VisitDetailsIDMaster.get(position);
-                                }
-                                Calendar calNow = Calendar.getInstance();
-                                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH);
-                                String strDate = sdf.format(calNow.getTime());// all done
-                                member.ActualVisitDate = strDate;
-                                member.RevisitMemberStatus = clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED;
-                                member.Edited = true;
-                                mainActivity.RevisitMemberList.set(iIndex, member);
-                            }
+//                        } else if(  mainActivity.RevisitMemberList.get(iIndex).ListType.equalsIgnoreCase("Cream") ||
+//                                    mainActivity.RevisitMemberList.get(iIndex).ListType.equalsIgnoreCase("White-I") ||
+//                                    mainActivity.RevisitMemberList.get(iIndex).ListType.equalsIgnoreCase("White-II") ) {
+//                            boolean flagLoanRequired = false;
+//                            int iAdditionalAmountToBeCollected = mainActivity.RevisitMemberList.get(iIndex).UpFrontJLGBalance - mainActivity.RevisitMemberList.get(iIndex).CurrentJLGBalance;
+//                            /// //////////////////// commented for testing
+//                            if(iAdditionalAmountToBeCollected > 0) {
+//                            /// //////////////////// commented for testing
+//                                selectedRevisitMemberIndex = iIndex;
+//                                if(mainActivity.RevisitMemberList.get(iIndex).HomeLoanAmount > 0) {
+//                                    selectedVisitDetailsID = mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position);
+//                                    if(     (selectedVisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_HOMELOAN_REQUIRED) ||
+//                                            (selectedVisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_TURNLOAN_REQUIRED) )
+//                                        flagLoanRequired = true;
+//                                } else {
+//                                    selectedVisitDetailsID = mainActivity.VisitDetailsIDMaster.get(position);
+//                                    if(selectedVisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_LOAN_REQUIRED)
+//                                        flagLoanRequired = true;
+//                                }
+//                                if(flagLoanRequired) {
+//                                    CreateAlertDialog(true, true);
+//                                    String strMsg = mainActivity.RevisitMemberList.get(iIndex).MemberName + ":\n" +
+//                                            "अतिरिक्त रक्कम रु. " + String.valueOf(iAdditionalAmountToBeCollected) + "/- सभासदाला मिळणाऱ्या पुढील कर्ज रक्कमेतून वळती केली जाईल.";
+//                                    dlgState = ufin_REVISIT_DIALOG_STATE_ADDITIONAL_JLG;
+//                                    dlgAlert.setMessage(strMsg);
+//                                    AlertDialog dialog = dlgAlert.create();
+//                                    dialog.show();
+//                                    TextView textView = (TextView) dialog.findViewById(android.R.id.message);
+//                                    textView.setTextSize(30);
+//                                    textView.setTextColor(Color.RED);
+//                                }
+//                                /// //////////////////// commented for testing
+//                            }
+//                            /// //////////////////// commented for testing
+//                            if( (iAdditionalAmountToBeCollected == 0) || (!flagLoanRequired) ) {
+//                                clsRevisitMember member = mainActivity.RevisitMemberList.get(iIndex);
+//                                if(mainActivity.RevisitMemberList.get(iIndex).HomeLoanAmount > 0) {
+//                                    member.VisitDetailsID = mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position);
+//                                } else {
+//                                    member.VisitDetailsID = mainActivity.VisitDetailsIDMaster.get(position);
+//                                }
+//                                Calendar calNow = Calendar.getInstance();
+//                                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH);
+//                                String strDate = sdf.format(calNow.getTime());// all done
+//                                member.ActualVisitDate = strDate;
+//                                member.RevisitMemberStatus = clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED;
+//                                member.Edited = true;
+//                                mainActivity.RevisitMemberList.set(iIndex, member);
+//                            }
 ////////////////////////////////
                         } else {
 ////////////////////////////////
@@ -1119,12 +1113,12 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                     tvListType.setBackgroundColor(Color.YELLOW);
                 } else if(member.ListType.toLowerCase().contains("pink")) {
                     tvListType.setBackgroundColor(Color.argb(255, 255, 192, 203));    //Pink
-                } else if(member.ListType.toLowerCase().contains("pista")) {
-                    tvListType.setBackgroundColor(Color.argb(255, 147, 197, 114));
-                } else if(member.ListType.toLowerCase().contains("white")) {
-                    tvListType.setBackgroundColor(Color.WHITE);
-                } else if(member.ListType.toLowerCase().contains("cream")) {
-                    tvListType.setBackgroundColor(Color.argb(255, 255, 253, 208));    //Cream
+//                } else if(member.ListType.toLowerCase().contains("pista")) {
+//                    tvListType.setBackgroundColor(Color.argb(255, 147, 197, 114));
+//                } else if(member.ListType.toLowerCase().contains("white")) {
+//                    tvListType.setBackgroundColor(Color.WHITE);
+//                } else if(member.ListType.toLowerCase().contains("cream")) {
+//                    tvListType.setBackgroundColor(Color.argb(255, 255, 253, 208));    //Cream
                 } else {
                     tvListType.setBackgroundColor(Color.GRAY);
                 }
@@ -1137,9 +1131,11 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                 if( (member.LastLoanAmount == 0) || (member.PrevMaxLoanAmount == 0) ) {
                     //New Member or Blacklisted Member
                 } else {
-                    if (member.ListType.equalsIgnoreCase("Yellow-I") ||
-                            member.ListType.equalsIgnoreCase("Pista-I") ||
-                            member.ListType.equalsIgnoreCase("Pink-I")) {
+//                    if (member.ListType.equalsIgnoreCase("Yellow-I") ||
+//                            member.ListType.equalsIgnoreCase("Pista-I") ||
+//                            member.ListType.equalsIgnoreCase("Pink-I")) {
+                    if (    member.ListType.equalsIgnoreCase("Yellow") ||
+                            member.ListType.equalsIgnoreCase("Pink") ) {
                         iNextLoanOfferAmount = iNextLoanOfferAmount + clsRevisitMember.REVISIT_MEMBER_INCENTIVE_GRADE_A_GROUP;
                     } else {
                         iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveGenuineBTypeGroup;
@@ -1189,106 +1185,106 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                 tvVisitDetails.setText("पुनर्भेट रिमार्क: ");
 //bmp 19-Jun-25
 
-                    //RK
-                    TableRow trCreditCheck = new TableRow(mainActivity.getBaseContext());
+                //RK
+                TableRow trCreditCheck = new TableRow(mainActivity.getBaseContext());
 
-                    trCreditCheck.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.MATCH_PARENT,
-                            TableRow.LayoutParams.WRAP_CONTENT
-                    ));
-                    trCreditCheck.setGravity(Gravity.CENTER_VERTICAL);
+                trCreditCheck.setLayoutParams(new TableRow.LayoutParams(
+                        TableRow.LayoutParams.MATCH_PARENT,
+                        TableRow.LayoutParams.WRAP_CONTENT
+                ));
+                trCreditCheck.setGravity(Gravity.CENTER_VERTICAL);
 
-    // CREDIT CHECK
-                    TextView tvCreditCheck = new TextView(mainActivity.getBaseContext());
+                // CREDIT CHECK
+                TextView tvCreditCheck = new TextView(mainActivity.getBaseContext());
 
-                    tvCreditCheck.setTextSize(24);
+                tvCreditCheck.setTextSize(24);
                 tvCreditCheck.setText("क्रेडिट चेक :");
-                    tvCreditCheck.setBackgroundColor(Color.argb(255, 255, 191, 0));
-                    tvCreditCheck.setTextColor(tvref.getTextColors());
-                    tvCreditCheck.setTypeface(Typeface.DEFAULT_BOLD);
-                    tvCreditCheck.setGravity(Gravity.CENTER_VERTICAL);
+                tvCreditCheck.setBackgroundColor(Color.argb(255, 255, 191, 0));
+                tvCreditCheck.setTextColor(tvref.getTextColors());
+                tvCreditCheck.setTypeface(Typeface.DEFAULT_BOLD);
+                tvCreditCheck.setGravity(Gravity.CENTER_VERTICAL);
 
-                    TableRow.LayoutParams creditCheckParams = new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT);
-                    creditCheckParams.gravity = Gravity.CENTER_VERTICAL;
-                    tvCreditCheck.setLayoutParams(creditCheckParams);
+                TableRow.LayoutParams creditCheckParams = new TableRow.LayoutParams(
+                        TableRow.LayoutParams.WRAP_CONTENT,
+                        TableRow.LayoutParams.WRAP_CONTENT);
+                creditCheckParams.gravity = Gravity.CENTER_VERTICAL;
+                tvCreditCheck.setLayoutParams(creditCheckParams);
 
-                   long selectedMemberID = mainActivity.RevisitMemberList.get(i).MemberID;
+                long selectedMemberID = mainActivity.RevisitMemberList.get(i).MemberID;
 
                 registerCreditCheckTextView(selectedMemberID, mainActivity.OrgID, tvCreditCheck);
                 SavedCBStatus(selectedMemberID, mainActivity.OrgID);
 
 
-    // FAMILY MEMBERS BUTTON
-                    Button btFamilyMembers = new Button(mainActivity.getBaseContext());
+                // FAMILY MEMBERS BUTTON
+                Button btFamilyMembers = new Button(mainActivity.getBaseContext());
 
-                    btFamilyMembers.setText("Income/Expense");
-                    btFamilyMembers.setTextSize(16);
-                    btFamilyMembers.setTypeface(Typeface.DEFAULT_BOLD);
-                    btFamilyMembers.setGravity(Gravity.CENTER);
-                    TableRow.LayoutParams familyMembersParams = new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT, TableRow.LayoutParams.WRAP_CONTENT);
-                    familyMembersParams.gravity = Gravity.CENTER_VERTICAL;
-                    btFamilyMembers.setLayoutParams(familyMembersParams);
+                btFamilyMembers.setText("Income/Expense");
+                btFamilyMembers.setTextSize(16);
+                btFamilyMembers.setTypeface(Typeface.DEFAULT_BOLD);
+                btFamilyMembers.setGravity(Gravity.CENTER);
+                TableRow.LayoutParams familyMembersParams = new TableRow.LayoutParams(
+                        TableRow.LayoutParams.WRAP_CONTENT, TableRow.LayoutParams.WRAP_CONTENT);
+                familyMembersParams.gravity = Gravity.CENTER_VERTICAL;
+                btFamilyMembers.setLayoutParams(familyMembersParams);
 
-    // CLICK
-                    // btFamilyMembers.setOnClickListener
-                    final long revisitMemberId = mainActivity.RevisitMemberList.get(i).MemberID;
+                // CLICK
+                // btFamilyMembers.setOnClickListener
+                final long revisitMemberId = mainActivity.RevisitMemberList.get(i).MemberID;
 
-                    btFamilyMembers.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
+                btFamilyMembers.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
 
-                            FamilyIncomeFragment familyIncomeFragment = new FamilyIncomeFragment();
+                        FamilyIncomeFragment familyIncomeFragment = new FamilyIncomeFragment();
 
-                            Bundle args = new Bundle();
-                            args.putLong(FamilyIncomeFragment.ARG_MEMBER_ID, revisitMemberId);
-                            familyIncomeFragment.setArguments(args);
+                        Bundle args = new Bundle();
+                        args.putLong(FamilyIncomeFragment.ARG_MEMBER_ID, revisitMemberId);
+                        familyIncomeFragment.setArguments(args);
 
-                            mainActivity.getSupportFragmentManager()
-                                    .beginTransaction()
-                                    .hide(RevisitFragment.this)
-                                    .add(R.id.fragment_container, familyIncomeFragment)
-                                    .addToBackStack(null)
-                                    .commit();
-                        }
-                    });
-                    
-                    // PREVIEW BUTTON
-                    Button btPreviewCBCheck = new Button(mainActivity.getBaseContext());
+                        mainActivity.getSupportFragmentManager()
+                                .beginTransaction()
+                                .hide(RevisitFragment.this)
+                                .add(R.id.fragment_container, familyIncomeFragment)
+                                .addToBackStack(null)
+                                .commit();
+                    }
+                });
 
-                    btPreviewCBCheck.setText("PREVIEW");
-                    btPreviewCBCheck.setTextSize(16);
-                    btPreviewCBCheck.setTypeface(Typeface.DEFAULT_BOLD);
-                    btPreviewCBCheck.setGravity(Gravity.CENTER);
+                // PREVIEW BUTTON
+                Button btPreviewCBCheck = new Button(mainActivity.getBaseContext());
 
-                    TableRow.LayoutParams previewParams = new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT
-                    );
-                    previewParams.gravity = Gravity.CENTER_VERTICAL;
-                    btPreviewCBCheck.setLayoutParams(previewParams);
-                    // btPreviewCBCheck.setId(6 + iIDindex);
+                btPreviewCBCheck.setText("PREVIEW");
+                btPreviewCBCheck.setTextSize(16);
+                btPreviewCBCheck.setTypeface(Typeface.DEFAULT_BOLD);
+                btPreviewCBCheck.setGravity(Gravity.CENTER);
+
+                TableRow.LayoutParams previewParams = new TableRow.LayoutParams(
+                        TableRow.LayoutParams.WRAP_CONTENT,
+                        TableRow.LayoutParams.WRAP_CONTENT
+                );
+                previewParams.gravity = Gravity.CENTER_VERTICAL;
+                btPreviewCBCheck.setLayoutParams(previewParams);
+                // btPreviewCBCheck.setId(6 + iIDindex);
 
 
-    // PRINT BUTTON
-                    Button btPrintCBCheck = new Button(mainActivity.getBaseContext());
-                    btPrintCBCheck.setText("PRINT");
-                    btPrintCBCheck.setTextSize(16);
-                    btPrintCBCheck.setTypeface(Typeface.DEFAULT_BOLD);
-                    btPrintCBCheck.setGravity(Gravity.CENTER);
+                // PRINT BUTTON
+                Button btPrintCBCheck = new Button(mainActivity.getBaseContext());
+                btPrintCBCheck.setText("PRINT");
+                btPrintCBCheck.setTextSize(16);
+                btPrintCBCheck.setTypeface(Typeface.DEFAULT_BOLD);
+                btPrintCBCheck.setGravity(Gravity.CENTER);
 
-                    TableRow.LayoutParams printParams = new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT
-                    );
-                    printParams.gravity = Gravity.CENTER_VERTICAL;
-                    btPrintCBCheck.setLayoutParams(printParams);
+                TableRow.LayoutParams printParams = new TableRow.LayoutParams(
+                        TableRow.LayoutParams.WRAP_CONTENT,
+                        TableRow.LayoutParams.WRAP_CONTENT
+                );
+                printParams.gravity = Gravity.CENTER_VERTICAL;
+                btPrintCBCheck.setLayoutParams(printParams);
 
-                    //  btPrintCBCheck.setId(7 + iIDindex);
+                //  btPrintCBCheck.setId(7 + iIDindex);
 
-  //RK 9/10/26
+                //RK 9/10/26
 //                final long selectedMemberID = mainActivity.RevisitMemberList.get(i).MemberID;
 
                 //1
@@ -1322,7 +1318,7 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                             selectedMemberID,
                             mainActivity.LSO_ID,
                             mainActivity.OrgID,
-                          new  CBCheckCallback() {
+                            new  CBCheckCallback() {
 
                                 @Override
                                 public void onSuccess(String cbStatus) {
@@ -1351,7 +1347,7 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
 //
 
 //
-                 //3
+                //3
                 Button btCBDetail = new Button(mainActivity.getBaseContext());
                 btCBDetail.setText("CB DETAIL");
                 btCBDetail.setTextSize(16);
@@ -1379,19 +1375,19 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                             .replace(R.id.fragment_container, fragment)
                             .addToBackStack("CB_DETAIL")
                             .commit();
-                            Log.d(TAG, "MemberID received: " + selectedMemberID);
-                            Log.d(TAG, "OrgID received: " + mainActivity.OrgID);
-                            Log.d(TAG, "Table name: " + ufinDbContract.MemberCBStatusAuto.TABLE_NAME);
+                    Log.d(TAG, "MemberID received: " + selectedMemberID);
+                    Log.d(TAG, "OrgID received: " + mainActivity.OrgID);
+                    Log.d(TAG, "Table name: " + ufinDbContract.MemberCBStatusAuto.TABLE_NAME);
                 });                     ///RK
 
-                    trCreditCheck.addView(tvCreditCheck);
-                    trCreditCheck.addView(btCBCheck);
-                    trCreditCheck.addView(btCBDetail);
-                    trCreditCheck.addView(btPreviewCBCheck);
-                    trCreditCheck.addView(btPrintCBCheck);
-                    trCreditCheck.addView(btFamilyMembers);
+                trCreditCheck.addView(tvCreditCheck);
+                trCreditCheck.addView(btCBCheck);
+                trCreditCheck.addView(btCBDetail);
+                trCreditCheck.addView(btPreviewCBCheck);
+                trCreditCheck.addView(btPrintCBCheck);
+                trCreditCheck.addView(btFamilyMembers);
 
-                    //----
+                //----
 
                 llh1.addView(tvCenterGroup);
                 llh1.addView(tvGroupType);
@@ -1425,75 +1421,73 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                 llv.addView(llh4);
                 llv.addView(llh5);
                 llv.addView(llh6);
-                    //RK
-                    llv.addView(trCreditCheck);
+                //RK
+                llv.addView(trCreditCheck);
 //bmp 29-Sep-25
                 //Additional Amount to be collected from Member to be Eligible for Next Loan
-//bmp 26-Mar-26
-//                if(member.ListType.equalsIgnoreCase("Cream") || member.ListType.equalsIgnoreCase("White")) {
-                if(     member.ListType.equalsIgnoreCase("Cream") ||
-                        member.ListType.equalsIgnoreCase("White-I") ||
-                        member.ListType.equalsIgnoreCase("White-II") ) {
-//bmp 26-Mar-26
-                    int iAdditionalAmountToBeCollected = member.UpFrontJLGBalance - member.CurrentJLGBalance;
-                    if (iAdditionalAmountToBeCollected < 0)
-                        iAdditionalAmountToBeCollected = 0;
-
-                    LinearLayout llh7 = new LinearLayout(mainActivity.getBaseContext());
-                    llh7.setOrientation(LinearLayout.HORIZONTAL);
-                    llh7.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.MATCH_PARENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    TextView tvRequiredJLGAmount = new TextView(mainActivity.getBaseContext());
-                    tvRequiredJLGAmount.setTextSize(26);
-                    tvRequiredJLGAmount.setTextColor(Color.RED);
-                    tvRequiredJLGAmount.setTypeface(Typeface.DEFAULT_BOLD);
-                    tvRequiredJLGAmount.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    tvRequiredJLGAmount.setGravity(Gravity.CENTER_VERTICAL);
-                    tvRequiredJLGAmount.setPadding(0, 0, 10, 0);
-                    tvRequiredJLGAmount.setText("पुढील कर्जासाठी आवश्यक जेएलजी रु. " + String.valueOf(member.UpFrontJLGBalance) + "/-");
-                    llh7.addView(tvRequiredJLGAmount);
-
-                    LinearLayout llh8 = new LinearLayout(mainActivity.getBaseContext());
-                    llh8.setOrientation(LinearLayout.HORIZONTAL);
-                    llh8.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.MATCH_PARENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    TextView tviMemberJLGAmount = new TextView(mainActivity.getBaseContext());
-                    tviMemberJLGAmount.setTextSize(26);
-                    tviMemberJLGAmount.setTextColor(Color.RED);
-                    tviMemberJLGAmount.setTypeface(Typeface.DEFAULT_BOLD);
-                    tviMemberJLGAmount.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    tviMemberJLGAmount.setGravity(Gravity.CENTER_VERTICAL);
-                    tviMemberJLGAmount.setPadding(0, 0, 10, 0);
-                    tviMemberJLGAmount.setText("सभासदाची अन्नपूर्णाकडे जमा असलेली जेएलजी रु. " + String.valueOf(member.CurrentJLGBalance) + "/-");
-                    llh8.addView(tviMemberJLGAmount);
-
-                    LinearLayout llh9 = new LinearLayout(mainActivity.getBaseContext());
-                    llh9.setOrientation(LinearLayout.HORIZONTAL);
-                    llh9.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.MATCH_PARENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    TextView tvAdditionalAmountToBeCollected = new TextView(mainActivity.getBaseContext());
-                    tvAdditionalAmountToBeCollected.setTextSize(26);
-                    tvAdditionalAmountToBeCollected.setTextColor(Color.RED);
-                    tvAdditionalAmountToBeCollected.setTypeface(Typeface.DEFAULT_BOLD);
-                    tvAdditionalAmountToBeCollected.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    tvAdditionalAmountToBeCollected.setGravity(Gravity.CENTER_VERTICAL);
-                    tvAdditionalAmountToBeCollected.setPadding(0, 0, 10, 0);
-                    tvAdditionalAmountToBeCollected.setText("पुढील कर्जाआधी भरायला लागणारी अतिरिक्त जेएलजी रु. " + String.valueOf(iAdditionalAmountToBeCollected) + "/-");
-                    llh9.addView(tvAdditionalAmountToBeCollected);
-
-                    llv.addView(llh7);
-                    llv.addView(llh8);
-                    llv.addView(llh9);
-                }
+//                if(     member.ListType.equalsIgnoreCase("Cream") ||
+//                        member.ListType.equalsIgnoreCase("White-I") ||
+//                        member.ListType.equalsIgnoreCase("White-II") )
+//                {
+//                    int iAdditionalAmountToBeCollected = member.UpFrontJLGBalance - member.CurrentJLGBalance;
+//                    if (iAdditionalAmountToBeCollected < 0)
+//                        iAdditionalAmountToBeCollected = 0;
+//
+//                    LinearLayout llh7 = new LinearLayout(mainActivity.getBaseContext());
+//                    llh7.setOrientation(LinearLayout.HORIZONTAL);
+//                    llh7.setLayoutParams(new TableRow.LayoutParams(
+//                            TableRow.LayoutParams.MATCH_PARENT,
+//                            TableRow.LayoutParams.WRAP_CONTENT));
+//                    TextView tvRequiredJLGAmount = new TextView(mainActivity.getBaseContext());
+//                    tvRequiredJLGAmount.setTextSize(26);
+//                    tvRequiredJLGAmount.setTextColor(Color.RED);
+//                    tvRequiredJLGAmount.setTypeface(Typeface.DEFAULT_BOLD);
+//                    tvRequiredJLGAmount.setLayoutParams(new TableRow.LayoutParams(
+//                            TableRow.LayoutParams.WRAP_CONTENT,
+//                            TableRow.LayoutParams.WRAP_CONTENT));
+//                    tvRequiredJLGAmount.setGravity(Gravity.CENTER_VERTICAL);
+//                    tvRequiredJLGAmount.setPadding(0, 0, 10, 0);
+//                    tvRequiredJLGAmount.setText("पुढील कर्जासाठी आवश्यक जेएलजी रु. " + String.valueOf(member.UpFrontJLGBalance) + "/-");
+//                    llh7.addView(tvRequiredJLGAmount);
+//
+//                    LinearLayout llh8 = new LinearLayout(mainActivity.getBaseContext());
+//                    llh8.setOrientation(LinearLayout.HORIZONTAL);
+//                    llh8.setLayoutParams(new TableRow.LayoutParams(
+//                            TableRow.LayoutParams.MATCH_PARENT,
+//                            TableRow.LayoutParams.WRAP_CONTENT));
+//                    TextView tviMemberJLGAmount = new TextView(mainActivity.getBaseContext());
+//                    tviMemberJLGAmount.setTextSize(26);
+//                    tviMemberJLGAmount.setTextColor(Color.RED);
+//                    tviMemberJLGAmount.setTypeface(Typeface.DEFAULT_BOLD);
+//                    tviMemberJLGAmount.setLayoutParams(new TableRow.LayoutParams(
+//                            TableRow.LayoutParams.WRAP_CONTENT,
+//                            TableRow.LayoutParams.WRAP_CONTENT));
+//                    tviMemberJLGAmount.setGravity(Gravity.CENTER_VERTICAL);
+//                    tviMemberJLGAmount.setPadding(0, 0, 10, 0);
+//                    tviMemberJLGAmount.setText("सभासदाची अन्नपूर्णाकडे जमा असलेली जेएलजी रु. " + String.valueOf(member.CurrentJLGBalance) + "/-");
+//                    llh8.addView(tviMemberJLGAmount);
+//
+//                    LinearLayout llh9 = new LinearLayout(mainActivity.getBaseContext());
+//                    llh9.setOrientation(LinearLayout.HORIZONTAL);
+//                    llh9.setLayoutParams(new TableRow.LayoutParams(
+//                            TableRow.LayoutParams.MATCH_PARENT,
+//                            TableRow.LayoutParams.WRAP_CONTENT));
+//                    TextView tvAdditionalAmountToBeCollected = new TextView(mainActivity.getBaseContext());
+//                    tvAdditionalAmountToBeCollected.setTextSize(26);
+//                    tvAdditionalAmountToBeCollected.setTextColor(Color.RED);
+//                    tvAdditionalAmountToBeCollected.setTypeface(Typeface.DEFAULT_BOLD);
+//                    tvAdditionalAmountToBeCollected.setLayoutParams(new TableRow.LayoutParams(
+//                            TableRow.LayoutParams.WRAP_CONTENT,
+//                            TableRow.LayoutParams.WRAP_CONTENT));
+//                    tvAdditionalAmountToBeCollected.setGravity(Gravity.CENTER_VERTICAL);
+//                    tvAdditionalAmountToBeCollected.setPadding(0, 0, 10, 0);
+//                    tvAdditionalAmountToBeCollected.setText("पुढील कर्जाआधी भरायला लागणारी अतिरिक्त जेएलजी रु. " + String.valueOf(iAdditionalAmountToBeCollected) + "/-");
+//                    llh9.addView(tvAdditionalAmountToBeCollected);
+//
+//                    llv.addView(llh7);
+//                    llv.addView(llh8);
+//                    llv.addView(llh9);
+//                }
 
                 TableRow tblRow = new TableRow(mainActivity.getBaseContext());
                 tblRow.setBackground(mainActivity.getDrawable(R.drawable.customborder));
@@ -1503,11 +1497,6 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                 tblRow.addView(llv);
                 if(mainActivity.RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED) {
                     tblRow.setBackgroundColor(Color.LTGRAY);
-//bmp 29-Jul-25
-//                    etContactNumber.setEnabled(false);
-//                    imgbtPhotoRevisitProof.setEnabled(false);
-//                    spVisitDetails.setEnabled(false);
-//bmp 29-Jul-25
                 }
                 tblRevisitMembers.addView(tblRow);
                 iCount++;
@@ -1515,18 +1504,12 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
         }
 
         TextView tv = (TextView) rootView.findViewById(R.id.textViewMemberCount);
-//bmp 07-Jun-25
-//        tv.setText(String.valueOf(iCount));
-//bmp 18-Jun-25
-//        String strCenterCount = "";
         String strCenterCount = "मेंबर";
-//bmp 18-Jun-25
         if(mainActivity.selectedCollectionCenterID > 0) {
             strCenterCount = "C-" + String.valueOf(mainActivity.selectedCollectionCenterID);
         }
         strCenterCount = strCenterCount + ":" + String.valueOf(iCount);
         tv.setText(strCenterCount);
-//bmp 07-Jun-25
         pbSync = (ProgressBar) rootView.findViewById(R.id.progressBarRevisit);
         if (pbSync != null) {
             pbSync.setIndeterminate(true);
@@ -1680,7 +1663,7 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
 
     //RK
 
-////bmp 07-Jul-25
+    ////bmp 07-Jul-25
     ActivityResultLauncher<Intent> startActivityIntent = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             new ActivityResultCallback<ActivityResult>() {
@@ -1865,7 +1848,7 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
         TextView textView = (TextView) dialog.findViewById(android.R.id.message);
         textView.setTextSize(30);
     }
-//bmp 07-Jul-25
+    //bmp 07-Jul-25
     public void CreateAlertDialog(boolean enablePositiveButton, boolean enableNegativeButton) {
         dlgAlert = new AlertDialog.Builder(getContext());
         TextView tvTitle = new TextView(getContext());
@@ -2066,10 +2049,10 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, mainActivity.RevisitMemberList.get(i).VisitDetailsID);
                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, mainActivity.RevisitMemberList.get(i).ActualVisitDate);
                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus, mainActivity.RevisitMemberList.get(i).RevisitMemberStatus);
-                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, mainActivity.RevisitMemberList.get(i).ContactNumber);
+                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, mainActivity.RevisitMemberList.get(i).ContactNumber);
 //bmp 20-Mar-26
                     mainActivity.RevisitMemberList.get(i).CreditCheck = -1;
-                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, mainActivity.RevisitMemberList.get(i).CreditCheck);
+                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, mainActivity.RevisitMemberList.get(i).CreditCheck);
 //bmp 20-Mar-26
                     JSONObject postDataParams = new JSONObject();
                     try {
@@ -2210,6 +2193,11 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
                             (mainActivity.RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_HOMELOAN_REQUIRED) ||
                             (mainActivity.RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_TURNLOAN_REQUIRED) ) {
                         mainActivity.GetMemberCBCheck(mainActivity.RevisitMemberList.get(i).MemberID);
+//                    } else if(      (mainActivity.RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_LOAN_NOT_REQUIRED) ||
+//                                    (mainActivity.RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_LOAN_REQUIRED_GROUP_NOT_READY) ||
+//                                    (mainActivity.RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_ANOTHER_LOAN_CREDIT_REJECT) ||
+//                                    (mainActivity.RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_MOVEDTO_NEWPLACE_PERMANENT_BLACKLIST) ||
+//                                    (mainActivity.RevisitMemberList.get(i).VisitDetailsID == clsRevisitMember.REVISIT_REMARK_ID_NO_RATIONCARD) ) {
                     } else {
                         mainActivity.GetMemberLoanStatus(mainActivity.RevisitMemberList.get(i).MemberID);
                     }
@@ -2574,7 +2562,7 @@ public class RevisitFragment extends Fragment implements View.OnClickListener {
 ////            String whereClause = ufinDbContract.CreditValidityCheck.COLUMN_NAME_AdhaarNo + "=" + "'" + checkInfo.AdhaarNo + "'";
 //            String whereClause = ufinDbContract.CreditValidityCheck.COLUMN_NAME_AdhaarNo + "=" + "'" + checkInfo.AdhaarNo + "'"
 //                    + " and " + ufinDbContract.CreditValidityCheck.COLUMN_NAME_MainBorrowerAdhaarNo + "=" + "'" + checkInfo.MainBorrowerAdhaarNo + "'";
-////bmp 13-May-25
+    ////bmp 13-May-25
 //            long lTemp = 0;
 //            lTemp = db.update(ufinDbContract.CreditValidityCheck.TABLE_NAME, values, whereClause, null);
 //            if (lTemp <= 0) {

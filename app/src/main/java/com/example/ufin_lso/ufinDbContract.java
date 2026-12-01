@@ -592,6 +592,11 @@ public class ufinDbContract {
                         ")";
     }
 
+
+    //    http://localhost:50108/api/TabData/InsertTabMemberFamilyDetails?MemberFamilyDetailsID=26089&MemberID=213798&
+//    RefereceMemberID=123321&LoanAllowed=1&LoanNotAllowedReason=NA&Remarks=NA&MonthlyBhishi=500&MedicalExpenses=500&
+//    MonthlyInstallments=1000&RationCardNo=AC123655&RationCardType=White&WhoseContactNo=1&WhoRunsBusiness=123654&
+//    AddressOnRationcard=123654&LoanNotAllowedReasonId=1&HouseRentIncome=1500&Org_ID=1
     public static abstract class MemberFamilyDetails implements BaseColumns {
         public static final String TABLE_NAME = "M_MEMBER_FAMILY_DETAILS";
 
@@ -610,8 +615,7 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_WhoRunsBusiness = "WhoRunsBusiness";
         public static final String COLUMN_NAME_AddressOnRationcard = "AddressOnRationcard";
         public static final String COLUMN_NAME_LoanNotAllowedReasonId = "LoanNotAllowedReasonId";
-        public static final String COLUMN_NAME_FundExpense = "FundExpense";
-        public static final String COLUMN_NAME_BachatGatExpense = "BachatGatExpense";
+        public static final String COLUMN_NAME_HouseRentIncome = "HouseRentIncome";
 
         public static final String SQL_CREATE_MEMBER_FAMILY_DETAILS =
                 "CREATE TABLE " + TABLE_NAME + " (" +
@@ -629,12 +633,10 @@ public class ufinDbContract {
                         COLUMN_NAME_WhoseContactNo + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_WhoRunsBusiness + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_AddressOnRationcard + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_LoanNotAllowedReasonId + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_FundExpense + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_BachatGatExpense + INTEGER_TYPE +
+                        COLUMN_NAME_HouseRentIncome + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_LoanNotAllowedReasonId + INTEGER_TYPE +
                         ")";
     }
-
     public static abstract class PersonalImpactInfo implements BaseColumns {
         public static final String TABLE_NAME = "TD_Member_Personal_Impact_Info";
 
@@ -673,7 +675,12 @@ public class ufinDbContract {
                         COLUMN_NAME_IsActive + INTEGER_TYPE +
                         ")";
     }
-
+    //    http://localhost:50108/api/TabData/InsertTabMemberFamilyImpactInfo?MFamilyImpactID=123
+    //    &MemberFamilyDetailsID=26089&PerCapitaIncome=20000&HouseRentExpense=4000&FoodExpense=2500&
+    //    EducationExpense=1500&OtherExpenses=500&EncodedBy=73&ImpactEncodedDate=2026-11-16&UpdatedBy=13&
+    //    ImpactUpdatedDate=2026-11-16&IsActive=1&OtherIncomeLikePension=1000&PropertyTax=0&LightBill=200&
+    //    PaniPatti=500&UdhariExpense=0&InsuranceExpense=0&AnnPurnaRDADHP=500&OtherLoanInstallMent=1000&
+    //    LSO_ID=10&Org_ID=1
     public static abstract class FamilyImpactInfo implements BaseColumns {
         public static final String TABLE_NAME = "TD_Family_Impact_Info";
 
@@ -693,12 +700,10 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_PropertyTax = "PropertyTax";
         public static final String COLUMN_NAME_LightBill = "LightBill";
         public static final String COLUMN_NAME_PaniPatti = "PaniPatti";
-        public static final String COLUMN_NAME_SanSamarambhExpense = "SanSamarambhExpense";
-        public static final String COLUMN_NAME_PahuncharExpense = "PahuncharExpense";
-        public static final String COLUMN_NAME_PujaExpense = "PujaExpense";
         public static final String COLUMN_NAME_UdhariExpense = "UdhariExpense";
         public static final String COLUMN_NAME_InsuranceExpense = "InsuranceExpense";
         public static final String COLUMN_NAME_AnnPurnaRDADHP = "AnnPurnaRDADHP";
+        public static final String COLUMN_NAME_OtherLoanInstallMent = "OtherLoanInstallMent";
 
         public static final String SQL_CREATE_FAMILY_IMPACT_INFO =
                 "CREATE TABLE " + TABLE_NAME + " (" +
@@ -713,20 +718,17 @@ public class ufinDbContract {
                         COLUMN_NAME_ImpactEncodedDate + TEXT_TYPE + COMMA_SEP +
                         COLUMN_NAME_UpdatedBy + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_ImpactUpdatedDate + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_IsActive + INTEGER_TYPE +
                         COLUMN_NAME_OtherIncomeLikePension + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_PropertyTax + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_LightBill + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_PaniPatti + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_SanSamarambhExpense + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_PahuncharExpense + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_PujaExpense + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_UdhariExpense + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_InsuranceExpense + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_AnnPurnaRDADHP + INTEGER_TYPE +
+                        COLUMN_NAME_AnnPurnaRDADHP + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_OtherLoanInstallMent + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_IsActive + INTEGER_TYPE +
                         ")";
     }
-
     public static abstract class MemberAddress implements BaseColumns {
         public static final String TABLE_NAME = "M_ADDRESS";
 
@@ -1159,6 +1161,16 @@ public class ufinDbContract {
                         ")";
     }
 
+    //ClusterID|Cluster|CommunityID|Community|CenterID|GroupID|GroupName|MemberID|MemberName|
+// SavingAccNo|ContactNo|ListType|LastLoanAmt|NewLoanAmt|HomeLoanAmount|LoanCycle|
+// MaritalStatus|OwnHouse|CreditBureau|PromotionDate|LastVisitDetailsID|BusinessID|
+// LoanGuarantorName|LoanGuarantorRelation|LastCenterID|LastGroupID|MaturityDate|Arrears|
+// ThakitAMount|ComMeetingDate|LoanDisbursementDate|incentiveRegularLoanRepay|
+// incentiveRegularRDpay|incentiveRegularADHPpay|incentiveAGMAttendance|CurrentJLGBalance|
+// UpFrontJLGBalance|incentiveATypeGroup|incentiveRequiredJLGAvailable|
+// incentiveComMeetingAttendance|TotalScore|IncentiveBTypeGroup|ScoreATypeGroup|
+// ScoreBTypeGroup|ScoreRegularLoanRepay|ScoreRequiredJLGAvailable|ScoreRegularRDpay|
+// ScoreRegularADHPpay|ScoreComMeetingAttendance|ScoreAGMAttendance
     public static abstract class PunarbhetSchedule implements BaseColumns {
         public static final String TABLE_NAME = "TD_PromotionLists";
 
@@ -1172,60 +1184,34 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_MemberID = "MemberID";
         public static final String COLUMN_NAME_MemberName = "MemberName";
         public static final String COLUMN_NAME_SavingAccNo = "SavingAccNo";
-        public static final String COLUMN_NAME_ContactNumber = "ContactNumber";
+        public static final String COLUMN_NAME_ContactNo = "ContactNo";
         public static final String COLUMN_NAME_ListType = "ListType";
-        public static final String COLUMN_NAME_LastLoanAmount = "LastLoanAmount";
-        public static final String COLUMN_NAME_NewLoanAmount = "NewLoanAmount";
-        //        public static final String COLUMN_NAME_PrevMaxLoanAmount = "PrevMaxLoanAmount";
+        public static final String COLUMN_NAME_LastLoanAmt = "LastLoanAmt";
+        public static final String COLUMN_NAME_NewLoanAmt = "NewLoanAmt";
         public static final String COLUMN_NAME_HomeLoanAmount = "HomeLoanAmount";
         public static final String COLUMN_NAME_LoanCycle = "LoanCycle";
-        public static final String COLUMN_NAME_MaritalStatusID = "MaritalStatusID";
+        public static final String COLUMN_NAME_MaritalStatus = "MaritalStatus";
         public static final String COLUMN_NAME_OwnHouse = "OwnHouse";
-        public static final String COLUMN_NAME_CreditBureauCheck = "CreditBureauCheck";
-        public static final String COLUMN_NAME_VisitDate = "VisitDate";
+        public static final String COLUMN_NAME_CreditBureau = "CreditBureau";
+        public static final String COLUMN_NAME_PromotionDate = "PromotionDate";
         public static final String COLUMN_NAME_LastVisitDetailsID = "LastVisitDetailsID";
         public static final String COLUMN_NAME_BusinessID = "BusinessID";
         public static final String COLUMN_NAME_LoanGuarantorName = "LoanGuarantorName";
-        public static final String COLUMN_NAME_LoanGuarantorRelationID = "LoanGuarantorRelationID";
+        public static final String COLUMN_NAME_LoanGuarantorRelation = "LoanGuarantorRelation";
         public static final String COLUMN_NAME_LastCenterID = "LastCenterID";
         public static final String COLUMN_NAME_LastGroupID = "LastGroupID";
         public static final String COLUMN_NAME_MaturityDate = "MaturityDate";
         public static final String COLUMN_NAME_LongMaturityDate = "LongMaturityDate";
-        public static final String COLUMN_NAME_BalanceAmount = "BalanceAmount";
-        public static final String COLUMN_NAME_OverdueAmount = "OverdueAmount";
+        public static final String COLUMN_NAME_Arrears = "Arrears";
+        public static final String COLUMN_NAME_ThakitAMount = "ThakitAMount";
         public static final String COLUMN_NAME_ComMeetingDate = "ComMeetingDate";
         public static final String COLUMN_NAME_LoanDisbursementDate = "LoanDisbursementDate";
-
-        public static final String COLUMN_NAME_incentiveGenuineBTypeGroup = "incentiveGenuineBTypeGroup";
         public static final String COLUMN_NAME_incentiveRegularLoanRepay = "incentiveRegularLoanRepay";
-        public static final String COLUMN_NAME_incentiveNotWithdrawingSavingsShares = "incentiveNotWithdrawingSavingsShares";
         public static final String COLUMN_NAME_incentiveRegularRDpay = "incentiveRegularRDpay";
         public static final String COLUMN_NAME_incentiveRegularADHPpay = "incentiveRegularADHPpay";
         public static final String COLUMN_NAME_incentiveAGMAttendance = "incentiveAGMAttendance";
-
-        public static final String COLUMN_NAME_ActualVisitDate = "ActualVisitDate";
-        public static final String COLUMN_NAME_VisitDetailsID = "VisitDetailsID";
-        public static final String COLUMN_NAME_RevisitStatus = "RevisitStatus";
-        public static final String COLUMN_NAME_LastCycleGroupContinued = "LastCycleGroupContinued";
-
-        public static final String COLUMN_NAME_incentiveCommunityMeetingNoAttendance = "incentiveCommunityMeetingNoAttendance";
-        public static final String COLUMN_NAME_incentiveCommunityMeetingPartAttendance = "incentiveCommunityMeetingPartAttendance";
-        public static final String COLUMN_NAME_incentiveCommunityMeetingFullAttendance = "incentiveCommunityMeetingFullAttendance";
-        public static final String COLUMN_NAME_NextLoanOfferAmount = "NextLoanOfferAmount";
-        public static final String COLUMN_NAME_incentiveGenuineGradeGroup = "incentiveGenuineGradeGroup";
-        public static final String COLUMN_NAME_incentiveLowPrevMaxLoanAmount = "incentiveLowPrevMaxLoanAmount";
-        public static final String COLUMN_NAME_flagNewMember = "flagNewMember";
-        public static final String COLUMN_NAME_UpFrontJLGBalance = "UpFrontJLGBalance";
         public static final String COLUMN_NAME_CurrentJLGBalance = "CurrentJLGBalance";
-        //bmp 25-Mar-26
-        public static final String COLUMN_NAME_CBTotalLoanBalance = "CBTotalLoanBalance";
-        public static final String COLUMN_NAME_CBNoOfActiveLoans = "CBNoOfActiveLoans";
-        public static final String COLUMN_NAME_CBScore = "CBScore";
-        public static final String COLUMN_NAME_CBRemark = "CBRemark";
-        public static final String COLUMN_NAME_EnquiryDate = "EnquiryDate";
-        public static final String COLUMN_NAME_LastLoanStatus = "LastLoanStatus";
-        //new promotion list columns (stored as received: number / NA / null)
-        public static final String COLUMN_NAME_CreditBureau = "CreditBureau";
+        public static final String COLUMN_NAME_UpFrontJLGBalance = "UpFrontJLGBalance";
         public static final String COLUMN_NAME_incentiveATypeGroup = "incentiveATypeGroup";
         public static final String COLUMN_NAME_incentiveRequiredJLGAvailable = "incentiveRequiredJLGAvailable";
         public static final String COLUMN_NAME_incentiveComMeetingAttendance = "incentiveComMeetingAttendance";
@@ -1239,7 +1225,24 @@ public class ufinDbContract {
         public static final String COLUMN_NAME_ScoreRegularADHPpay = "ScoreRegularADHPpay";
         public static final String COLUMN_NAME_ScoreComMeetingAttendance = "ScoreComMeetingAttendance";
         public static final String COLUMN_NAME_ScoreAGMAttendance = "ScoreAGMAttendance";
-        //bmp 25-Mar-26
+
+        public static final String COLUMN_NAME_incentiveNotWithdrawingSavingsShares = "incentiveNotWithdrawingSavingsShares";
+        public static final String COLUMN_NAME_ActualVisitDate = "ActualVisitDate";
+        public static final String COLUMN_NAME_VisitDetailsID = "VisitDetailsID";
+        public static final String COLUMN_NAME_RevisitStatus = "RevisitStatus";
+        public static final String COLUMN_NAME_LastCycleGroupContinued = "LastCycleGroupContinued";
+        //        public static final String COLUMN_NAME_incentiveCommunityMeetingNoAttendance = "incentiveCommunityMeetingNoAttendance";
+//        public static final String COLUMN_NAME_incentiveCommunityMeetingPartAttendance = "incentiveCommunityMeetingPartAttendance";
+//        public static final String COLUMN_NAME_incentiveCommunityMeetingFullAttendance = "incentiveCommunityMeetingFullAttendance";
+//        public static final String COLUMN_NAME_NextLoanOfferAmount = "NextLoanOfferAmount";
+//        public static final String COLUMN_NAME_incentiveLowPrevMaxLoanAmount = "incentiveLowPrevMaxLoanAmount";
+//        public static final String COLUMN_NAME_flagNewMember = "flagNewMember";
+//        public static final String COLUMN_NAME_CBTotalLoanBalance = "CBTotalLoanBalance";
+//        public static final String COLUMN_NAME_CBNoOfActiveLoans = "CBNoOfActiveLoans";
+//        public static final String COLUMN_NAME_CBScore = "CBScore";
+//        public static final String COLUMN_NAME_CBRemark = "CBRemark";
+//        public static final String COLUMN_NAME_EnquiryDate = "EnquiryDate";
+//        public static final String COLUMN_NAME_LastLoanStatus = "LastLoanStatus";
         public static final String SQL_CREATE_PUNARBHET_SCHEDULE =
                 "CREATE TABLE " + TABLE_NAME + " (" +
                         COLUMN_NAME_ClusterID + INTEGER_TYPE + COMMA_SEP +
@@ -1252,55 +1255,63 @@ public class ufinDbContract {
                         COLUMN_NAME_MemberID + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_MemberName + TEXT_TYPE + COMMA_SEP +
                         COLUMN_NAME_SavingAccNo + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_ContactNumber + TEXT_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ContactNo + TEXT_TYPE + COMMA_SEP +
                         COLUMN_NAME_ListType + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_LastLoanAmount + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_NewLoanAmount + INTEGER_TYPE + COMMA_SEP +
-//                        COLUMN_NAME_PrevMaxLoanAmount + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_LastLoanAmt + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_NewLoanAmt + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_HomeLoanAmount + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_LoanCycle + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_MaritalStatusID + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_MaritalStatus + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_OwnHouse + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_CreditBureauCheck + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_VisitDate + TEXT_TYPE + COMMA_SEP +
+                        COLUMN_NAME_CreditBureau + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_PromotionDate + TEXT_TYPE + COMMA_SEP +
                         COLUMN_NAME_LastVisitDetailsID + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_BusinessID + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_LoanGuarantorName + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_LoanGuarantorRelationID + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_LoanGuarantorRelation + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_LastCenterID + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_LastGroupID + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_MaturityDate + TEXT_TYPE + COMMA_SEP +
                         COLUMN_NAME_LongMaturityDate + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_BalanceAmount + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_OverdueAmount + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_Arrears + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ThakitAMount + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_ComMeetingDate + TEXT_TYPE + COMMA_SEP +
                         COLUMN_NAME_LoanDisbursementDate + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_incentiveGenuineBTypeGroup + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_incentiveRegularLoanRepay + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_incentiveNotWithdrawingSavingsShares + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_incentiveRegularRDpay + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_incentiveRegularADHPpay + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_incentiveAGMAttendance + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_CurrentJLGBalance + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_UpFrontJLGBalance + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_incentiveATypeGroup + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_incentiveRequiredJLGAvailable + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_incentiveComMeetingAttendance + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_TotalScore + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_IncentiveBTypeGroup + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ScoreATypeGroup + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ScoreBTypeGroup + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ScoreRegularLoanRepay + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ScoreRequiredJLGAvailable + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ScoreRegularRDpay + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ScoreRegularADHPpay + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ScoreComMeetingAttendance + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_ScoreAGMAttendance + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_ActualVisitDate + TEXT_TYPE + COMMA_SEP +
                         COLUMN_NAME_VisitDetailsID + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_RevisitStatus + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_LastCycleGroupContinued + INTEGER_TYPE + COMMA_SEP +
-
-                        COLUMN_NAME_incentiveCommunityMeetingNoAttendance + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_incentiveCommunityMeetingPartAttendance + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_incentiveCommunityMeetingFullAttendance + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_NextLoanOfferAmount + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_incentiveGenuineGradeGroup + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_incentiveLowPrevMaxLoanAmount + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_UpFrontJLGBalance + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_CurrentJLGBalance + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_CBTotalLoanBalance + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_CBNoOfActiveLoans + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_CBScore + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_CBRemark + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_EnquiryDate + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_LastLoanStatus + TEXT_TYPE + COMMA_SEP +
-                        COLUMN_NAME_flagNewMember + INTEGER_TYPE +
+                        COLUMN_NAME_LastCycleGroupContinued + INTEGER_TYPE +
+//                        COLUMN_NAME_incentiveNotWithdrawingSavingsShares + INTEGER_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_incentiveCommunityMeetingPartAttendance + INTEGER_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_incentiveCommunityMeetingFullAttendance + INTEGER_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_NextLoanOfferAmount + INTEGER_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_incentiveLowPrevMaxLoanAmount + INTEGER_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_CBTotalLoanBalance + INTEGER_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_CBNoOfActiveLoans + INTEGER_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_CBScore + INTEGER_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_CBRemark + TEXT_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_EnquiryDate + TEXT_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_LastLoanStatus + TEXT_TYPE + COMMA_SEP +
+//                        COLUMN_NAME_flagNewMember + INTEGER_TYPE +
                         ")";
     }
     public static abstract class PunarbhetVisitDetailsMatser implements BaseColumns {

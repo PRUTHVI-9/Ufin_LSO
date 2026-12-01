@@ -77,37 +77,37 @@ public class ArchivedListFragment extends Fragment implements View.OnClickListen
     public static final int ufin_REVISIT_DIALOG_STATE_NONE                          = 0;
     public static final int ufin_REVISIT_DIALOG_STATE_REVISIT_PENDING               = 1;
     public static final int ufin_REVISIT_DIALOG_STATE_CLOSE                         = 2;
-//bmp 03-Jul-25
+    //bmp 03-Jul-25
     public static final int ufin_REVISIT_DIALOG_STATE_NO_RECORD_FOUND               = 3;
-//bmp 03-Jul-25
+    //bmp 03-Jul-25
     public static final int ufin_REVISIT_DIALOG_STATE_ADDITIONAL_JLG                = 4;
 
     public static final String MSG_ufin_REVISIT_PENDING =
             "पुनर्भेट रिमार्क भरणे बाकी:";
     public static final String MSG_ufin_REVISIT_CONFIRM_CLOSE =
             "Press OK to Close Without Saving Changes";
-//bmp 03-Jul-25
+    //bmp 03-Jul-25
     public static final String MSG_ufin_REVISIT_NO_RECORD_FOUND =
 //            "Matching Record Not Found.";
-        "इतर मेंबर रेकॉर्ड सापडला नाही.";
+            "इतर मेंबर रेकॉर्ड सापडला नाही.";
 //bmp 03-Jul-25
 
     public AlertDialog.Builder dlgAlert;
     public static int dlgState = ufin_REVISIT_DIALOG_STATE_NONE;;
-//bmp 03-Jul-25
+    //bmp 03-Jul-25
 //    final ArrayList<String> alRevisitDate = new ArrayList<>();
 //    final ArrayList<String> alRevisitDateDDMMYY = new ArrayList<>();
 //    final ArrayList<String> alRevisitListType = new ArrayList<>();
 //bmp 03-Jul-25
     String strSelectSavingAccNo;
-//bmp 03-Jul-25
+    //bmp 03-Jul-25
 //    String strSelectListType;
 //    long lSelectCommunityID;
 //bmp 03-Jul-25
     final ArrayList<Long> alMDWithinLimitGroupID = new ArrayList<>();
     final ArrayList<Integer> alMDWithinLimitGroup_MemerIndex = new ArrayList<>();
     public static final int MAX_PHOTO_FILESIZE             = (4 * 1024 * 1024);
-//    public static final int MAX_PHOTO_FILESIZE             = (8 * 1024 * 1024);
+    //    public static final int MAX_PHOTO_FILESIZE             = (8 * 1024 * 1024);
     int IDRequest = -1;
 
     public ArchivedListFragment() {
@@ -342,20 +342,20 @@ public class ArchivedListFragment extends Fragment implements View.OnClickListen
 //            else
 //                seq = alRevisitListType.size();
 //bmp 03-Jul-25
-            for(int i=0; i<mainActivity.RevisitMemberList.size(); i++) {
-                String strSavingAccNo = mainActivity.RevisitMemberList.get(i).SavingAccNo;
-                if ((!strSelectSavingAccNo.isEmpty()) && (!strSelectSavingAccNo.equalsIgnoreCase(strSavingAccNo)))
-                    continue;
+        for(int i=0; i<mainActivity.RevisitMemberList.size(); i++) {
+            String strSavingAccNo = mainActivity.RevisitMemberList.get(i).SavingAccNo;
+            if ((!strSelectSavingAccNo.isEmpty()) && (!strSelectSavingAccNo.equalsIgnoreCase(strSavingAccNo)))
+                continue;
 //bmp 07-Jul-25
-                String strListType = mainActivity.RevisitMemberList.get(i).ListType;
-                if (    !strListType.equalsIgnoreCase("Cream") &&
-                        !strListType.equalsIgnoreCase("White") &&
-                        !strListType.equalsIgnoreCase("Blue") &&
-                        !strListType.equalsIgnoreCase("NewMember") &&
-                        !strListType.equalsIgnoreCase("DeActive") &&
-                        !strListType.equalsIgnoreCase("Other")
-                )
-                    continue;
+            String strListType = mainActivity.RevisitMemberList.get(i).ListType;
+            if (    !strListType.equalsIgnoreCase("Cream") &&
+                    !strListType.equalsIgnoreCase("White") &&
+                    !strListType.equalsIgnoreCase("Blue") &&
+                    !strListType.equalsIgnoreCase("NewMember") &&
+                    !strListType.equalsIgnoreCase("DeActive") &&
+                    !strListType.equalsIgnoreCase("Other")
+            )
+                continue;
 //bmp 07-Jul-25
 //                if ((!strSelectListType.isEmpty()) && (!strListType.equalsIgnoreCase(strSelectListType)))
 //                    continue;
@@ -363,174 +363,174 @@ public class ArchivedListFragment extends Fragment implements View.OnClickListen
 //                    continue;
 //                if( (lSelectCommunityID != 0) && (lSelectCommunityID != mainActivity.RevisitMemberList.get(i).CommunityID) )
 //                    continue;
-                if ((mainActivity.RevisitMemberList.get(i).RevisitMemberStatus != clsRevisitMember.REVISIT_MEMBER_STATUS_SCHEDULED) &&
-                        (mainActivity.RevisitMemberList.get(i).RevisitMemberStatus != clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED))
-                    continue;
+            if ((mainActivity.RevisitMemberList.get(i).RevisitMemberStatus != clsRevisitMember.REVISIT_MEMBER_STATUS_SCHEDULED) &&
+                    (mainActivity.RevisitMemberList.get(i).RevisitMemberStatus != clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED))
+                continue;
 
-                LinearLayout llv = new LinearLayout(mainActivity.getBaseContext());
-                llv.setOrientation(LinearLayout.VERTICAL);
-                llv.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                LinearLayout llh1 = new LinearLayout(mainActivity.getBaseContext());
-                llh1.setOrientation(LinearLayout.HORIZONTAL);
-                llh1.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                LinearLayout llh2 = new LinearLayout(mainActivity.getBaseContext());
-                llh2.setOrientation(LinearLayout.HORIZONTAL);
-                llh2.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                LinearLayout llh3 = new LinearLayout(mainActivity.getBaseContext());
-                llh3.setOrientation(LinearLayout.HORIZONTAL);
-                llh3.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                LinearLayout llh4 = new LinearLayout(mainActivity.getBaseContext());
-                llh4.setOrientation(LinearLayout.HORIZONTAL);
-                llh4.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                LinearLayout llh5 = new LinearLayout(mainActivity.getBaseContext());
-                llh5.setOrientation(LinearLayout.HORIZONTAL);
-                llh5.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                LinearLayout llh6 = new LinearLayout(mainActivity.getBaseContext());
-                llh6.setOrientation(LinearLayout.HORIZONTAL);
-                llh6.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
+            LinearLayout llv = new LinearLayout(mainActivity.getBaseContext());
+            llv.setOrientation(LinearLayout.VERTICAL);
+            llv.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            LinearLayout llh1 = new LinearLayout(mainActivity.getBaseContext());
+            llh1.setOrientation(LinearLayout.HORIZONTAL);
+            llh1.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            LinearLayout llh2 = new LinearLayout(mainActivity.getBaseContext());
+            llh2.setOrientation(LinearLayout.HORIZONTAL);
+            llh2.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            LinearLayout llh3 = new LinearLayout(mainActivity.getBaseContext());
+            llh3.setOrientation(LinearLayout.HORIZONTAL);
+            llh3.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            LinearLayout llh4 = new LinearLayout(mainActivity.getBaseContext());
+            llh4.setOrientation(LinearLayout.HORIZONTAL);
+            llh4.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            LinearLayout llh5 = new LinearLayout(mainActivity.getBaseContext());
+            llh5.setOrientation(LinearLayout.HORIZONTAL);
+            llh5.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            LinearLayout llh6 = new LinearLayout(mainActivity.getBaseContext());
+            llh6.setOrientation(LinearLayout.HORIZONTAL);
+            llh6.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
 
-                TextView tvCenterGroup = new TextView(mainActivity.getBaseContext());
-                tvCenterGroup.setTextSize(24);
-                tvCenterGroup.setTextColor(tvref.getTextColors());
-                tvCenterGroup.setTypeface(Typeface.DEFAULT_BOLD);
-                tvCenterGroup.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvCenterGroup.setGravity(Gravity.CENTER_VERTICAL);
+            TextView tvCenterGroup = new TextView(mainActivity.getBaseContext());
+            tvCenterGroup.setTextSize(24);
+            tvCenterGroup.setTextColor(tvref.getTextColors());
+            tvCenterGroup.setTypeface(Typeface.DEFAULT_BOLD);
+            tvCenterGroup.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvCenterGroup.setGravity(Gravity.CENTER_VERTICAL);
 
-                TextView tvGroupType = new TextView(mainActivity.getBaseContext());
-                tvGroupType.setTextSize(24);
-                tvGroupType.setTextColor(tvref.getTextColors());
-                tvGroupType.setTypeface(Typeface.DEFAULT_BOLD);
-                tvGroupType.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvGroupType.setGravity(Gravity.CENTER_VERTICAL);
-                tvGroupType.setText("NoLoan");
-                tvGroupType.setBackgroundColor(Color.CYAN);
-                tvGroupType.setVisibility(View.INVISIBLE);
+            TextView tvGroupType = new TextView(mainActivity.getBaseContext());
+            tvGroupType.setTextSize(24);
+            tvGroupType.setTextColor(tvref.getTextColors());
+            tvGroupType.setTypeface(Typeface.DEFAULT_BOLD);
+            tvGroupType.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvGroupType.setGravity(Gravity.CENTER_VERTICAL);
+            tvGroupType.setText("NoLoan");
+            tvGroupType.setBackgroundColor(Color.CYAN);
+            tvGroupType.setVisibility(View.INVISIBLE);
 
-                TextView tvListType = new TextView(mainActivity.getBaseContext());
-                tvListType.setTextSize(24);
-                tvListType.setTextColor(tvref.getTextColors());
-                tvListType.setTypeface(Typeface.DEFAULT_BOLD);
-                tvListType.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvListType.setGravity(Gravity.CENTER_VERTICAL);
-                tvListType.setPadding(5, 0, 0, 0);
+            TextView tvListType = new TextView(mainActivity.getBaseContext());
+            tvListType.setTextSize(24);
+            tvListType.setTextColor(tvref.getTextColors());
+            tvListType.setTypeface(Typeface.DEFAULT_BOLD);
+            tvListType.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvListType.setGravity(Gravity.CENTER_VERTICAL);
+            tvListType.setPadding(5, 0, 0, 0);
 
-                TextView tvContactNumber = new TextView(mainActivity.getBaseContext());
-                tvContactNumber.setTextSize(24);
-                tvContactNumber.setTextColor(tvref.getTextColors());
-                tvContactNumber.setTypeface(Typeface.DEFAULT_BOLD);
-                tvContactNumber.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvContactNumber.setGravity(Gravity.CENTER_VERTICAL);
-                tvContactNumber.setText("M:");
-                EditText etContactNumber = new EditText(mainActivity.getBaseContext());
-                etContactNumber.setTextSize(24);
-                etContactNumber.setTextColor(tvref.getTextColors());
-                etContactNumber.setTypeface(Typeface.DEFAULT_BOLD);
-                etContactNumber.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                etContactNumber.setGravity(Gravity.CENTER_VERTICAL);
-                etContactNumber.setSingleLine();
-                etContactNumber.setMaxLines(1);
-                etContactNumber.setImeOptions(EditorInfo.IME_ACTION_DONE);
-                etContactNumber.setInputType(EditorInfo.TYPE_CLASS_PHONE);
-                etContactNumber.setPadding(0, 0, 5, 0);
-                etContactNumber.setId(i+1000);
-                etContactNumber.setOnEditorActionListener(new TextView.OnEditorActionListener() {
-                    @Override
-                    public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                        if (actionId == EditorInfo.IME_ACTION_DONE) {
-                            String strTemp = v.getText().toString();
-                            if(strTemp == null)
-                                strTemp = "0";
-                            else if(strTemp.isEmpty())
-                                strTemp = "0";
-                            else if(strTemp.length() != 10)
-                                strTemp = "0";
-                            if(!strTemp.equalsIgnoreCase("0")) {
-                                int iIndex = v.getId();
-                                iIndex = iIndex - 1000;
-                                mainActivity.RevisitMemberList.get(iIndex).ContactNumber = strTemp;
-                                ((EditText) v).setBackgroundColor(Color.CYAN);
-                            } else {
-                                int iIndex = v.getId();
-                                iIndex = iIndex - 1000;
-                                v.setText(mainActivity.RevisitMemberList.get(iIndex).ContactNumber);
-                            }
-                            InputMethodManager inputManager = (InputMethodManager) mainActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
-                            inputManager.hideSoftInputFromWindow(rootView.getWindowToken(), InputMethodManager.HIDE_NOT_ALWAYS);
-
-                        }
-                        return false;
-                    }
-                });
-                etContactNumber.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-                    @Override
-                    public void onFocusChange(View view, boolean hasFocus) {
-                        if (hasFocus) {
+            TextView tvContactNumber = new TextView(mainActivity.getBaseContext());
+            tvContactNumber.setTextSize(24);
+            tvContactNumber.setTextColor(tvref.getTextColors());
+            tvContactNumber.setTypeface(Typeface.DEFAULT_BOLD);
+            tvContactNumber.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvContactNumber.setGravity(Gravity.CENTER_VERTICAL);
+            tvContactNumber.setText("M:");
+            EditText etContactNumber = new EditText(mainActivity.getBaseContext());
+            etContactNumber.setTextSize(24);
+            etContactNumber.setTextColor(tvref.getTextColors());
+            etContactNumber.setTypeface(Typeface.DEFAULT_BOLD);
+            etContactNumber.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            etContactNumber.setGravity(Gravity.CENTER_VERTICAL);
+            etContactNumber.setSingleLine();
+            etContactNumber.setMaxLines(1);
+            etContactNumber.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            etContactNumber.setInputType(EditorInfo.TYPE_CLASS_PHONE);
+            etContactNumber.setPadding(0, 0, 5, 0);
+            etContactNumber.setId(i+1000);
+            etContactNumber.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                @Override
+                public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                    if (actionId == EditorInfo.IME_ACTION_DONE) {
+                        String strTemp = v.getText().toString();
+                        if(strTemp == null)
+                            strTemp = "0";
+                        else if(strTemp.isEmpty())
+                            strTemp = "0";
+                        else if(strTemp.length() != 10)
+                            strTemp = "0";
+                        if(!strTemp.equalsIgnoreCase("0")) {
+                            int iIndex = v.getId();
+                            iIndex = iIndex - 1000;
+                            mainActivity.RevisitMemberList.get(iIndex).ContactNumber = strTemp;
+                            ((EditText) v).setBackgroundColor(Color.CYAN);
                         } else {
-                            String strTemp = ((EditText) view).getText().toString();
-                            if(strTemp == null)
-                                strTemp = "0";
-                            else if(strTemp.isEmpty())
-                                strTemp = "0";
-                            else if(strTemp.length() != 10)
-                                strTemp = "0";
-                            if(!strTemp.equalsIgnoreCase("0")) {
-                                int iIndex = view.getId();
-                                iIndex = iIndex - 1000;
-                                mainActivity.RevisitMemberList.get(iIndex).ContactNumber = strTemp;
-                                ((EditText) view).setBackgroundColor(Color.CYAN);
-                            } else {
-                                int iIndex = view.getId();
-                                iIndex = iIndex - 1000;
-                                ((EditText) view).setText(mainActivity.RevisitMemberList.get(iIndex).ContactNumber);
-                            }
-                            InputMethodManager inputManager = (InputMethodManager) mainActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
-                            inputManager.hideSoftInputFromWindow(rootView.getWindowToken(), InputMethodManager.HIDE_NOT_ALWAYS);
+                            int iIndex = v.getId();
+                            iIndex = iIndex - 1000;
+                            v.setText(mainActivity.RevisitMemberList.get(iIndex).ContactNumber);
                         }
+                        InputMethodManager inputManager = (InputMethodManager) mainActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                        inputManager.hideSoftInputFromWindow(rootView.getWindowToken(), InputMethodManager.HIDE_NOT_ALWAYS);
+
                     }
-                });
+                    return false;
+                }
+            });
+            etContactNumber.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+                @Override
+                public void onFocusChange(View view, boolean hasFocus) {
+                    if (hasFocus) {
+                    } else {
+                        String strTemp = ((EditText) view).getText().toString();
+                        if(strTemp == null)
+                            strTemp = "0";
+                        else if(strTemp.isEmpty())
+                            strTemp = "0";
+                        else if(strTemp.length() != 10)
+                            strTemp = "0";
+                        if(!strTemp.equalsIgnoreCase("0")) {
+                            int iIndex = view.getId();
+                            iIndex = iIndex - 1000;
+                            mainActivity.RevisitMemberList.get(iIndex).ContactNumber = strTemp;
+                            ((EditText) view).setBackgroundColor(Color.CYAN);
+                        } else {
+                            int iIndex = view.getId();
+                            iIndex = iIndex - 1000;
+                            ((EditText) view).setText(mainActivity.RevisitMemberList.get(iIndex).ContactNumber);
+                        }
+                        InputMethodManager inputManager = (InputMethodManager) mainActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
+                        inputManager.hideSoftInputFromWindow(rootView.getWindowToken(), InputMethodManager.HIDE_NOT_ALWAYS);
+                    }
+                }
+            });
 
-                TextView tvSavingAccNo = new TextView(mainActivity.getBaseContext());
-                tvSavingAccNo.setTextSize(24);
-                tvSavingAccNo.setTextColor(tvref.getTextColors());
-                tvSavingAccNo.setTypeface(Typeface.DEFAULT_BOLD);
-                tvSavingAccNo.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvSavingAccNo.setGravity(Gravity.CENTER_VERTICAL);
+            TextView tvSavingAccNo = new TextView(mainActivity.getBaseContext());
+            tvSavingAccNo.setTextSize(24);
+            tvSavingAccNo.setTextColor(tvref.getTextColors());
+            tvSavingAccNo.setTypeface(Typeface.DEFAULT_BOLD);
+            tvSavingAccNo.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvSavingAccNo.setGravity(Gravity.CENTER_VERTICAL);
 
-                TextView tvMemberName = new TextView(mainActivity.getBaseContext());
-                tvMemberName.setTextSize(26);
-                tvMemberName.setTextColor(tvref.getTextColors());
-                tvMemberName.setTypeface(Typeface.DEFAULT_BOLD);
-                tvMemberName.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        1f));
-                tvMemberName.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+            TextView tvMemberName = new TextView(mainActivity.getBaseContext());
+            tvMemberName.setTextSize(26);
+            tvMemberName.setTextColor(tvref.getTextColors());
+            tvMemberName.setTypeface(Typeface.DEFAULT_BOLD);
+            tvMemberName.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    1f));
+            tvMemberName.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
 //bmp 04-Jul-25
 //                ImageButton imgbtPhotoRevisitProof = new ImageButton(mainActivity.getBaseContext());
 //                imgbtPhotoRevisitProof.setImageResource(R.drawable.ic_menu_camera);
@@ -586,470 +586,470 @@ public class ArchivedListFragment extends Fragment implements View.OnClickListen
 //                llhProof.addView(imgbtPhotoRevisitProof);
 //                llhProof.addView(imgbtPreviewRevisitProof);
 //bmp 04-Jul-25
-                TextView tvLastLoanAmount = new TextView(mainActivity.getBaseContext());
-                tvLastLoanAmount.setTextSize(26);
-                tvLastLoanAmount.setTextColor(tvref.getTextColors());
-                tvLastLoanAmount.setTypeface(Typeface.DEFAULT_BOLD);
-                tvLastLoanAmount.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvLastLoanAmount.setGravity(Gravity.CENTER_VERTICAL);
-                tvLastLoanAmount.setPadding(0, 0, 10, 0);
+            TextView tvLastLoanAmount = new TextView(mainActivity.getBaseContext());
+            tvLastLoanAmount.setTextSize(26);
+            tvLastLoanAmount.setTextColor(tvref.getTextColors());
+            tvLastLoanAmount.setTypeface(Typeface.DEFAULT_BOLD);
+            tvLastLoanAmount.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvLastLoanAmount.setGravity(Gravity.CENTER_VERTICAL);
+            tvLastLoanAmount.setPadding(0, 0, 10, 0);
 
-                TextView tvNewLoanAmount = new TextView(mainActivity.getBaseContext());
-                tvNewLoanAmount.setTextSize(26);
-                tvNewLoanAmount.setTextColor(tvref.getTextColors());
-                tvNewLoanAmount.setTypeface(Typeface.DEFAULT_BOLD);
-                tvNewLoanAmount.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvNewLoanAmount.setGravity(Gravity.CENTER_VERTICAL);
-                tvNewLoanAmount.setPadding(0, 0, 10, 0);
+            TextView tvNewLoanAmount = new TextView(mainActivity.getBaseContext());
+            tvNewLoanAmount.setTextSize(26);
+            tvNewLoanAmount.setTextColor(tvref.getTextColors());
+            tvNewLoanAmount.setTypeface(Typeface.DEFAULT_BOLD);
+            tvNewLoanAmount.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvNewLoanAmount.setGravity(Gravity.CENTER_VERTICAL);
+            tvNewLoanAmount.setPadding(0, 0, 10, 0);
 
-                TextView tvLoanCycle = new TextView(mainActivity.getBaseContext());
-                tvLoanCycle.setTextSize(26);
-                tvLoanCycle.setTextColor(tvref.getTextColors());
-                tvLoanCycle.setTypeface(Typeface.DEFAULT_BOLD);
-                tvLoanCycle.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvLoanCycle.setGravity(Gravity.CENTER_VERTICAL);
+            TextView tvLoanCycle = new TextView(mainActivity.getBaseContext());
+            tvLoanCycle.setTextSize(26);
+            tvLoanCycle.setTextColor(tvref.getTextColors());
+            tvLoanCycle.setTypeface(Typeface.DEFAULT_BOLD);
+            tvLoanCycle.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvLoanCycle.setGravity(Gravity.CENTER_VERTICAL);
 
-                TextView tvHomeLoanAmount = new TextView(mainActivity.getBaseContext());
-                tvHomeLoanAmount.setTextSize(26);
-                tvHomeLoanAmount.setTextColor(tvref.getTextColors());
-                tvHomeLoanAmount.setTypeface(Typeface.DEFAULT_BOLD);
-                tvHomeLoanAmount.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvHomeLoanAmount.setGravity(Gravity.CENTER_VERTICAL);
-                tvHomeLoanAmount.setPadding(0, 0, 10, 0);
+            TextView tvHomeLoanAmount = new TextView(mainActivity.getBaseContext());
+            tvHomeLoanAmount.setTextSize(26);
+            tvHomeLoanAmount.setTextColor(tvref.getTextColors());
+            tvHomeLoanAmount.setTypeface(Typeface.DEFAULT_BOLD);
+            tvHomeLoanAmount.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvHomeLoanAmount.setGravity(Gravity.CENTER_VERTICAL);
+            tvHomeLoanAmount.setPadding(0, 0, 10, 0);
 
-                TextView tvLastLoanDetails = new TextView(mainActivity.getBaseContext());
-                tvLastLoanDetails.setTextSize(24);
-                tvLastLoanDetails.setTextColor(tvref.getTextColors());
-                tvLastLoanDetails.setTypeface(Typeface.DEFAULT_BOLD);
-                tvLastLoanDetails.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvLastLoanDetails.setGravity(Gravity.CENTER_VERTICAL);
+            TextView tvLastLoanDetails = new TextView(mainActivity.getBaseContext());
+            tvLastLoanDetails.setTextSize(24);
+            tvLastLoanDetails.setTextColor(tvref.getTextColors());
+            tvLastLoanDetails.setTypeface(Typeface.DEFAULT_BOLD);
+            tvLastLoanDetails.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvLastLoanDetails.setGravity(Gravity.CENTER_VERTICAL);
 
-                TextView tvTargetComMeetingDate = new TextView(mainActivity.getBaseContext());
-                tvTargetComMeetingDate.setTextSize(24);
-                tvTargetComMeetingDate.setTextColor(tvref.getTextColors());
-                tvTargetComMeetingDate.setTypeface(Typeface.DEFAULT_BOLD);
-                tvTargetComMeetingDate.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvTargetComMeetingDate.setGravity(Gravity.CENTER_VERTICAL);
-                tvTargetComMeetingDate.setVisibility(View.VISIBLE);
+            TextView tvTargetComMeetingDate = new TextView(mainActivity.getBaseContext());
+            tvTargetComMeetingDate.setTextSize(24);
+            tvTargetComMeetingDate.setTextColor(tvref.getTextColors());
+            tvTargetComMeetingDate.setTypeface(Typeface.DEFAULT_BOLD);
+            tvTargetComMeetingDate.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvTargetComMeetingDate.setGravity(Gravity.CENTER_VERTICAL);
+            tvTargetComMeetingDate.setVisibility(View.VISIBLE);
 
-                TextView tvLastVisitDetails = new TextView(mainActivity.getBaseContext());
-                tvLastVisitDetails.setTextSize(20);
-                tvLastVisitDetails.setMarqueeRepeatLimit(-1);
-                tvLastVisitDetails.setSingleLine();
-                tvLastVisitDetails.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-                tvLastVisitDetails.setSelected(true);
+            TextView tvLastVisitDetails = new TextView(mainActivity.getBaseContext());
+            tvLastVisitDetails.setTextSize(20);
+            tvLastVisitDetails.setMarqueeRepeatLimit(-1);
+            tvLastVisitDetails.setSingleLine();
+            tvLastVisitDetails.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+            tvLastVisitDetails.setSelected(true);
 
-                tvLastVisitDetails.setFocusableInTouchMode(true);
-                tvLastVisitDetails.setFreezesText(true);
-                tvLastVisitDetails.setFocusable(true);
-                tvLastVisitDetails.setHorizontallyScrolling(true);
-                tvLastVisitDetails.setTextColor(tvref.getTextColors());
-                tvLastVisitDetails.setTypeface(Typeface.DEFAULT_BOLD);
-                tvLastVisitDetails.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        1f));
-                tvLastVisitDetails.setGravity(Gravity.CENTER_VERTICAL);
+            tvLastVisitDetails.setFocusableInTouchMode(true);
+            tvLastVisitDetails.setFreezesText(true);
+            tvLastVisitDetails.setFocusable(true);
+            tvLastVisitDetails.setHorizontallyScrolling(true);
+            tvLastVisitDetails.setTextColor(tvref.getTextColors());
+            tvLastVisitDetails.setTypeface(Typeface.DEFAULT_BOLD);
+            tvLastVisitDetails.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    1f));
+            tvLastVisitDetails.setGravity(Gravity.CENTER_VERTICAL);
 
-                TextView tvVisitDetails = new TextView(mainActivity.getBaseContext());
-                tvVisitDetails.setTextSize(24);
-                tvVisitDetails.setTextColor(tvref.getTextColors());
-                tvVisitDetails.setTypeface(Typeface.DEFAULT_BOLD);
-                tvVisitDetails.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvVisitDetails.setGravity(Gravity.CENTER_VERTICAL);
+            TextView tvVisitDetails = new TextView(mainActivity.getBaseContext());
+            tvVisitDetails.setTextSize(24);
+            tvVisitDetails.setTextColor(tvref.getTextColors());
+            tvVisitDetails.setTypeface(Typeface.DEFAULT_BOLD);
+            tvVisitDetails.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvVisitDetails.setGravity(Gravity.CENTER_VERTICAL);
 
-                TextView tvDummy = new TextView(mainActivity.getBaseContext());
-                tvDummy.setTextSize(26);
-                tvDummy.setTextColor(tvref.getTextColors());
-                tvDummy.setTypeface(Typeface.DEFAULT_BOLD);
-                tvDummy.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.WRAP_CONTENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tvDummy.setGravity(Gravity.CENTER_VERTICAL);
-                tvDummy.setText(" ");
+            TextView tvDummy = new TextView(mainActivity.getBaseContext());
+            tvDummy.setTextSize(26);
+            tvDummy.setTextColor(tvref.getTextColors());
+            tvDummy.setTypeface(Typeface.DEFAULT_BOLD);
+            tvDummy.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.WRAP_CONTENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tvDummy.setGravity(Gravity.CENTER_VERTICAL);
+            tvDummy.setText(" ");
 
-                ArrayAdapter<String> adapterVisitDetails = new ArrayAdapter<String>(mainActivity.getBaseContext(),
-                        R.layout.simple_spinner_item, mainActivity.VisitDetailsInMarathiMaster);
+            ArrayAdapter<String> adapterVisitDetails = new ArrayAdapter<String>(mainActivity.getBaseContext(),
+                    R.layout.simple_spinner_item, mainActivity.VisitDetailsInMarathiMaster);
+            if(mainActivity.RevisitMemberList.get(i).HomeLoanAmount > 0) {
+                adapterVisitDetails = new ArrayAdapter<String>(mainActivity.getBaseContext(),
+                        R.layout.simple_spinner_item, mainActivity.HomeLoanOfferVisitDetailsInMarathiMaster);
+            }
+            adapterVisitDetails.setDropDownViewResource(R.layout.simple_spinner_dropdown_item);
+            Spinner spVisitDetails = new Spinner(mainActivity.getBaseContext());
+            spVisitDetails.setAdapter(adapterVisitDetails);
+            spVisitDetails.setSelection(0);
+            if (mainActivity.RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED) {
                 if(mainActivity.RevisitMemberList.get(i).HomeLoanAmount > 0) {
-                    adapterVisitDetails = new ArrayAdapter<String>(mainActivity.getBaseContext(),
-                            R.layout.simple_spinner_item, mainActivity.HomeLoanOfferVisitDetailsInMarathiMaster);
-                }
-                adapterVisitDetails.setDropDownViewResource(R.layout.simple_spinner_dropdown_item);
-                Spinner spVisitDetails = new Spinner(mainActivity.getBaseContext());
-                spVisitDetails.setAdapter(adapterVisitDetails);
-                spVisitDetails.setSelection(0);
-                if (mainActivity.RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED) {
-                    if(mainActivity.RevisitMemberList.get(i).HomeLoanAmount > 0) {
-                        for (int k = 0; k < mainActivity.HomeLoanOfferVisitDetailsIDMaster.size(); k++) {
-                            if (mainActivity.RevisitMemberList.get(i).VisitDetailsID == mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(k)) {
-                                spVisitDetails.setSelection(k);
-                                break;
-                            }
+                    for (int k = 0; k < mainActivity.HomeLoanOfferVisitDetailsIDMaster.size(); k++) {
+                        if (mainActivity.RevisitMemberList.get(i).VisitDetailsID == mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(k)) {
+                            spVisitDetails.setSelection(k);
+                            break;
                         }
-                    } else {
-                        for (int k = 0; k < mainActivity.VisitDetailsIDMaster.size(); k++) {
-                            if (mainActivity.RevisitMemberList.get(i).VisitDetailsID == mainActivity.VisitDetailsIDMaster.get(k)) {
-                                spVisitDetails.setSelection(k);
-                                break;
-                            }
+                    }
+                } else {
+                    for (int k = 0; k < mainActivity.VisitDetailsIDMaster.size(); k++) {
+                        if (mainActivity.RevisitMemberList.get(i).VisitDetailsID == mainActivity.VisitDetailsIDMaster.get(k)) {
+                            spVisitDetails.setSelection(k);
+                            break;
                         }
                     }
                 }
-                spVisitDetails.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                        if (position == 0)
+            }
+            spVisitDetails.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (position == 0)
+                        return;
+                    if(mainActivity.RevisitMemberList.get(parent.getId()).HomeLoanAmount > 0) {
+                        if (mainActivity.RevisitMemberList.get(parent.getId()).VisitDetailsID == mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position))
                             return;
+                    } else {
+                        if (mainActivity.RevisitMemberList.get(parent.getId()).VisitDetailsID == mainActivity.VisitDetailsIDMaster.get(position))
+                            return;
+                    }
+                    long lThreeMonths = (1000L * 60L * 60L * 24L * 90L);
+                    long lSixMonths = (1000L * 60L * 60L * 24L * 180L);
+                    Calendar calToday = Calendar.getInstance();
+                    long ltoday = calToday.getTimeInMillis();
+                    String strMaturityDate = mainActivity.RevisitMemberList.get(parent.getId()).MaturityDate;
+                    strMaturityDate = strMaturityDate.substring(0, 10);
+                    String[] strSplit = strMaturityDate.split("-");
+                    Calendar doe = Calendar.getInstance();
+                    doe.set(Calendar.YEAR, Integer.parseInt(strSplit[0]));
+                    doe.set(Calendar.MONTH, (Integer.parseInt(strSplit[1]) - 1));
+                    doe.set(Calendar.DATE, Integer.parseInt(strSplit[2]));
+                    long ldoMaturity = doe.getTimeInMillis();
+                    long lDiff = ldoMaturity - ltoday;
+                    if (lDiff <= lThreeMonths) { //upto 3 months from today
                         if(mainActivity.RevisitMemberList.get(parent.getId()).HomeLoanAmount > 0) {
-                            if (mainActivity.RevisitMemberList.get(parent.getId()).VisitDetailsID == mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position))
-                                return;
-                        } else {
-                            if (mainActivity.RevisitMemberList.get(parent.getId()).VisitDetailsID == mainActivity.VisitDetailsIDMaster.get(position))
-                                return;
-                        }
-                        long lThreeMonths = (1000L * 60L * 60L * 24L * 90L);
-                        long lSixMonths = (1000L * 60L * 60L * 24L * 180L);
-                        Calendar calToday = Calendar.getInstance();
-                        long ltoday = calToday.getTimeInMillis();
-                        String strMaturityDate = mainActivity.RevisitMemberList.get(parent.getId()).MaturityDate;
-                        strMaturityDate = strMaturityDate.substring(0, 10);
-                        String[] strSplit = strMaturityDate.split("-");
-                        Calendar doe = Calendar.getInstance();
-                        doe.set(Calendar.YEAR, Integer.parseInt(strSplit[0]));
-                        doe.set(Calendar.MONTH, (Integer.parseInt(strSplit[1]) - 1));
-                        doe.set(Calendar.DATE, Integer.parseInt(strSplit[2]));
-                        long ldoMaturity = doe.getTimeInMillis();
-                        long lDiff = ldoMaturity - ltoday;
-                        if (lDiff <= lThreeMonths) { //upto 3 months from today
-                            if(mainActivity.RevisitMemberList.get(parent.getId()).HomeLoanAmount > 0) {
-                                if (mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position) == clsRevisitMember.REVISIT_REMARK_ID_LOAN_ONGOING) {
+                            if (mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position) == clsRevisitMember.REVISIT_REMARK_ID_LOAN_ONGOING) {
 //                                    Toast toast = Toast.makeText(mainActivity.getBaseContext(), mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ": सभासदाचा चालू कर्ज कालावधी 3 महिन्यांच्या आतील आहे.", Toast.LENGTH_SHORT);
 //                                    ViewGroup group = (ViewGroup) toast.getView();
 //                                    TextView messageTextView = (TextView) group.getChildAt(0);
 //                                    messageTextView.setTextSize(28);
 //                                    toast.show();
-                                    ShowToastMessage(mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ":\nसभासदाचा चालू कर्ज कालावधी 3 महिन्यांच्या आतील आहे.");
-                                }
-                            } else {
-                                if (mainActivity.VisitDetailsIDMaster.get(position) == clsRevisitMember.REVISIT_REMARK_ID_LOAN_ONGOING) {
+                                ShowToastMessage(mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ":\nसभासदाचा चालू कर्ज कालावधी 3 महिन्यांच्या आतील आहे.");
+                            }
+                        } else {
+                            if (mainActivity.VisitDetailsIDMaster.get(position) == clsRevisitMember.REVISIT_REMARK_ID_LOAN_ONGOING) {
 //                                    Toast toast = Toast.makeText(mainActivity.getBaseContext(), mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ": सभासदाचा चालू कर्ज कालावधी 3 महिन्यांच्या आतील आहे.", Toast.LENGTH_SHORT);
 //                                    ViewGroup group = (ViewGroup) toast.getView();
 //                                    TextView messageTextView = (TextView) group.getChildAt(0);
 //                                    messageTextView.setTextSize(28);
 //                                    toast.show();
-                                    ShowToastMessage(mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ":\nसभासदाचा चालू कर्ज कालावधी 3 महिन्यांच्या आतील आहे.");
-                                }
-                            }
-                        } else if (lDiff > lSixMonths) { //beyond 6 months from today
-                            if(mainActivity.RevisitMemberList.get(parent.getId()).HomeLoanAmount > 0) {
-                                if (mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position) != clsRevisitMember.REVISIT_REMARK_ID_LOAN_ONGOING) {
-//                                    Toast toast = Toast.makeText(mainActivity.getBaseContext(), mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ": सभासदाचा चालू कर्ज कालावधी 6 महिन्या पेक्षा अधिक आहे.", Toast.LENGTH_SHORT);
-//                                    ViewGroup group = (ViewGroup) toast.getView();
-//                                    TextView messageTextView = (TextView) group.getChildAt(0);
-//                                    messageTextView.setTextSize(28);
-//                                    toast.show();
-                                    ShowToastMessage(mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ":\nसभासदाचा चालू कर्ज कालावधी 6 महिन्या पेक्षा अधिक आहे.");
-                                }
-                            } else {
-                                if (mainActivity.VisitDetailsIDMaster.get(position) != clsRevisitMember.REVISIT_REMARK_ID_LOAN_ONGOING) {
-//                                    Toast toast = Toast.makeText(mainActivity.getBaseContext(), mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ": सभासदाचा चालू कर्ज कालावधी 6 महिन्या पेक्षा अधिक आहे.", Toast.LENGTH_SHORT);
-//                                    ViewGroup group = (ViewGroup) toast.getView();
-//                                    TextView messageTextView = (TextView) group.getChildAt(0);
-//                                    messageTextView.setTextSize(28);
-//                                    toast.show();
-                                    ShowToastMessage(mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ":\nसभासदाचा चालू कर्ज कालावधी 6 महिन्या पेक्षा अधिक आहे.");
-                                }
+                                ShowToastMessage(mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ":\nसभासदाचा चालू कर्ज कालावधी 3 महिन्यांच्या आतील आहे.");
                             }
                         }
-                        clsRevisitMember member = mainActivity.RevisitMemberList.get(parent.getId());
+                    } else if (lDiff > lSixMonths) { //beyond 6 months from today
                         if(mainActivity.RevisitMemberList.get(parent.getId()).HomeLoanAmount > 0) {
-                            member.VisitDetailsID = mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position);
+                            if (mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position) != clsRevisitMember.REVISIT_REMARK_ID_LOAN_ONGOING) {
+//                                    Toast toast = Toast.makeText(mainActivity.getBaseContext(), mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ": सभासदाचा चालू कर्ज कालावधी 6 महिन्या पेक्षा अधिक आहे.", Toast.LENGTH_SHORT);
+//                                    ViewGroup group = (ViewGroup) toast.getView();
+//                                    TextView messageTextView = (TextView) group.getChildAt(0);
+//                                    messageTextView.setTextSize(28);
+//                                    toast.show();
+                                ShowToastMessage(mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ":\nसभासदाचा चालू कर्ज कालावधी 6 महिन्या पेक्षा अधिक आहे.");
+                            }
                         } else {
-                            member.VisitDetailsID = mainActivity.VisitDetailsIDMaster.get(position);
+                            if (mainActivity.VisitDetailsIDMaster.get(position) != clsRevisitMember.REVISIT_REMARK_ID_LOAN_ONGOING) {
+//                                    Toast toast = Toast.makeText(mainActivity.getBaseContext(), mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ": सभासदाचा चालू कर्ज कालावधी 6 महिन्या पेक्षा अधिक आहे.", Toast.LENGTH_SHORT);
+//                                    ViewGroup group = (ViewGroup) toast.getView();
+//                                    TextView messageTextView = (TextView) group.getChildAt(0);
+//                                    messageTextView.setTextSize(28);
+//                                    toast.show();
+                                ShowToastMessage(mainActivity.RevisitMemberList.get(parent.getId()).MemberName + ":\nसभासदाचा चालू कर्ज कालावधी 6 महिन्या पेक्षा अधिक आहे.");
+                            }
                         }
-                        Calendar calNow = Calendar.getInstance();
+                    }
+                    clsRevisitMember member = mainActivity.RevisitMemberList.get(parent.getId());
+                    if(mainActivity.RevisitMemberList.get(parent.getId()).HomeLoanAmount > 0) {
+                        member.VisitDetailsID = mainActivity.HomeLoanOfferVisitDetailsIDMaster.get(position);
+                    } else {
+                        member.VisitDetailsID = mainActivity.VisitDetailsIDMaster.get(position);
+                    }
+                    Calendar calNow = Calendar.getInstance();
 //bmp 17-Sep-25
 //                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH);
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH);
 //bmp 17-Sep-25
-                        String strDate = sdf.format(calNow.getTime());// all done
-                        member.ActualVisitDate = strDate;
-                        member.RevisitMemberStatus = clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED;
-                        member.Edited = true;
-                        mainActivity.RevisitMemberList.set(parent.getId(), member);
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-                    }
-                });
-                spVisitDetails.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        1f));
-                spVisitDetails.setGravity(Gravity.CENTER_VERTICAL);
-                spVisitDetails.setFocusable(true);
-                spVisitDetails.setFocusableInTouchMode(true);
-                spVisitDetails.setId(i);
-
-                clsRevisitMember member = mainActivity.RevisitMemberList.get(i);
-                tvCenterGroup.setText("C-" + String.valueOf(member.CenterID) + ":G-" + String.valueOf(member.GroupID));
-                if (String.valueOf(member.GroupID).length() >= 17) {
-                    tvCenterGroup.setText("C-" + String.valueOf(member.CenterID).substring(0, (String.valueOf(member.GroupID).length() - 8)) + ":G-" + String.valueOf(member.GroupID).substring(0, (String.valueOf(member.GroupID).length() - 8)));
-                    tvCenterGroup.setTextSize(24);
+                    String strDate = sdf.format(calNow.getTime());// all done
+                    member.ActualVisitDate = strDate;
+                    member.RevisitMemberStatus = clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED;
+                    member.Edited = true;
+                    mainActivity.RevisitMemberList.set(parent.getId(), member);
                 }
-                if (member.GroupName.contains("No Loan")) {
-                    tvGroupType.setVisibility(View.VISIBLE);
-                } else {
-                    tvGroupType.setVisibility(View.INVISIBLE);
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
                 }
-                tvListType.setText(member.ListType);
-                if(member.ListType.toLowerCase().contains("blue")) {
-                    tvListType.setBackgroundColor(Color.BLUE);
+            });
+            spVisitDetails.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    1f));
+            spVisitDetails.setGravity(Gravity.CENTER_VERTICAL);
+            spVisitDetails.setFocusable(true);
+            spVisitDetails.setFocusableInTouchMode(true);
+            spVisitDetails.setId(i);
+
+            clsRevisitMember member = mainActivity.RevisitMemberList.get(i);
+            tvCenterGroup.setText("C-" + String.valueOf(member.CenterID) + ":G-" + String.valueOf(member.GroupID));
+            if (String.valueOf(member.GroupID).length() >= 17) {
+                tvCenterGroup.setText("C-" + String.valueOf(member.CenterID).substring(0, (String.valueOf(member.GroupID).length() - 8)) + ":G-" + String.valueOf(member.GroupID).substring(0, (String.valueOf(member.GroupID).length() - 8)));
+                tvCenterGroup.setTextSize(24);
+            }
+            if (member.GroupName.contains("No Loan")) {
+                tvGroupType.setVisibility(View.VISIBLE);
+            } else {
+                tvGroupType.setVisibility(View.INVISIBLE);
+            }
+            tvListType.setText(member.ListType);
+            if(member.ListType.toLowerCase().contains("blue")) {
+                tvListType.setBackgroundColor(Color.BLUE);
 //bmp 04-Oct-25
 ////bmp 24-Jul-25
 //                    spVisitDetails.setEnabled(false);
 ////bmp 24-Jul-25
 //bmp 04-Oct-25
-                } else if(member.ListType.toLowerCase().contains("white")) {
-                    tvListType.setBackgroundColor(Color.WHITE);
-                } else if(member.ListType.toLowerCase().contains("cream")) {
-                    tvListType.setBackgroundColor(Color.argb(255, 255, 253, 208));    //Cream
-                } else {
-                    tvListType.setBackgroundColor(Color.GRAY);
-                }
-                etContactNumber.setText(member.ContactNumber);
+            } else if(member.ListType.toLowerCase().contains("white")) {
+                tvListType.setBackgroundColor(Color.WHITE);
+            } else if(member.ListType.toLowerCase().contains("cream")) {
+                tvListType.setBackgroundColor(Color.argb(255, 255, 253, 208));    //Cream
+            } else {
+                tvListType.setBackgroundColor(Color.GRAY);
+            }
+            etContactNumber.setText(member.ContactNumber);
 
-                tvSavingAccNo.setText("AccNo:" + member.SavingAccNo);
-                tvMemberName.setText(member.MemberName);
-                tvLastLoanAmount.setText("कर्ज:जुने रु. " + String.valueOf(member.LastLoanAmount) + "/-");
+            tvSavingAccNo.setText("AccNo:" + member.SavingAccNo);
+            tvMemberName.setText(member.MemberName);
+            tvLastLoanAmount.setText("कर्ज:जुने रु. " + String.valueOf(member.LastLoanAmount) + "/-");
 
-                int iNextLoanOfferAmount = member.PrevMaxLoanAmount;
-                if( (member.LastLoanAmount == 0) || (member.PrevMaxLoanAmount == 0) ) {
-                    //New Member or Blacklisted Member
+            int iNextLoanOfferAmount = member.PrevMaxLoanAmount;
+            if( (member.LastLoanAmount == 0) || (member.PrevMaxLoanAmount == 0) ) {
+                //New Member or Blacklisted Member
+            } else {
+                if (member.ListType.equalsIgnoreCase("Yellow-I") ||
+                        member.ListType.equalsIgnoreCase("Pista-I") ||
+                        member.ListType.equalsIgnoreCase("Pink-I")) {
+                    iNextLoanOfferAmount = iNextLoanOfferAmount + clsRevisitMember.REVISIT_MEMBER_INCENTIVE_GRADE_A_GROUP;
                 } else {
-                    if (member.ListType.equalsIgnoreCase("Yellow-I") ||
-                            member.ListType.equalsIgnoreCase("Pista-I") ||
-                            member.ListType.equalsIgnoreCase("Pink-I")) {
-                        iNextLoanOfferAmount = iNextLoanOfferAmount + clsRevisitMember.REVISIT_MEMBER_INCENTIVE_GRADE_A_GROUP;
-                    } else {
-                        iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveGenuineBTypeGroup;
-                    }
-                    iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveRegularLoanRepay;
-                    iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveNotWithdrawingSavingsShares;
-                    iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveRegularRDpay;
-                    iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveRegularADHPpay;
-                    iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveAGMAttendance;
-                    if(iNextLoanOfferAmount < 55000) {
-                        iNextLoanOfferAmount = 55000;
-                    } else {
-                        iNextLoanOfferAmount = iNextLoanOfferAmount + clsRevisitMember.REVISIT_MEMBER_INCENTIVE_FULL_ATTENDANCE;
-                    }
+                    iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveGenuineBTypeGroup;
                 }
-                tvNewLoanAmount.setText("नवीन रु. " + String.valueOf(iNextLoanOfferAmount) + "/-");
+                iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveRegularLoanRepay;
+                iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveNotWithdrawingSavingsShares;
+                iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveRegularRDpay;
+                iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveRegularADHPpay;
+                iNextLoanOfferAmount = iNextLoanOfferAmount + member.incentiveAGMAttendance;
+                if(iNextLoanOfferAmount < 55000) {
+                    iNextLoanOfferAmount = 55000;
+                } else {
+                    iNextLoanOfferAmount = iNextLoanOfferAmount + clsRevisitMember.REVISIT_MEMBER_INCENTIVE_FULL_ATTENDANCE;
+                }
+            }
+            tvNewLoanAmount.setText("नवीन रु. " + String.valueOf(iNextLoanOfferAmount) + "/-");
 //bmp 04-Oct-25
-                if(iNextLoanOfferAmount > 0)
-                    spVisitDetails.setEnabled(true);
-                else
-                    spVisitDetails.setEnabled(false);
+            if(iNextLoanOfferAmount > 0)
+                spVisitDetails.setEnabled(true);
+            else
+                spVisitDetails.setEnabled(false);
 //bmp 04-Oct-25
-                tvLoanCycle.setText("सायकल:" + String.valueOf(member.LoanCycle) + " ");
-                tvHomeLoanAmount.setText("गृहकर्ज रु. " + String.valueOf(member.HomeLoanAmount) + "/-");
+            tvLoanCycle.setText("सायकल:" + String.valueOf(member.LoanCycle) + " ");
+            tvHomeLoanAmount.setText("गृहकर्ज रु. " + String.valueOf(member.HomeLoanAmount) + "/-");
 
-                String strMD =  member.MaturityDate.substring(8, 10) + "/" +
-                        member.MaturityDate.substring(5, 7) + "/" +
-                        member.MaturityDate.substring(2, 4);
-                tvLastLoanDetails.setText("लोन MD: " + strMD + " बाकी रु. " + String.valueOf(member.BalanceAmount) + " थकीत रु. " + String.valueOf(member.OverdueAmount));
-                tvTargetComMeetingDate.setText(" मीटिंग:" + member.TargetComMeetingDate);
-                if(iNextLoanOfferAmount > 0) {
-                    int iTemp = mainActivity.LastVisitDetailsIDMaster.indexOf((int) member.LastVisitDetailsID);
-                    if (iTemp < 0)
-                        iTemp = 0;
-                    tvLastVisitDetails.setText("रिमार्क: " + mainActivity.LastVisitDetailsInMarathiMaster.get(iTemp));
-                } else {
-                    int iTemp = mainActivity.NextLoanNotAllowedIDMaster.indexOf((int) member.LastVisitDetailsID);
-                    if (iTemp < 0)
-                        iTemp = 0;
-                    tvLastVisitDetails.setText("रिमार्क: " + mainActivity.NextLoanNotAllowedInMarathiMaster.get(iTemp));
-                }
-                tvVisitDetails.setText("पुनर्भेट रिमार्क: ");
+            String strMD =  member.MaturityDate.substring(8, 10) + "/" +
+                    member.MaturityDate.substring(5, 7) + "/" +
+                    member.MaturityDate.substring(2, 4);
+            tvLastLoanDetails.setText("लोन MD: " + strMD + " बाकी रु. " + String.valueOf(member.BalanceAmount) + " थकीत रु. " + String.valueOf(member.OverdueAmount));
+            tvTargetComMeetingDate.setText(" मीटिंग:" + member.TargetComMeetingDate);
+            if(iNextLoanOfferAmount > 0) {
+                int iTemp = mainActivity.LastVisitDetailsIDMaster.indexOf((int) member.LastVisitDetailsID);
+                if (iTemp < 0)
+                    iTemp = 0;
+                tvLastVisitDetails.setText("रिमार्क: " + mainActivity.LastVisitDetailsInMarathiMaster.get(iTemp));
+            } else {
+                int iTemp = mainActivity.NextLoanNotAllowedIDMaster.indexOf((int) member.LastVisitDetailsID);
+                if (iTemp < 0)
+                    iTemp = 0;
+                tvLastVisitDetails.setText("रिमार्क: " + mainActivity.NextLoanNotAllowedInMarathiMaster.get(iTemp));
+            }
+            tvVisitDetails.setText("पुनर्भेट रिमार्क: ");
 
-                llh1.addView(tvCenterGroup);
-                llh1.addView(tvGroupType);
-                llh1.addView(tvContactNumber);
-                llh1.addView(etContactNumber);
-                llh1.addView(tvSavingAccNo);
-                llh1.addView(tvListType);
+            llh1.addView(tvCenterGroup);
+            llh1.addView(tvGroupType);
+            llh1.addView(tvContactNumber);
+            llh1.addView(etContactNumber);
+            llh1.addView(tvSavingAccNo);
+            llh1.addView(tvListType);
 //bmp 04-Jul-25
-                llh2.addView(tvMemberName);
+            llh2.addView(tvMemberName);
 //                llh2.addView(llhProof);
 //                llh2.addView(tvMemberName);
 //bmp 04-Jul-25
-                llh3.addView(tvLastLoanAmount);
-                llh3.addView(tvNewLoanAmount);
-                llh3.addView(tvLoanCycle);
-                llh3.addView(tvHomeLoanAmount);
-                llh4.addView(tvLastLoanDetails);
-                llh4.addView(tvTargetComMeetingDate);
-                llh5.addView(tvLastVisitDetails);
-                if(member.PrevMaxLoanAmount > 0) {
-                    llh6.addView(tvVisitDetails);
-                    llh6.addView(spVisitDetails);
-                    llh6.addView(tvDummy);
-                }
+            llh3.addView(tvLastLoanAmount);
+            llh3.addView(tvNewLoanAmount);
+            llh3.addView(tvLoanCycle);
+            llh3.addView(tvHomeLoanAmount);
+            llh4.addView(tvLastLoanDetails);
+            llh4.addView(tvTargetComMeetingDate);
+            llh5.addView(tvLastVisitDetails);
+            if(member.PrevMaxLoanAmount > 0) {
+                llh6.addView(tvVisitDetails);
+                llh6.addView(spVisitDetails);
+                llh6.addView(tvDummy);
+            }
 
-                llv.addView(llh1);
-                llv.addView(llh2);
-                llv.addView(llh3);
-                llv.addView(llh4);
-                llv.addView(llh5);
-                llv.addView(llh6);
+            llv.addView(llh1);
+            llv.addView(llh2);
+            llv.addView(llh3);
+            llv.addView(llh4);
+            llv.addView(llh5);
+            llv.addView(llh6);
 
 //bmp 18-Aug-25
-                //Additional Amount to be collected from Member to be Eligible for Next Loan
-                if(     member.ListType.equalsIgnoreCase("Cream") ||
-                        member.ListType.equalsIgnoreCase("White") ||
-                        (member.ListType.equalsIgnoreCase("Blue") && iNextLoanOfferAmount > 0)
-                ) {
+            //Additional Amount to be collected from Member to be Eligible for Next Loan
+            if(     member.ListType.equalsIgnoreCase("Cream") ||
+                    member.ListType.equalsIgnoreCase("White") ||
+                    (member.ListType.equalsIgnoreCase("Blue") && iNextLoanOfferAmount > 0)
+            ) {
 //bmp 28-Aug-25
 //                    int iRequiredJLGAmount = 5000;
 //                    int iMemberJLGAmount = 1000;
 //                    int iAdditionalAmountToBeCollected = iRequiredJLGAmount - iMemberJLGAmount;
-                    int iAdditionalAmountToBeCollected = member.UpFrontJLGBalance - member.CurrentJLGBalance;
+                int iAdditionalAmountToBeCollected = member.UpFrontJLGBalance - member.CurrentJLGBalance;
 //bmp 02-Sep-25
-                    if(iAdditionalAmountToBeCollected < 0)
-                        iAdditionalAmountToBeCollected = 0;
+                if(iAdditionalAmountToBeCollected < 0)
+                    iAdditionalAmountToBeCollected = 0;
 //bmp 02-Sep-25
 //bmp 28-Aug-25
 
-                    LinearLayout llh7 = new LinearLayout(mainActivity.getBaseContext());
-                    llh7.setOrientation(LinearLayout.HORIZONTAL);
-                    llh7.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.MATCH_PARENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    TextView tvRequiredJLGAmount = new TextView(mainActivity.getBaseContext());
-                    tvRequiredJLGAmount.setTextSize(26);
-                    tvRequiredJLGAmount.setTextColor(Color.RED);
-                    tvRequiredJLGAmount.setTypeface(Typeface.DEFAULT_BOLD);
-                    tvRequiredJLGAmount.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    tvRequiredJLGAmount.setGravity(Gravity.CENTER_VERTICAL);
-                    tvRequiredJLGAmount.setPadding(0, 0, 10, 0);
+                LinearLayout llh7 = new LinearLayout(mainActivity.getBaseContext());
+                llh7.setOrientation(LinearLayout.HORIZONTAL);
+                llh7.setLayoutParams(new TableRow.LayoutParams(
+                        TableRow.LayoutParams.MATCH_PARENT,
+                        TableRow.LayoutParams.WRAP_CONTENT));
+                TextView tvRequiredJLGAmount = new TextView(mainActivity.getBaseContext());
+                tvRequiredJLGAmount.setTextSize(26);
+                tvRequiredJLGAmount.setTextColor(Color.RED);
+                tvRequiredJLGAmount.setTypeface(Typeface.DEFAULT_BOLD);
+                tvRequiredJLGAmount.setLayoutParams(new TableRow.LayoutParams(
+                        TableRow.LayoutParams.WRAP_CONTENT,
+                        TableRow.LayoutParams.WRAP_CONTENT));
+                tvRequiredJLGAmount.setGravity(Gravity.CENTER_VERTICAL);
+                tvRequiredJLGAmount.setPadding(0, 0, 10, 0);
 //bmp 28-Aug-25
 //                    tvRequiredJLGAmount.setText("पुढील कर्जासाठी आवश्यक जेएलजी रु. " + String.valueOf(iRequiredJLGAmount) + "/-");
-                    tvRequiredJLGAmount.setText("पुढील कर्जासाठी आवश्यक जेएलजी रु. " + String.valueOf(member.UpFrontJLGBalance) + "/-");
+                tvRequiredJLGAmount.setText("पुढील कर्जासाठी आवश्यक जेएलजी रु. " + String.valueOf(member.UpFrontJLGBalance) + "/-");
 //bmp 28-Aug-25
-                    llh7.addView(tvRequiredJLGAmount);
+                llh7.addView(tvRequiredJLGAmount);
 
-                    LinearLayout llh8 = new LinearLayout(mainActivity.getBaseContext());
-                    llh8.setOrientation(LinearLayout.HORIZONTAL);
-                    llh8.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.MATCH_PARENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    TextView tviMemberJLGAmount = new TextView(mainActivity.getBaseContext());
-                    tviMemberJLGAmount.setTextSize(26);
-                    tviMemberJLGAmount.setTextColor(Color.RED);
-                    tviMemberJLGAmount.setTypeface(Typeface.DEFAULT_BOLD);
-                    tviMemberJLGAmount.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    tviMemberJLGAmount.setGravity(Gravity.CENTER_VERTICAL);
-                    tviMemberJLGAmount.setPadding(0, 0, 10, 0);
+                LinearLayout llh8 = new LinearLayout(mainActivity.getBaseContext());
+                llh8.setOrientation(LinearLayout.HORIZONTAL);
+                llh8.setLayoutParams(new TableRow.LayoutParams(
+                        TableRow.LayoutParams.MATCH_PARENT,
+                        TableRow.LayoutParams.WRAP_CONTENT));
+                TextView tviMemberJLGAmount = new TextView(mainActivity.getBaseContext());
+                tviMemberJLGAmount.setTextSize(26);
+                tviMemberJLGAmount.setTextColor(Color.RED);
+                tviMemberJLGAmount.setTypeface(Typeface.DEFAULT_BOLD);
+                tviMemberJLGAmount.setLayoutParams(new TableRow.LayoutParams(
+                        TableRow.LayoutParams.WRAP_CONTENT,
+                        TableRow.LayoutParams.WRAP_CONTENT));
+                tviMemberJLGAmount.setGravity(Gravity.CENTER_VERTICAL);
+                tviMemberJLGAmount.setPadding(0, 0, 10, 0);
 //bmp 28-Aug-25
 //                    tviMemberJLGAmount.setText("सभासदाची अन्नपूर्णाकडे जमा असलेली जेएलजी रु. " + String.valueOf(iMemberJLGAmount) + "/-");
-                    tviMemberJLGAmount.setText("सभासदाची अन्नपूर्णाकडे जमा असलेली जेएलजी रु. " + String.valueOf(member.CurrentJLGBalance) + "/-");
+                tviMemberJLGAmount.setText("सभासदाची अन्नपूर्णाकडे जमा असलेली जेएलजी रु. " + String.valueOf(member.CurrentJLGBalance) + "/-");
 //bmp 28-Aug-25
-                    llh8.addView(tviMemberJLGAmount);
+                llh8.addView(tviMemberJLGAmount);
 
-                    LinearLayout llh9 = new LinearLayout(mainActivity.getBaseContext());
-                    llh9.setOrientation(LinearLayout.HORIZONTAL);
-                    llh9.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.MATCH_PARENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    TextView tvAdditionalAmountToBeCollected = new TextView(mainActivity.getBaseContext());
-                    tvAdditionalAmountToBeCollected.setTextSize(26);
-                    tvAdditionalAmountToBeCollected.setTextColor(Color.RED);
-                    tvAdditionalAmountToBeCollected.setTypeface(Typeface.DEFAULT_BOLD);
-                    tvAdditionalAmountToBeCollected.setLayoutParams(new TableRow.LayoutParams(
-                            TableRow.LayoutParams.WRAP_CONTENT,
-                            TableRow.LayoutParams.WRAP_CONTENT));
-                    tvAdditionalAmountToBeCollected.setGravity(Gravity.CENTER_VERTICAL);
-                    tvAdditionalAmountToBeCollected.setPadding(0, 0, 10, 0);
-                    tvAdditionalAmountToBeCollected.setText("पुढील कर्जाआधी भरायला लागणारी अतिरिक्त जेएलजी रु. " + String.valueOf(iAdditionalAmountToBeCollected) + "/-");
-                    llh9.addView(tvAdditionalAmountToBeCollected);
+                LinearLayout llh9 = new LinearLayout(mainActivity.getBaseContext());
+                llh9.setOrientation(LinearLayout.HORIZONTAL);
+                llh9.setLayoutParams(new TableRow.LayoutParams(
+                        TableRow.LayoutParams.MATCH_PARENT,
+                        TableRow.LayoutParams.WRAP_CONTENT));
+                TextView tvAdditionalAmountToBeCollected = new TextView(mainActivity.getBaseContext());
+                tvAdditionalAmountToBeCollected.setTextSize(26);
+                tvAdditionalAmountToBeCollected.setTextColor(Color.RED);
+                tvAdditionalAmountToBeCollected.setTypeface(Typeface.DEFAULT_BOLD);
+                tvAdditionalAmountToBeCollected.setLayoutParams(new TableRow.LayoutParams(
+                        TableRow.LayoutParams.WRAP_CONTENT,
+                        TableRow.LayoutParams.WRAP_CONTENT));
+                tvAdditionalAmountToBeCollected.setGravity(Gravity.CENTER_VERTICAL);
+                tvAdditionalAmountToBeCollected.setPadding(0, 0, 10, 0);
+                tvAdditionalAmountToBeCollected.setText("पुढील कर्जाआधी भरायला लागणारी अतिरिक्त जेएलजी रु. " + String.valueOf(iAdditionalAmountToBeCollected) + "/-");
+                llh9.addView(tvAdditionalAmountToBeCollected);
 
-                    llv.addView(llh7);
-                    llv.addView(llh8);
-                    llv.addView(llh9);
+                llv.addView(llh7);
+                llv.addView(llh8);
+                llv.addView(llh9);
 //bmp 02-Sep-25
-                    if(iAdditionalAmountToBeCollected > 0) {
+                if(iAdditionalAmountToBeCollected > 0) {
 //bmp 02-Sep-25
 //bmp 28-Aug-25
 //                    CreateAlertDialog(true, true);
-                        CreateAlertDialog(true, false);
+                    CreateAlertDialog(true, false);
 //bmp 28-Aug-25
 //bmp 06-Sep-25
 //                        String strMsg = "Saving AccNo:" + strSelectSavingAccNo + "\n" +
 //                                "पुढील कर्जाआधी भरायला लागणारी अतिरिक्त जेएलजी रु." + String.valueOf(iAdditionalAmountToBeCollected);
-                        String strMsg = "Saving AccNo:" + strSelectSavingAccNo + "\n" +
+                    String strMsg = "Saving AccNo:" + strSelectSavingAccNo + "\n" +
 //                                "अतिरिक्त जेएलजी रक्कम रु. " + String.valueOf(iAdditionalAmountToBeCollected) + "/- तुम्हाला मिळणाऱ्या पुढील कर्ज रक्कमेतून वळती केली जाईल.";
                             "अतिरिक्त रक्कम रु. " + String.valueOf(iAdditionalAmountToBeCollected) + "/- सभासदाला मिळणाऱ्या पुढील कर्ज रक्कमेतून वळती केली जाईल.";
 //bmp 06-Sep-25
-                        dlgState = ufin_REVISIT_DIALOG_STATE_ADDITIONAL_JLG;
-                        dlgAlert.setMessage(strMsg);
-                        AlertDialog dialog = dlgAlert.create();
-                        dialog.show();
-                        TextView textView = (TextView) dialog.findViewById(android.R.id.message);
-                        textView.setTextSize(30);
-                        textView.setTextColor(Color.RED);
-//bmp 02-Sep-25
-                    }
+                    dlgState = ufin_REVISIT_DIALOG_STATE_ADDITIONAL_JLG;
+                    dlgAlert.setMessage(strMsg);
+                    AlertDialog dialog = dlgAlert.create();
+                    dialog.show();
+                    TextView textView = (TextView) dialog.findViewById(android.R.id.message);
+                    textView.setTextSize(30);
+                    textView.setTextColor(Color.RED);
 //bmp 02-Sep-25
                 }
+//bmp 02-Sep-25
+            }
 //bmp 21-Aug-25
-                TableRow tblRow = new TableRow(mainActivity.getBaseContext());
-                tblRow.setBackground(mainActivity.getDrawable(R.drawable.customborder));
-                tblRow.setLayoutParams(new TableRow.LayoutParams(
-                        TableRow.LayoutParams.MATCH_PARENT,
-                        TableRow.LayoutParams.WRAP_CONTENT));
-                tblRow.addView(llv);
-                if(mainActivity.RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED) {
-                    tblRow.setBackgroundColor(Color.LTGRAY);
-                }
+            TableRow tblRow = new TableRow(mainActivity.getBaseContext());
+            tblRow.setBackground(mainActivity.getDrawable(R.drawable.customborder));
+            tblRow.setLayoutParams(new TableRow.LayoutParams(
+                    TableRow.LayoutParams.MATCH_PARENT,
+                    TableRow.LayoutParams.WRAP_CONTENT));
+            tblRow.addView(llv);
+            if(mainActivity.RevisitMemberList.get(i).RevisitMemberStatus == clsRevisitMember.REVISIT_MEMBER_STATUS_REVISITED) {
+                tblRow.setBackgroundColor(Color.LTGRAY);
+            }
 //bmp 04-Oct-25
 //                if(mainActivity.RevisitMemberList.get(i).ListType.toLowerCase().contains("blue")) {
 //bmp 04-Oct-25
-                if( mainActivity.RevisitMemberList.get(i).ListType.toLowerCase().contains("blue") &&
+            if( mainActivity.RevisitMemberList.get(i).ListType.toLowerCase().contains("blue") &&
                     mainActivity.RevisitMemberList.get(i).PrevMaxLoanAmount == 0 ) {
-                    tblRow.setBackgroundColor(Color.LTGRAY);
-                    etContactNumber.setEnabled(false);
-                    spVisitDetails.setEnabled(false);
-                }
-
-                tblRevisitMembers.addView(tblRow);
-                iCount++;
-//bmp 10-Jul-25
-                TextView tv = (TextView) rootView.findViewById(R.id.textViewMemberCluster);
-                tv.setText(mainActivity.RevisitMemberList.get(i).Cluster);
-                tv = (TextView) rootView.findViewById(R.id.textViewMemberCommunity);
-                tv.setText(mainActivity.RevisitMemberList.get(i).Community);
-//bmp 10-Jul-25
+                tblRow.setBackgroundColor(Color.LTGRAY);
+                etContactNumber.setEnabled(false);
+                spVisitDetails.setEnabled(false);
             }
+
+            tblRevisitMembers.addView(tblRow);
+            iCount++;
+//bmp 10-Jul-25
+            TextView tv = (TextView) rootView.findViewById(R.id.textViewMemberCluster);
+            tv.setText(mainActivity.RevisitMemberList.get(i).Cluster);
+            tv = (TextView) rootView.findViewById(R.id.textViewMemberCommunity);
+            tv.setText(mainActivity.RevisitMemberList.get(i).Community);
+//bmp 10-Jul-25
+        }
 //bmp 03-Jul-25
 //        }
 //        TextView tv = (TextView) rootView.findViewById(R.id.textViewMemberCount);
@@ -1110,7 +1110,7 @@ public class ArchivedListFragment extends Fragment implements View.OnClickListen
 //    void ShowdlgAlertonActivityResult(String strMessage) {
 ////        AlertDialog.Builder dlgAlert = new AlertDialog.Builder(mainActivity.getApplicationContext());
 //        AlertDialog.Builder dlgAlert = new AlertDialog.Builder(getContext());
-////        TextView tvTitle = new TextView(mainActivity.getApplicationContext());
+    ////        TextView tvTitle = new TextView(mainActivity.getApplicationContext());
 //        TextView tvTitle = new TextView(getContext());
 //        tvTitle.setText(getString(R.string.app_name));
 //        tvTitle.setTextSize(30);
@@ -1296,10 +1296,10 @@ public class ArchivedListFragment extends Fragment implements View.OnClickListen
                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_VisitDetailsID, mainActivity.RevisitMemberList.get(i).VisitDetailsID);
                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ActualVisitDate, mainActivity.RevisitMemberList.get(i).ActualVisitDate);
                     values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_RevisitStatus, mainActivity.RevisitMemberList.get(i).RevisitMemberStatus);
-                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNumber, mainActivity.RevisitMemberList.get(i).ContactNumber);
+                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_ContactNo, mainActivity.RevisitMemberList.get(i).ContactNumber);
 //bmp 23-Apr-26
                     mainActivity.RevisitMemberList.get(i).CreditCheck = -1;
-                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureauCheck, mainActivity.RevisitMemberList.get(i).CreditCheck);
+                    values1.put(ufinDbContract.PunarbhetSchedule.COLUMN_NAME_CreditBureau, mainActivity.RevisitMemberList.get(i).CreditCheck);
 //bmp 23-Apr-26
                     JSONObject postDataParams = new JSONObject();
                     try {
