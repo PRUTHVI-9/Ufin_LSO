@@ -101,6 +101,8 @@ import java.io.StringReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -556,8 +558,8 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
     public ArrayList<String> LastVisitDetailsInMarathiMaster = new ArrayList<String>();
     public ArrayList<Integer> NextLoanNotAllowedIDMaster = new ArrayList<Integer>();
     public ArrayList<String> NextLoanNotAllowedInMarathiMaster = new ArrayList<String>();
-    private ArrayList<Integer> RelationIDMaster = new ArrayList<Integer>();
-    private ArrayList<String> RelationMarathiDescriptionMaster = new ArrayList<String>();
+    public ArrayList<Integer> RelationIDMaster = new ArrayList<Integer>();
+    public ArrayList<String> RelationMarathiDescriptionMaster = new ArrayList<String>();
     public long RelationIDMainMember = 0;
     private long RelationIDSpouse = 0;
     ArrayList<String> GroupMemberNameMaster = new ArrayList<String>();
@@ -27938,6 +27940,8 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
         }).start();
     }
+
+    //3
     public long CheckCBStatus( String strServerIP, long memberID, long lsoID, long orgID) {
         HttpURLConnection connection = null;
         try {
@@ -28087,6 +28091,9 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
 
                 for (int i = 0; i < jsonArray.length(); i++) {
                     JSONObject row = jsonArray.getJSONObject(i);
+                    Log.d("CB_DEBUG", "JSON Keys: " + row.names());
+                    Log.d("CB_DEBUG", "MemberID: " + row.optString("MemberID"));
+                    Log.d("CB_DEBUG", "CBStatus: " + row.optString("CBStatus"));
                     ContentValues values = new ContentValues();
 
                     values.put(
@@ -28326,6 +28333,215 @@ public class MainActivity extends AppCompatActivity implements Scrybe {
         }
         return isAvailable;
     }
+    public String GetCBRejectQuestions(
+            String strServerIP,
+            int rejectReasonID,
+            long lsoID,
+            long orgID
+    ) {
+
+        HttpURLConnection urlConnection = null;
+        String strResponse = "";
+        String strAPI;
+
+        try {
+
+            System.out.println("GetCBRejectQuestions");
+
+//            strAPI = "/api/TabData/GetCBRejectQuestions";
+
+            String strUrl = "http://" + strServerIP + ":" + strServerPort + URL_GetCBRejectQue
+                    + "?RejectReasonID=" + rejectReasonID
+                    + "&LSO_ID=" + lsoID
+                    + "&Org_ID=" + orgID;
+
+            System.out.println("GetCBRejectQuestions URL: " + strUrl);
+
+            URL url = new URL(strUrl);
+
+            Calendar cal = Calendar.getInstance();
+            long msecQueryTime = cal.getTimeInMillis();
+
+            urlConnection = (HttpURLConnection) url.openConnection();
+
+            urlConnection.setReadTimeout(msecHttpURLConnectionTimeout);
+            urlConnection.setConnectTimeout(msecHttpURLConnectionTimeout);
+            urlConnection.setRequestMethod("GET");
+
+            urlConnection.setUseCaches(false);
+            urlConnection.setDoInput(true);
+
+            urlConnection.connect();
+
+            int responseCode = urlConnection.getResponseCode();
+
+            System.out.println("GetCBRejectQuestions HTTP Code: " + responseCode);
+
+            InputStream inputStream;
+
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+
+                inputStream = new BufferedInputStream(
+                        urlConnection.getInputStream()
+                );
+
+            } else {
+                System.out.println("GetCBRejectQuestions HTTP Error: " + urlConnection.getResponseMessage());
+
+                inputStream = urlConnection.getErrorStream();
+
+                if (inputStream == null) {
+                    return null;
+                }
+            }
+
+            StringBuilder response = new StringBuilder();
+
+            BufferedReader br = new BufferedReader(
+                    new InputStreamReader(inputStream, StandardCharsets.UTF_8)
+            );
+
+            String strOutput;
+
+            while ((strOutput = br.readLine()) != null) {
+
+                response.append(strOutput);
+            }
+
+            br.close();
+
+            cal = Calendar.getInstance();
+
+            long msecDownloadTime = cal.getTimeInMillis() - msecQueryTime;
+
+            strResponse = response.toString().trim();
+
+            System.out.println("GetCBRejectQuestions Response: " + strResponse);
+            System.out.println("GetCBRejectQuestions Response Time: " + msecDownloadTime + " ms");
+
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                return strResponse;
+
+            } else {
+                return null;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+        } finally {
+
+            if (urlConnection != null) {
+                urlConnection.disconnect();
+            }
+        }
+
+        return null;
+    }
+
+    //answer
+    public String InsertCBRejectAnswers(String strServerIP, int rejectReasonID,
+                                        String rejectAnswerDate, String answer1,
+                                        String answer2, String answer3, String answer4,
+                                        String answer5, long lsoID, long orgID, long memberID) {
+
+        HttpURLConnection urlConnection = null;
+        String strResponse = "";
+
+        try {
+            String strUrl = "http://" + strServerIP + ":" + strServerPort + URL_InsertCBRejectAnswers
+                    + "?RejectReasonID=" + rejectReasonID
+                    + "&RejectAnswerDate=" + URLEncoder.encode(rejectAnswerDate, "UTF-8")
+                    + "&Answer1=" + URLEncoder.encode(answer1, "UTF-8")
+                    + "&Answer2=" + URLEncoder.encode(answer2, "UTF-8")
+                    + "&Answer3=" + URLEncoder.encode(answer3, "UTF-8")
+                    + "&Answer4=" + URLEncoder.encode(answer4, "UTF-8")
+                    + "&Answer5=" + URLEncoder.encode(answer5, "UTF-8")
+                    + "&LSO_ID=" + lsoID
+                    + "&Org_ID=" + orgID
+                    + "&MemberID=" + memberID;
+
+            System.out.println("InsertCBRejectAnswers URL: " + strUrl);
+
+            URL url = new URL(strUrl);
+
+            Calendar cal = Calendar.getInstance();
+            long msecQueryTime = cal.getTimeInMillis();
+
+            urlConnection = (HttpURLConnection) url.openConnection();
+
+            urlConnection.setReadTimeout(msecHttpURLConnectionTimeout);
+            urlConnection.setConnectTimeout(msecHttpURLConnectionTimeout);
+            urlConnection.setRequestMethod("POST");
+
+            urlConnection.setUseCaches(false);
+            urlConnection.setDoInput(true);
+            urlConnection.setDoOutput(true);
+
+            urlConnection.connect();
+
+            int responseCode = urlConnection.getResponseCode();
+
+            System.out.println("InsertCBRejectAnswers HTTP Code: " + responseCode);
+
+            InputStream inputStream;
+
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+
+                inputStream = new BufferedInputStream(
+                        urlConnection.getInputStream()
+                );
+
+            } else {
+
+                System.out.println("InsertCBRejectAnswers HTTP Error: "
+                        + urlConnection.getResponseMessage());
+
+                inputStream = urlConnection.getErrorStream();
+
+                if (inputStream == null) {
+                    return null;
+                }
+            }
+
+            StringBuilder response = new StringBuilder();
+
+            BufferedReader br = new BufferedReader(
+                    new InputStreamReader(inputStream, StandardCharsets.UTF_8)
+            );
+
+            String strOutput;
+
+            while ((strOutput = br.readLine()) != null) {
+                response.append(strOutput);
+            }
+
+            br.close();
+
+            cal = Calendar.getInstance();
+
+//            long msecDownloadTime = cal.getTimeInMillis() - msecQueryTime;
+
+            strResponse = response.toString().trim();
+
+            System.out.println("InsertCBRejectAnswers Response: " + strResponse);
+//            System.out.println("InsertCBRejectAnswers Download Time: " + msecDownloadTime);
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+        } finally {
+
+            if (urlConnection != null) {
+                urlConnection.disconnect();
+            }
+        }
+
+        return strResponse;
+    }
+
+    //RK.....
 
     public boolean GetCSVFile(String strServerIP) {
         HttpURLConnection urlConnection = null;

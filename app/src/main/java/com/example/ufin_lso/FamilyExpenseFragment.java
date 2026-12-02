@@ -152,6 +152,7 @@ public class FamilyExpenseFragment extends Fragment {
         prefill();
         recalc();
         setupButtons();
+        lockDbFields();
         baseline = signature();
         updateSaveEnabled();
         setupKeyboardSpacer();
@@ -812,14 +813,14 @@ public class FamilyExpenseFragment extends Fragment {
                 set(I_CREDIT, mainActivity.FamilyImpactInfo.UdhariExpense);
                 // the automatic values (collection list) win; the saved value is used only when there is none
                 set(I_INS, mainActivity.FamilyImpactInfo.InsuranceExpense);   // 11) insurance: only from FamilyImpactInfo.InsuranceExpense
-                if (savingsAmt <= 0) set(I_SAV, mainActivity.FamilyImpactInfo.AnnPurnaRDADHP);
+                amtEdits.get(I_SAV).setText(String.valueOf(mainActivity.FamilyImpactInfo.AnnPurnaRDADHP));
             }
             if (mainActivity.MemberFamilyDetails != null) {
                 set(I_MED, mainActivity.MemberFamilyDetails.MedicalExpenses);
                 set(I_BHISHI, mainActivity.MemberFamilyDetails.MonthlyBhishi);
                 // B) other MFI / bank installment: only M_MEMBER_FAMILY_DETAILS.MonthlyInstallments
                 int inst = mainActivity.MemberFamilyDetails.MonthlyInstallments;
-                if (inst > 0) etMfiAmt.setText(String.valueOf(inst));
+                etMfiAmt.setText(String.valueOf(inst));
             }
         } catch (Exception ignored) { }
     }
@@ -837,6 +838,19 @@ public class FamilyExpenseFragment extends Fragment {
             else if (f.getType() == long.class) f.setLong(o, v);
             else if (f.getType() == String.class) f.set(o, String.valueOf(v));
         } catch (Exception ignored) { }
+    }
+
+    /** Item 12 (AnnPurnaRDADHP) and B) other MFI installment (MonthlyInstallments) come from the database: not editable. */
+    private void lockDbFields() {
+        EditText[] es = {amtEdits.get(I_SAV), etMfiAmt};
+        for (EditText e : es) {
+            e.setFocusable(false);
+            e.setFocusableInTouchMode(false);
+            e.setCursorVisible(false);
+            e.setTypeface(null, Typeface.BOLD);
+        }
+        freqSpinners.get(I_SAV).setEnabled(false);
+        spMfi.setEnabled(false);
     }
 
     private void set(int idx, int v) {
@@ -902,18 +916,19 @@ public class FamilyExpenseFragment extends Fragment {
         }
         etIncreaseTotal.setText(String.valueOf(inc));
         etScoreTotal.setText(String.valueOf(score));
-        // "एकूण मिळू शकणारी पुढील कर्ज रक्कम": largest loan whose installment fits the installment balance
-        // Next loan = at most (fitted loan + total increase), and its installment must fit the installment balance
+        // "एकूण मिळू शकणारी पुढील कर्ज रक्कम" = सभासदाची फिटलेली कर्ज रक्कम + एकूण मिळणारी कर्ज वाढ रक्कम
+        // + installment of the largest loan up to that amount whose installment fits the installment balance
         long target = val(etFitted) + inc;
         int li = maxEligibleLoanIndex(instBal, target);
-        if (li < 0) {
-            etNextLoan.setText("हप्त्यासाठी रकमेत बसणारे कर्ज नाही.");
-        } else {
-            String t = "रु. " + allPrincipals.get(li) + "/- " + allPeriods.get(li) + "  महिने"
-                    + "  हप्ता रु. " + allInstallments.get(li) + "/-";
-            if (Boolean.TRUE.equals(productJointRequired.get(allProductIds.get(li)))) t += " *";
-            etNextLoan.setText(t);
+        String nt = "रु. " + target + "/-";
+        if (li >= 0) {
+            String pr = allPrincipals.get(li);
+            String info = allPeriods.get(li) + "  महिने  हप्ता रु. " + allInstallments.get(li) + "/-"
+                    + (Boolean.TRUE.equals(productJointRequired.get(allProductIds.get(li))) ? " *" : "");
+            boolean same = pr.equals(String.valueOf(target));
+            nt = same ? nt + "  " + info : nt + "\nरु. " + pr + "/-  " + info;
         }
+        etNextLoan.setText(nt);
         // Score chart: row 1 score = total of the internal scores above
         etChartScore1.setText(String.valueOf(score));
         // एकूण स्कोअर = internal score (above) + credit bureau score (can be negative, e.g. -1)

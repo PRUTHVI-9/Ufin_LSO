@@ -1835,8 +1835,8 @@ public class ufinDbContract {
                         COLUMN_NAME_Notes5Count + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_Notes2Count + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_Notes1Count + INTEGER_TYPE + COMMA_SEP +
-                        COLUMN_NAME_TotalOnlineCollection + INTEGER_TYPE +
-                        COLUMN_NAME_TotalCollection + INTEGER_TYPE +
+                        COLUMN_NAME_TotalOnlineCollection + INTEGER_TYPE + COMMA_SEP +
+                        COLUMN_NAME_TotalCollection + INTEGER_TYPE + COMMA_SEP +
                         COLUMN_NAME_TotalCollectionValue + INTEGER_TYPE +
                         ")";
     }
