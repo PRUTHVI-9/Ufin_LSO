@@ -237,6 +237,11 @@ public class FamilyExpenseFragment extends Fragment {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
+    /** Sets the text only when it is different (setText on a field with a TextWatcher would call recalc() again). */
+    private void setIfChanged(EditText e, String s) {
+        if (!e.getText().toString().equals(s)) e.setText(s);
+    }
+
     private LinearLayout newRow() {
         LinearLayout row = new LinearLayout(requireContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -786,7 +791,7 @@ public class FamilyExpenseFragment extends Fragment {
             scoreEdits.get(i).setText(promo(f[0]));
             increaseEdits.get(i).setText(promo(f[1]));
         }
-        // क्रेडिट ब्युरो स्कोअर / एकूण स्कोअर (the "कर्जवाढ" cells of the chart are not filled)
+        // क्रेडिट ब्युरो स्कोअर / एकूण स्कोअर (the "कर्जवाढ" cell of row 2 is not filled)
         etChartScore2.setText(promo("CreditBureau", "CBScore"));
         // सभासदाची फिटलेली कर्ज रक्कम = NewLoanAmt of the promotion list
         etFitted.setText(promo("NewLoanAmt", "NewLoanAmount"));
@@ -923,25 +928,33 @@ public class FamilyExpenseFragment extends Fragment {
         }
         etIncreaseTotal.setText(String.valueOf(inc));
         etScoreTotal.setText(String.valueOf(score));
-        // "एकूण मिळू शकणारी पुढील कर्ज रक्कम" = सभासदाची फिटलेली कर्ज रक्कम + एकूण मिळणारी कर्ज वाढ रक्कम
-        // + installment of the largest loan up to that amount whose installment fits the installment balance
-        long target = val(etFitted) + inc;
-        // target 0 (no fitted loan and no increase): show 0 only, no product (maxEligibleLoanIndex treats 0 as "no limit")
-        int li = target > 0 ? maxEligibleLoanIndex(instBal, target) : -1;
-        String nt = "रु. " + target + "/-";
-        if (li >= 0) {
-            String pr = allPrincipals.get(li);
-            String info = allPeriods.get(li) + "  महिने  हप्ता रु. " + allInstallments.get(li) + "/-"
-                    + (Boolean.TRUE.equals(productJointRequired.get(allProductIds.get(li))) ? " *" : "");
-            boolean same = pr.equals(String.valueOf(target));
-            nt = same ? nt + "  " + info : nt + "\nरु. " + pr + "/-  " + info;
-        }
-        etNextLoan.setText(nt);
+
+        // Score chart, row 1: कर्जवाढ = सभासदाची फिटलेली कर्ज रक्कम + एकूण मिळणारी कर्ज वाढ रक्कम
+        // (used only for the total below; the row 1 cell itself is left empty)
+        long loan1 = val(etFitted) + inc;
         // Score chart: row 1 score = total of the internal scores above
         etChartScore1.setText(String.valueOf(score));
         // एकूण स्कोअर = internal score (above) + credit bureau score (can be negative, e.g. -1)
         etChartScoreTotal.setText(String.valueOf(score + signedVal(etChartScore2)));
-        etChartLoanTotal.setText(String.valueOf(val(etChartLoan1) + val(etChartLoan2)));
+
+        // एकूण मिळू शकणारी कर्ज रक्कम = row 1 + row 2
+        long target = loan1 + val(etChartLoan2);
+        etChartLoanTotal.setText(String.valueOf(target));
+
+        // एकूण मिळू शकणारी पुढील कर्ज रक्कम:
+        // the largest loan that is not more than the target AND whose installment fits the installment
+        // balance (instBal); shown with months and installment
+        int li = instBal > 0 ? maxEligibleLoanIndex(instBal) : -1;
+        String nt;
+        if (li >= 0) {
+            String info = allPeriods.get(li) + "  महिने  हप्ता रु. " + allInstallments.get(li) + "/-"
+                    + (Boolean.TRUE.equals(productJointRequired.get(allProductIds.get(li))) ? " *" : "");
+            nt = "रु. " + allPrincipals.get(li) + "/-\n" + info;
+        } else {
+            nt = "रु. 0/-";   // target is 0, or no loan fits the installment balance
+        }
+        etNextLoan.setText(nt);
+
         // Used by other screens (RepayFragment: Monthly_Surplus); same formula as the old Expense screen
         try {
             mainActivity.ExpenseTotal = (int) (mon(I_RENT) + mon(I_FOOD) + mon(I_EDU) + mon(I_MED)
@@ -1088,20 +1101,22 @@ public class FamilyExpenseFragment extends Fragment {
 
     /**
      * Largest loan whose installment fits the installment balance
-     * (50% of the income, or income - expense when the expense is more than 50%, minus the other MFI installments).
+     * (50% of the income, or income - expense when the expense is more than 50%, minus the other MFI installments)
+     * and which is not more than maxPrincipal.
      * Returns the index in the all* lists, or -1 when no loan fits.
      */
-    private int maxEligibleLoanIndex(long instBalance, long maxPrincipal) {
+    private int maxEligibleLoanIndex(long instBalance) {
+        // Rows of LoanProductDetailsMaster (loaded from the loan product details CSV): the highest PRINCIPAL whose
+        // installment is <= the installment balance. Compared as numbers (not by row order, a text column sorts
+        // "90000" above "155000"). For the same principal the smaller installment (longer period) is taken.
         int best = -1;
-        long bestPrincipal = 0, bestInst = 0;
+        long bestPrincipal = -1, bestInst = 0;
         for (int i = 0; i < allDetailsIds.size(); i++) {
             try {
-                long inst = Long.parseLong(allInstallments.get(i));
-                long principal = Long.parseLong(allPrincipals.get(i));
+                long inst = Long.parseLong(allInstallments.get(i).trim());
+                long principal = Long.parseLong(allPrincipals.get(i).trim());
                 if (inst > instBalance) continue;
-                if (maxPrincipal > 0 && principal > maxPrincipal) continue;   // not more than fitted + increase
-                // largest loan; for the same loan amount the smaller installment (longer period)
-                if (principal > bestPrincipal || (principal == bestPrincipal && best >= 0 && inst < bestInst)) {
+                if (principal > bestPrincipal || (principal == bestPrincipal && inst < bestInst)) {
                     best = i;
                     bestPrincipal = principal;
                     bestInst = inst;

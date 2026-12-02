@@ -408,6 +408,61 @@ public class FamilyIncomeFragment extends Fragment {
         return (int) Math.round(toInt(amt) * factor(sp.getSelectedItemPosition()));
     }
 
+    // ------------------------------------------------------------------
+    // Remember the frequency (and typed amount) of B1, B2, B3.
+    // The DB stores only the converted amount, so the frequency is kept in SharedPreferences
+    // (keyed by the main member's ID) and is used on reopen only if it still converts to the DB value.
+    // ------------------------------------------------------------------
+    private android.content.SharedPreferences freqPrefs() {
+        return requireContext().getSharedPreferences("family_income_freq",
+                android.content.Context.MODE_PRIVATE);
+    }
+
+    private long mainMemberKey() {
+        return (mainActivity.Member != null && mainActivity.Member.size() > 0)
+                ? mainActivity.Member.get(0).MemberID : 0;
+    }
+
+    /** Remembers the frequency + typed amount of B1, B2, B3. Call on the UI thread. */
+    private void saveFreqPrefs() {
+        if (!isAdded()) return;
+        long id = mainMemberKey();
+        if (id == 0) return;
+        freqPrefs().edit()
+                .putInt(id + "_farm_f", spFreqFarm.getSelectedItemPosition())
+                .putInt(id + "_farm_a", toInt(etAnnualFarm))
+                .putInt(id + "_rent_f", spFreqRent.getSelectedItemPosition())
+                .putInt(id + "_rent_a", toInt(etRent))
+                .putInt(id + "_other_f", spFreqOther.getSelectedItemPosition())
+                .putInt(id + "_other_a", toInt(etOtherIncome))
+                .apply();
+    }
+
+    /**
+     * Restores the saved frequency/amount only if it still converts to the value in the DB
+     * (dbValue is yearly for farm, monthly for rent/other). Otherwise the default is shown.
+     */
+    private void applySavedFreq(EditText et, Spinner sp, String key, int dbValue,
+                                int defaultFreq, boolean yearlyInDb) {
+        long id = mainMemberKey();
+        int freq = defaultFreq;
+        String amount = dbValue > 0 ? String.valueOf(dbValue) : "";
+        if (id != 0 && dbValue > 0) {
+            android.content.SharedPreferences p = freqPrefs();
+            int f = p.getInt(id + "_" + key + "_f", -1);
+            int a = p.getInt(id + "_" + key + "_a", -1);
+            if (f >= 0 && f < FREQ.length && a > 0) {
+                int converted = (int) Math.round(a * factor(f) * (yearlyInDb ? 12 : 1));
+                if (converted == dbValue) {
+                    freq = f;
+                    amount = String.valueOf(a);
+                }
+            }
+        }
+        et.setText(amount);
+        sp.setSelection(freq);
+    }
+
     /** One editable table row. */
     private static class RowHolder {
         LinearLayout line;
@@ -1189,6 +1244,9 @@ public class FamilyIncomeFragment extends Fragment {
                 }
             }
 
+            // Remember the frequency of B1, B2, B3 (the DB keeps only the converted amounts)
+            saveFreqPrefs();
+
             mainActivity.LastTimeInMillis = t;
 
             // B2) house rent -> MemberFamilyDetails.HouseRentIncome (saved by MainActivity's SAVE)
@@ -1266,6 +1324,7 @@ public class FamilyIncomeFragment extends Fragment {
 
         if (saving) return;          // ignore double clicks / repeated taps
         saving = true;
+        saveFreqPrefs();             // remember the frequency of B1, B2, B3 (UI thread)
         btSave.setEnabled(false);
         btClose.setEnabled(false);
         btNext.setEnabled(false);
@@ -1645,12 +1704,8 @@ public class FamilyIncomeFragment extends Fragment {
             first = mainActivity.PersonalImpactInfo.get(0);
         }
 
-        etAnnualFarm.setText((first != null && first.YearlyIncome > 0)
-                ? String.valueOf(first.YearlyIncome) : "");
-
-        // B3) pension etc. = PersonalImpactInfo.OtherMonthlyIncome
-        etOtherIncome.setText((first != null && first.OtherMonthlyIncome > 0)
-                ? String.valueOf(first.OtherMonthlyIncome) : "");
+        int yearlyDb = (first != null) ? first.YearlyIncome : 0;        // B1) DB value is a yearly amount
+        int otherDb = (first != null) ? first.OtherMonthlyIncome : 0;   // B3) pension etc. (monthly amount)
 
         // B2) house rent = MemberFamilyDetails.HouseRentIncome (monthly)
         int rent = 0;
@@ -1660,10 +1715,11 @@ public class FamilyIncomeFragment extends Fragment {
                     && mainActivity.MemberFamilyDetails.MemberID == mainActivity.Member.get(0).MemberID)))
                 rent = mainActivity.MemberFamilyDetails.HouseRentIncome;
         } catch (Exception ignored) { }
-        etRent.setText(rent > 0 ? String.valueOf(rent) : "");
-        spFreqFarm.setSelection(FREQ_ANNUAL);     // DB value is a yearly amount
-        spFreqRent.setSelection(FREQ_MONTHLY);
-        spFreqOther.setSelection(FREQ_MONTHLY);   // DB value is a monthly amount
+
+        // The saved frequency (if it still matches the DB value) is shown again; otherwise the default
+        applySavedFreq(etAnnualFarm, spFreqFarm, "farm", yearlyDb, FREQ_ANNUAL, true);
+        applySavedFreq(etRent, spFreqRent, "rent", rent, FREQ_MONTHLY, false);
+        applySavedFreq(etOtherIncome, spFreqOther, "other", otherDb, FREQ_MONTHLY, false);
     }
 
     /**
