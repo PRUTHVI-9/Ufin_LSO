@@ -188,6 +188,13 @@ public class FamilyExpenseFragment extends Fragment {
      * The sub-columns (SanSamarambh/Pahuncher/Puja, Fund/BachatGat) are not touched.
      */
     private void applyToModel(long[] m, int inst) {
+        // FIX: if the member has no FamilyImpactInfo row yet, Init_FamilyImpactInfo() leaves
+        // MemberFamilyDetailsID = 0, so the row was saved/synced with ID 0 and never found again.
+        if (mainActivity.FamilyImpactInfo.MemberFamilyDetailsID <= 0
+                && mainActivity.MemberFamilyDetails.MemberFamilyDetailsID > 0) {
+            mainActivity.FamilyImpactInfo.MemberFamilyDetailsID =
+                    mainActivity.MemberFamilyDetails.MemberFamilyDetailsID;
+        }
         mainActivity.FamilyImpactInfo.PropertyTax = (int) m[I_TAX];
         mainActivity.FamilyImpactInfo.HouseRentExpense = (int) m[I_RENT];
         mainActivity.FamilyImpactInfo.LightBill = (int) m[I_LIGHT];
@@ -919,7 +926,8 @@ public class FamilyExpenseFragment extends Fragment {
         // "एकूण मिळू शकणारी पुढील कर्ज रक्कम" = सभासदाची फिटलेली कर्ज रक्कम + एकूण मिळणारी कर्ज वाढ रक्कम
         // + installment of the largest loan up to that amount whose installment fits the installment balance
         long target = val(etFitted) + inc;
-        int li = maxEligibleLoanIndex(instBal, target);
+        // target 0 (no fitted loan and no increase): show 0 only, no product (maxEligibleLoanIndex treats 0 as "no limit")
+        int li = target > 0 ? maxEligibleLoanIndex(instBal, target) : -1;
         String nt = "रु. " + target + "/-";
         if (li >= 0) {
             String pr = allPrincipals.get(li);

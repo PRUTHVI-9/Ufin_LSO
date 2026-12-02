@@ -224,6 +224,10 @@ public class FamilyIncomeFragment extends Fragment {
             for (int i = 0; i < mainActivity.Member.size(); i++) {
                 mainActivity.SQLite_getPersonalImpactInfo(mainActivity.Member.get(i).MemberID);
             }
+            // B2) house rent is stored in MemberFamilyDetails.HouseRentIncome
+            try {
+                mainActivity.SQLite_getMemberFamilyDetails(mainActivity.Member.get(0).MemberID);
+            } catch (Exception ignored) { }
         }
         // PIF screen: use MainActivity's in-memory lists as they are (they may contain unsaved edits
         // and new members that are not in the database yet). Do not reload from the database.
@@ -1080,7 +1084,8 @@ public class FamilyIncomeFragment extends Fragment {
             // B1 = yearly amount, B2 + B3 = one monthly amount (same as startSave)
             final int yearly = (int) Math.round(toInt(etAnnualFarm)
                     * factor(spFreqFarm.getSelectedItemPosition()) * 12);
-            final int other = monthlyOf(spFreqRent, etRent) + monthlyOf(spFreqOther, etOtherIncome);
+            final int other = monthlyOf(spFreqOther, etOtherIncome);   // B3) pension etc. only (house rent is saved separately)
+            final int rent = monthlyOf(spFreqRent, etRent);
 
             for (RowHolder h : holders) {
                 if (isRowEmpty(h)) continue;
@@ -1185,6 +1190,9 @@ public class FamilyIncomeFragment extends Fragment {
             }
 
             mainActivity.LastTimeInMillis = t;
+
+            // B2) house rent -> MemberFamilyDetails.HouseRentIncome (saved by MainActivity's SAVE)
+            if (mainActivity.MemberFamilyDetails != null) mainActivity.MemberFamilyDetails.HouseRentIncome = rent;
 
             // The expense screen reads this when it is opened without arguments
             mainActivity.FamilyImpactInfo.FamilyTotalIncome = toInt(etFamilyTotal);
@@ -1307,7 +1315,8 @@ public class FamilyIncomeFragment extends Fragment {
         }
         // B1) farm income is stored as a yearly amount (whatever frequency is selected)
         final int yearly = (int) Math.round(toInt(etAnnualFarm) * factor(spFreqFarm.getSelectedItemPosition()) * 12);
-        final int other = monthlyOf(spFreqRent, etRent) + monthlyOf(spFreqOther, etOtherIncome);
+        final int other = monthlyOf(spFreqOther, etOtherIncome);   // B3) pension etc. only (house rent is saved separately)
+        final int rent = monthlyOf(spFreqRent, etRent);
 
         // Main member's info needed for new members (Branch, Group, Address, MainMemberID)
         final clsMemberData mainMember =
@@ -1316,7 +1325,7 @@ public class FamilyIncomeFragment extends Fragment {
         saveExecutor.execute(new Runnable() {
             @Override
             public void run() {
-                final String msg = doSave(items, toDeactivate, toReactivate, yearly, other, mainMember);
+                final String msg = doSave(items, toDeactivate, toReactivate, yearly, other, rent, mainMember);
                 final FragmentActivity act = getActivity();
                 if (act == null) {
                     saving = false;
@@ -1392,7 +1401,7 @@ public class FamilyIncomeFragment extends Fragment {
     /** Background thread: DB work only. Returns the message to show. */
     private String doSave(ArrayList<SaveItem> items, ArrayList<RowHolder> toDeactivate,
                           ArrayList<RowHolder> toReactivate,
-                          int yearly, int other, clsMemberData mainMember) {
+                          int yearly, int other, int rent, clsMemberData mainMember) {
 
         int memberUpdated = 0;
         int incomeUpdated = 0;
@@ -1575,6 +1584,20 @@ public class FamilyIncomeFragment extends Fragment {
                     if (!mainActivity.SQLite_savePersonalImpactInfo(d.info, t, true)) error = true;
                 }
             }
+
+            // ---------- B2) house rent -> MemberFamilyDetails.HouseRentIncome ----------
+            if (mainMember != null && mainActivity.MemberFamilyDetails != null
+                    && mainActivity.MemberFamilyDetails.MemberFamilyDetailsID > 0
+                    && mainActivity.MemberFamilyDetails.MemberID == mainMember.MemberID) {
+                if (mainActivity.MemberFamilyDetails.HouseRentIncome != rent) {
+                    mainActivity.MemberFamilyDetails.HouseRentIncome = rent;
+                    t += 1000;
+                    if (mainActivity.SQLite_saveMemberFamilyDetails(t, true)) incomeUpdated++;
+                    else error = true;
+                }
+            } else if (rent > 0) {
+                error = true;   // this member has no family details record, the house rent cannot be saved
+            }
         } catch (Exception e) {
             e.printStackTrace();
             error = true;
@@ -1625,12 +1648,19 @@ public class FamilyIncomeFragment extends Fragment {
         etAnnualFarm.setText((first != null && first.YearlyIncome > 0)
                 ? String.valueOf(first.YearlyIncome) : "");
 
-        // The app has a single "other income (rent etc.)" field (OtherMonthlyIncome),
-        // so it is shown in D. C is left empty.
+        // B3) pension etc. = PersonalImpactInfo.OtherMonthlyIncome
         etOtherIncome.setText((first != null && first.OtherMonthlyIncome > 0)
                 ? String.valueOf(first.OtherMonthlyIncome) : "");
 
-        etRent.setText("");
+        // B2) house rent = MemberFamilyDetails.HouseRentIncome (monthly)
+        int rent = 0;
+        try {
+            if (mainActivity.MemberFamilyDetails != null
+                    && (embedded || (mainActivity.Member.size() > 0
+                    && mainActivity.MemberFamilyDetails.MemberID == mainActivity.Member.get(0).MemberID)))
+                rent = mainActivity.MemberFamilyDetails.HouseRentIncome;
+        } catch (Exception ignored) { }
+        etRent.setText(rent > 0 ? String.valueOf(rent) : "");
         spFreqFarm.setSelection(FREQ_ANNUAL);     // DB value is a yearly amount
         spFreqRent.setSelection(FREQ_MONTHLY);
         spFreqOther.setSelection(FREQ_MONTHLY);   // DB value is a monthly amount
